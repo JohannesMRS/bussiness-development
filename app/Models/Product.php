@@ -2,32 +2,65 @@
 
 namespace App\Models;
 
+use App\Enums\Gender;
+use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Product extends Model
 {
+    /** @use HasFactory<ProductFactory> */
+    use HasFactory;
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_APPROVED = 'approved';
 
     public const STATUS_REJECTED = 'rejected';
 
-    protected $fillable = [
+    public const MAX_IMAGES = 6;
+
+    /**
+     * Fields whose change sends an approved product back to admin review. Price, stock and variants are excluded on purpose.
+     *
+     * @var list<string>
+     */
+    public const REVIEWED_FIELDS = [
         'category_id',
+        'brand_id',
+        'gender',
         'title',
         'short_description',
         'full_description',
+        'material',
+    ];
+
+    protected $fillable = [
+        'category_id',
+        'brand_id',
+        'gender',
+        'title',
+        'short_description',
+        'full_description',
+        'material',
         'price',
-        'image_url',
+        'compare_at_price',
+        'weight_grams',
     ];
 
     protected function casts(): array
     {
         return [
+            'gender' => Gender::class,
             'price' => 'integer',
+            'compare_at_price' => 'integer',
+            'weight_grams' => 'integer',
             'is_featured' => 'boolean',
             'views_count' => 'integer',
         ];
@@ -41,6 +74,39 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('id');
+    }
+
+    public function activeVariants(): HasMany
+    {
+        return $this->variants()->where('is_active', true);
+    }
+
+    public function sizeChart(): HasOne
+    {
+        return $this->hasOne(SizeChart::class);
+    }
+
+    /**
+     * The product's own size chart, or its category's when it has none.
+     */
+    public function resolvedSizeChart(): ?SizeChart
+    {
+        return $this->sizeChart ?? $this->category?->sizeChart;
     }
 
     public function scopeApproved(Builder $query): Builder
@@ -67,6 +133,20 @@ class Product extends Model
         });
     }
 
+    /**
+     * Products with at least one active variant in stock, optionally narrowed to a size and/or colour.
+     */
+    public function scopeInStock(Builder $query, ?string $size = null, ?string $color = null): Builder
+    {
+        return $query->whereHas('variants', function (Builder $variantQuery) use ($size, $color): void {
+            $variantQuery
+                ->where('is_active', true)
+                ->where('stock', '>', 0)
+                ->when($size !== null, fn (Builder $q) => $q->where('size', $size))
+                ->when($color !== null, fn (Builder $q) => $q->where('color', $color));
+        });
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
@@ -89,7 +169,30 @@ class Product extends Model
         return $slug;
     }
 
-    /** Link WhatsApp sesuai format di PRD, memakai nomor seller. */
+    public function effectivePrice(?ProductVariant $variant = null): int
+    {
+        return $variant?->price_override ?? $this->price;
+    }
+
+    public function isOnSale(): bool
+    {
+        return $this->compare_at_price !== null && $this->compare_at_price > $this->price;
+    }
+
+    public function totalStock(): int
+    {
+        return (int) $this->activeVariants->sum('stock');
+    }
+
+    /**
+     * Public URL of the first gallery image, or the placeholder. Eager load `images` when listing products.
+     */
+    protected function coverImageUrl(): Attribute
+    {
+        return Attribute::get(fn (): string => ProductImage::urlFor($this->images->first()?->path));
+    }
+
+    /** Link WhatsApp untuk bertanya ke seller (bukan untuk memesan). */
     public function getWhatsappUrlAttribute(): ?string
     {
         $seller = $this->seller;
@@ -100,16 +203,11 @@ class Product extends Model
         }
 
         $text = sprintf(
-            'Halo %s, saya tertarik dengan produk %s di BizDev HMPS MI.',
-            $seller->name,
+            'Halo %s, saya ingin bertanya tentang produk %s.',
+            $seller->bussiness_name ?? $seller->name,
             $this->title
         );
 
         return 'https://wa.me/'.$number.'?text='.rawurlencode($text);
-    }
-
-    public static function calculateFee(int $price): int
-    {
-        return intdiv($price, 100) + (($price % 100) >= 50 ? 1 : 0);
     }
 }

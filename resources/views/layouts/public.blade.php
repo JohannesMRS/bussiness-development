@@ -58,7 +58,16 @@
                         <button type="submit" aria-label="{{ __('public.language.switch') }}" class="min-h-11 rounded-full px-3 text-xs font-extrabold tracking-wide text-muted transition hover:bg-primary/5 hover:text-primary">{{ app()->getLocale() === 'id' ? 'ID → EN' : 'EN → ID' }}</button>
                     </form>
                     <x-theme-toggle />
-                    <a href="{{ route('login') }}" class="min-h-11 rounded-full border border-primary/20 px-4 py-2.5 text-sm font-bold text-primary transition hover:bg-primary hover:text-white dark:text-blue-200 dark:hover:text-slate-950">{{ __('public.nav.login') }}</a>
+                    @guest
+                        <a href="{{ route('login') }}" class="min-h-11 rounded-full border border-primary/20 px-4 py-2.5 text-sm font-bold text-primary transition hover:bg-primary hover:text-white dark:text-blue-200 dark:hover:text-slate-950">{{ __('public.nav.login') }}</a>
+                        <a href="{{ route('register') }}" class="min-h-11 rounded-full px-4 py-2.5 text-sm font-bold text-muted">{{ __('public.nav.register') }}</a>
+                    @else
+                        <a href="{{ route(auth()->user()->accountRoute()) }}" class="min-h-11 rounded-full border border-primary/20 px-4 py-2.5 text-sm font-bold text-primary">{{ __('public.nav.account') }}</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="min-h-11 rounded-full px-4 py-2.5 text-sm font-bold text-muted">{{ __('public.nav.logout') }}</button>
+                        </form>
+                    @endguest
                 </div>
 
                 <div class="flex items-center gap-2 lg:hidden">
@@ -82,7 +91,12 @@
                             <input type="hidden" name="locale" value="{{ app()->getLocale() === 'id' ? 'en' : 'id' }}">
                             <button type="submit" class="min-h-11 rounded-full px-3 text-sm font-bold text-primary dark:text-blue-200">{{ app()->getLocale() === 'id' ? 'Ganti ke English' : 'Switch to Bahasa Indonesia' }}</button>
                         </form>
-                        <a href="{{ route('login') }}" class="min-h-11 rounded-full bg-primary px-4 py-3 text-sm font-bold text-white dark:text-slate-950">{{ __('public.nav.login') }}</a>
+                        @guest
+                            <a href="{{ route('login') }}" class="min-h-11 rounded-full bg-primary px-4 py-3 text-sm font-bold text-white dark:text-slate-950">{{ __('public.nav.login') }}</a>
+                            <a href="{{ route('register') }}" class="min-h-11 rounded-full px-4 py-3 text-sm font-bold text-primary">{{ __('public.nav.register') }}</a>
+                        @else
+                            <a href="{{ route(auth()->user()->accountRoute()) }}" class="min-h-11 rounded-full bg-primary px-4 py-3 text-sm font-bold text-white dark:text-slate-950">{{ __('public.nav.account') }}</a>
+                        @endguest
                     </div>
                 </nav>
             </div>

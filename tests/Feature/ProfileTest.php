@@ -12,7 +12,7 @@ class ProfileTest extends TestCase
 
     public function test_profile_page_is_displayed(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->seller()->create();
 
         $response = $this
             ->actingAs($user)
@@ -23,7 +23,7 @@ class ProfileTest extends TestCase
 
     public function test_profile_information_can_be_updated(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->seller()->create();
 
         $response = $this
             ->actingAs($user)
@@ -31,7 +31,6 @@ class ProfileTest extends TestCase
                 'name' => 'Test User',
                 'email' => 'test@example.com',
                 'whatsapp_number' => '081234567890',
-                'major' => 'Manajemen Informatika',
                 'bussiness_name' => 'Usaha Uji',
                 'bussiness_description' => 'Deskripsi usaha uji',
             ]);
@@ -49,7 +48,7 @@ class ProfileTest extends TestCase
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->seller()->create();
 
         $response = $this
             ->actingAs($user)
@@ -57,7 +56,6 @@ class ProfileTest extends TestCase
                 'name' => 'Test User',
                 'email' => $user->email,
                 'whatsapp_number' => '081234567890',
-                'major' => 'Manajemen Informatika',
                 'bussiness_name' => 'Usaha Uji',
                 'bussiness_description' => 'Deskripsi usaha uji',
             ]);
@@ -71,7 +69,7 @@ class ProfileTest extends TestCase
 
     public function test_user_can_delete_their_account(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->seller()->create();
         $user->role = User::ROLE_ADMIN;
         $user->save();
 
@@ -91,7 +89,7 @@ class ProfileTest extends TestCase
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->seller()->create();
         $user->role = User::ROLE_ADMIN;
         $user->save();
 
@@ -111,7 +109,7 @@ class ProfileTest extends TestCase
 
     public function test_seller_cannot_delete_their_account_or_owned_products(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->seller()->create();
 
         $this->actingAs($user)
             ->delete('/profile', ['password' => 'password'])

@@ -28,20 +28,55 @@
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label for="major" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.major_label') }}</label>
-                    <select id="major" name="major" class="form-control">
-                        <option value="">{{ __('public.catalog.all_majors') }}</option>
-                        @foreach ($majors as $item)
-                            <option value="{{ $item }}" @selected($major === $item)>{{ $item }}</option>
-                        @endforeach
-                    </select>
-                </div>
                 <div class="flex flex-wrap gap-2 lg:flex-nowrap">
                     <x-button type="submit" class="w-full px-5 lg:w-auto">{{ __('public.catalog.filter') }}</x-button>
-                    @if ($search !== '' || $categorySlug !== '' || $major !== '')
+                    @if (request()->hasAny(['q', 'category', 'brand', 'gender', 'size', 'color', 'min_price', 'max_price', 'sort']))
                         <x-button :href="route('catalog.index')" variant="secondary" class="w-full px-5 lg:w-auto">{{ __('public.catalog.clear') }}</x-button>
                     @endif
+                </div>
+            </div>
+            <div class="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-7">
+                <div>
+                    <label for="brand" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.brand_label') }}</label>
+                    <select id="brand" name="brand" class="form-control">
+                        <option value="">{{ __('public.catalog.all') }}</option>
+                        @foreach ($brands as $item)<option value="{{ $item->slug }}" @selected($filters['brand'] === $item->slug)>{{ $item->name }}</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="gender" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.gender_label') }}</label>
+                    <select id="gender" name="gender" class="form-control">
+                        <option value="">{{ __('public.catalog.all') }}</option>
+                        @foreach ($genders as $item)<option value="{{ $item->value }}" @selected($filters['gender'] === $item)>{{ $item->label() }}</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="size" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.size_label') }}</label>
+                    <select id="size" name="size" class="form-control">
+                        <option value="">{{ __('public.catalog.all') }}</option>
+                        @foreach ($sizes as $item)<option value="{{ $item }}" @selected($filters['size'] === $item)>{{ $item }}</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="color" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.color_label') }}</label>
+                    <select id="color" name="color" class="form-control">
+                        <option value="">{{ __('public.catalog.all') }}</option>
+                        @foreach ($colors as $item)<option value="{{ $item }}" @selected($filters['color'] === $item)>{{ $item }}</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="min_price" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.min_price_label') }}</label>
+                    <input id="min_price" name="min_price" type="number" min="0" value="{{ $filters['min_price'] }}" class="form-control">
+                </div>
+                <div>
+                    <label for="max_price" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.max_price_label') }}</label>
+                    <input id="max_price" name="max_price" type="number" min="0" value="{{ $filters['max_price'] }}" class="form-control">
+                </div>
+                <div>
+                    <label for="sort" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.sort_label') }}</label>
+                    <select id="sort" name="sort" class="form-control">
+                        @foreach (['newest', 'price_asc', 'price_desc'] as $item)<option value="{{ $item }}" @selected($filters['sort'] === $item)>{{ __('public.catalog.sort_'.$item) }}</option>@endforeach
+                    </select>
                 </div>
             </div>
         </form>

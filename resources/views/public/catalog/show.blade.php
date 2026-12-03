@@ -2,15 +2,10 @@
 
 @section('title', $product->title.' | Bussiness Development')
 @section('meta_description', $product->short_description)
-@section('og_image', \Illuminate\Support\Facades\Storage::disk('public')->exists($product->image_url) ? url('/storage/'.$product->image_url) : url('/storage/images/products/placeholder.svg'))
+@section('og_image', $product->cover_image_url)
 @section('canonical', route('products.show', $product))
 
 @section('content')
-    @php
-        $productImageUrl = \Illuminate\Support\Facades\Storage::disk('public')->exists($product->image_url)
-            ? url('/storage/'.$product->image_url)
-            : url('/public/images/comingsoon.png');
-    @endphp
     <section class="page-container py-8 sm:py-12">
         <nav aria-label="Breadcrumb" class="mb-7 flex flex-wrap items-center gap-2 text-sm text-muted">
             <a href="{{ route('home') }}" class="hover:text-primary">{{ __('public.nav.home') }}</a><span aria-hidden="true">/</span>
@@ -18,8 +13,19 @@
             <span class="max-w-[15rem] truncate font-semibold text-ink" aria-current="page">{{ $product->title }}</span>
         </nav>
         <article class="grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:gap-12">
-            <div class="overflow-hidden rounded-[2rem] border border-slate-200 bg-surface shadow-card dark:border-slate-700">
-                <img src="{{ $productImageUrl }}" alt="{{ $product->title }}" width="960" height="720" fetchpriority="high" class="aspect-[4/3] h-full w-full object-cover">
+            <div x-data="{ active: @js($product->cover_image_url) }" class="space-y-3">
+                <div class="overflow-hidden rounded-[2rem] border border-slate-200 bg-surface shadow-card dark:border-slate-700">
+                    <img :src="active" src="{{ $product->cover_image_url }}" alt="{{ $product->title }}" width="960" height="720" fetchpriority="high" class="aspect-[4/3] h-full w-full object-cover">
+                </div>
+                @if ($product->images->count() > 1)
+                    <div class="grid grid-cols-6 gap-2">
+                        @foreach ($product->images as $image)
+                            <button type="button" @click="active = @js($image->url)" aria-label="Foto {{ $loop->iteration }}">
+                                <img src="{{ $image->url }}" alt="" width="120" height="120" loading="lazy" class="aspect-square w-full rounded-xl object-cover">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
             <div class="flex flex-col py-1 sm:py-4">
                 <x-badge variant="primary">{{ $product->category->name }}</x-badge>
@@ -28,7 +34,36 @@
                 <div class="mt-6 inline-flex w-fit flex-col rounded-2xl bg-accent/25 px-5 py-3 text-slate-950">
                     <span class="text-xs font-semibold">{{ __('public.product.price') }}</span>
                     <strong class="font-display text-2xl">Rp {{ number_format((int) $product->price, 0, ',', '.') }}</strong>
+                    @if ($product->isOnSale())<s class="text-sm">Rp {{ number_format((int) $product->compare_at_price, 0, ',', '.') }}</s>@endif
                 </div>
+                <dl class="mt-4 grid grid-cols-3 gap-2 text-sm">
+                    <div><dt class="text-xs text-muted">{{ __('public.product.brand') }}</dt><dd class="font-semibold text-ink">{{ $product->brand?->name ?? '-' }}</dd></div>
+                    <div><dt class="text-xs text-muted">{{ __('public.product.gender') }}</dt><dd class="font-semibold text-ink">{{ $product->gender->label() }}</dd></div>
+                    <div><dt class="text-xs text-muted">{{ __('public.product.material') }}</dt><dd class="font-semibold text-ink">{{ $product->material ?? '-' }}</dd></div>
+                </dl>
+                <div class="mt-6">
+                    <h2 class="text-sm font-bold text-ink">{{ __('public.product.variants') }}</h2>
+                    <ul class="mt-2 flex flex-wrap gap-2">
+                        @foreach ($product->activeVariants as $variant)
+                            <li @class(['rounded-xl border px-3 py-2 text-sm', 'border-slate-300 text-ink dark:border-slate-600' => $variant->isAvailable(), 'border-slate-200 text-muted line-through dark:border-slate-700' => ! $variant->isAvailable()])>
+                                {{ $variant->size }} · {{ $variant->color }}
+                                <span class="text-xs">({{ $variant->isAvailable() ? __('public.product.stock_left', ['count' => $variant->stock]) : __('public.product.sold_out') }})</span>
+                                @if ($variant->price_override)<span class="text-xs"> · Rp {{ number_format($variant->price_override, 0, ',', '.') }}</span>@endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+                @if ($sizeChart = $product->resolvedSizeChart())
+                    <details class="mt-4">
+                        <summary class="cursor-pointer text-sm font-bold text-ink">{{ __('public.product.size_chart') }}</summary>
+                        <div class="mt-2 overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead><tr>@foreach ($sizeChart->headers as $header)<th class="border-b border-slate-200 py-1 pe-3 dark:border-slate-700">{{ $header }}</th>@endforeach</tr></thead>
+                                <tbody>@foreach ($sizeChart->rows as $row)<tr>@foreach ($row as $cell)<td class="py-1 pe-3 text-muted">{{ $cell }}</td>@endforeach</tr>@endforeach</tbody>
+                            </table>
+                        </div>
+                    </details>
+                @endif
                 <div class="mt-8 hidden sm:block">
                     @if ($product->whatsapp_url)
                         <x-button :href="$product->whatsapp_url" target="_blank" rel="noopener" class="w-full px-6 py-4 text-base" :aria-label="__('public.product.order_for', ['name' => $product->title])">
@@ -47,7 +82,7 @@
                         @endif
                         <div class="min-w-0">
                             <p class="font-bold text-ink">{{ $product->seller->bussiness_name ?: $product->seller->name }}</p>
-                            <p class="mt-1 text-sm text-muted">{{ $product->seller->major }}</p>
+                            <p class="mt-1 text-sm text-muted">{{ $product->seller->name }}</p>
                             <a href="{{ route('sellers.show', $product->seller->id) }}" class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-primary hover:text-secondary dark:text-blue-200">{{ __('public.product.view_profile') }} <span class="ms-2" aria-hidden="true">→</span></a>
                         </div>
                     </div>

@@ -12,7 +12,7 @@
             <div class="rounded-2xl bg-accent/25 p-4 text-slate-950"><p class="text-xs font-semibold">Harga</p><p class="font-display text-2xl font-extrabold">Rp {{ number_format((int) $product->price, 0, ',', '.') }}</p></div>
             <div><h2 class="font-display text-lg font-bold text-ink">Deskripsi lengkap</h2><p class="mt-2 whitespace-pre-line text-sm leading-7 text-muted">{{ $product->full_description }}</p></div>
             <div class="grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-2 dark:border-slate-700">
-                <div><p class="text-xs font-semibold text-muted">Fee listing</p><p class="mt-1 font-bold text-ink">Rp {{ number_format((int) $product->fee_amount, 0, ',', '.') }}</p></div>
+                <div><p class="text-xs font-semibold text-muted">Brand · Gender · Bahan</p><p class="mt-1 font-bold text-ink">{{ $product->brand?->name ?? '-' }} · {{ $product->gender->label() }} · {{ $product->material ?? '-' }}</p></div>
                 <div><p class="text-xs font-semibold text-muted">Jumlah dilihat</p><p class="mt-1 font-bold text-ink">{{ $product->views_count }}</p></div>
             </div>
             @if ($product->rejection_reason)<p class="rounded-xl bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-200"><strong>Alasan penolakan:</strong> {{ $product->rejection_reason }}</p>@endif
@@ -21,18 +21,10 @@
             <section class="dashboard-card">
                 <h2 class="font-display text-lg font-bold text-ink">Informasi seller</h2>
                 <p class="mt-3 font-semibold text-ink">{{ $product->seller->bussiness_name ?: $product->seller->name }}</p>
-                <p class="mt-1 text-sm text-muted">{{ $product->seller->name }} · {{ $product->seller->major }}</p>
+                <p class="mt-1 text-sm text-muted">{{ $product->seller->name }} · {{ $product->seller->bussiness_name }}</p>
                 <p class="mt-3 text-sm leading-6 text-muted">{{ $product->seller->bussiness_description }}</p>
             </section>
-            <section class="dashboard-card">
-                <h2 class="font-display text-lg font-bold text-ink">Bukti listing</h2>
-                @if ($product->payment_proof)
-                    <p class="mt-2 text-sm text-muted">Berkas disimpan privat dan hanya dapat diakses admin atau seller pemilik.</p>
-                    <x-button :href="route('admin.product.payment-proof', $product)" variant="secondary" class="mt-4">Unduh bukti privat</x-button>
-                @else
-                    <p class="mt-2 text-sm text-muted">Tidak ada bukti transfer (produk dibuat admin atau berkas belum tersedia).</p>
-                @endif
-            </section>
+            @include('partials.product-inventory')
             <x-button :href="route('admin.product.index')" variant="quiet">← Kembali ke daftar produk</x-button>
         </aside>
     </main>

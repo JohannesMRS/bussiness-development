@@ -37,7 +37,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('product/{product}/approve', [AdminProductController::class, 'approve'])->name('product.approve');
     Route::post('product/{product}/reject', [AdminProductController::class, 'reject'])->name('product.reject');
     Route::patch('product/{product}/featured', [AdminProductController::class, 'toggleFeatured'])->name('product.featured');
-    Route::get('product/{product}/payment-proof', [AdminProductController::class, 'paymentProof'])->name('product.payment-proof');
 
     Route::resource('seller', SellerController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::patch('seller/{seller}/active', [SellerController::class, 'toggleActive'])->name('seller.active');
@@ -47,5 +46,4 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/index', [SellerDashboardController::class, 'index'])->name('index');
     Route::resource('product', SellerProductController::class);
-    Route::get('product/{product}/payment-proof', [SellerProductController::class, 'paymentProof'])->name('product.payment-proof');
 });

@@ -2,24 +2,27 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\ProvidesProductFormOptions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
-use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Catalog\ProductService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
 {
+    use ProvidesProductFormOptions;
+
+    public function __construct(private ProductService $products) {}
+
     public function index(Request $request): View
     {
         $status = $request->string('status')->toString();
-        $products = Product::with(['seller', 'category'])
+        $products = Product::with(['seller', 'category', 'brand', 'images', 'activeVariants'])
             ->when(in_array($status, [Product::STATUS_PENDING, Product::STATUS_APPROVED, Product::STATUS_REJECTED], true), function ($query) use ($status): void {
                 $query->where('status', $status);
             })
@@ -33,101 +36,65 @@ class ProductController extends Controller
     public function create(): View
     {
         return view('admin.product.create', [
-            'categories' => Category::query()->orderBy('name')->get(),
             'sellers' => User::sellers()->active()->orderBy('name')->get(),
+            ...$this->productFormOptions(),
         ]);
     }
 
     public function store(StoreProductRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-        $seller = User::sellers()->active()->findOrFail($validated['seller_id']);
-        $imagePath = $request->file('image')->store('products', 'public');
-        $product = $seller->products()->make([
-            'category_id' => $validated['category_id'],
-            'title' => $validated['title'],
-            'short_description' => $validated['short_description'],
-            'full_description' => $validated['full_description'],
-            'price' => $validated['price'],
-            'image_url' => $imagePath,
-        ]);
-        $product->slug = Product::makeUniqueSlug($validated['title']);
-        $product->status = Product::STATUS_APPROVED;
-        $product->rejection_reason = null;
-        $product->is_featured = false;
-        $product->views_count = 0;
-        $product->fee_amount = 0;
-        $product->payment_proof = null;
-        $product->save();
+        $seller = User::sellers()->active()->findOrFail($request->validated('seller_id'));
+
+        $this->products->create(
+            $seller,
+            $request->productAttributes(),
+            $request->variantRows(),
+            $request->file('images', []),
+            $request->validated('size_chart'),
+            Product::STATUS_APPROVED,
+        );
 
         return redirect()->route('admin.product.index')->with('success', 'Produk berhasil ditambahkan.');
     }
 
     public function show(Product $product): View
     {
+        $product->load(['seller', 'category', 'brand', 'images', 'variants', 'sizeChart']);
+
         return view('admin.product.show', compact('product'));
     }
 
     public function edit(Product $product): View
     {
-        return view('admin.product.edit', [
-            'product' => $product,
-            'categories' => Category::query()->orderBy('name')->get(),
-            'sellers' => User::sellers()->active()->orderBy('name')->get(),
-        ]);
+        $product->load(['seller', 'images', 'variants', 'sizeChart']);
+
+        return view('admin.product.edit', ['product' => $product, ...$this->productFormOptions()]);
     }
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
-        $validated = $request->validated();
-        $oldImagePath = $product->image_url;
-        $imagePath = $request->file('image')?->store('products', 'public');
-        $priceChanged = (int) $validated['price'] !== (int) $product->price;
-
-        $product->category_id = (int) $validated['category_id'];
-        $product->title = $validated['title'];
-        $product->short_description = $validated['short_description'];
-        $product->full_description = $validated['full_description'];
-        $product->price = (int) $validated['price'];
-
-        if ($product->isDirty('title')) {
-            $product->slug = Product::makeUniqueSlug($product->title, $product->id);
-        }
-
-        if ($imagePath !== null) {
-            $product->image_url = $imagePath;
-        }
-
-        if ($priceChanged && $product->seller?->role === User::ROLE_SELLER) {
-            $product->fee_amount = Product::calculateFee((int) $product->price);
-        }
-
-        $product->save();
-
-        if ($imagePath !== null && $oldImagePath !== $imagePath) {
-            Storage::disk('public')->delete($oldImagePath);
-        }
+        $this->products->update(
+            $product,
+            $request->productAttributes(),
+            $request->variantRows(),
+            $request->file('images', []),
+            $request->removedImageIds(),
+            $request->validated('size_chart'),
+            sendChangesToReview: false,
+        );
 
         return redirect()->route('admin.product.edit', $product)->with('success', 'Produk berhasil diperbarui.');
     }
 
     public function destroy(Product $product): RedirectResponse
     {
-        $this->deleteProductFiles($product);
-        $product->delete();
+        $this->products->delete($product);
 
         return redirect()->route('admin.product.index')->with('success', 'Produk berhasil dihapus.');
     }
 
     public function approve(Product $product): RedirectResponse
     {
-        if ($product->seller?->role === User::ROLE_SELLER
-            && ($product->payment_proof === null || ! Storage::disk('local')->exists($product->payment_proof))) {
-            return back()->withErrors([
-                'payment_proof' => 'Bukti transfer seller tidak tersedia. Minta seller mengunggah bukti yang valid.',
-            ]);
-        }
-
         $product->status = Product::STATUS_APPROVED;
         $product->rejection_reason = null;
         $product->save();
@@ -154,27 +121,5 @@ class ProductController extends Controller
         $product->save();
 
         return back()->with('success', 'Status rekomendasi produk diperbarui.');
-    }
-
-    public function paymentProof(Product $product): BinaryFileResponse
-    {
-        abort_unless(
-            $product->payment_proof !== null && Storage::disk('local')->exists($product->payment_proof),
-            404,
-        );
-
-        return response()->download(
-            Storage::disk('local')->path($product->payment_proof),
-            basename($product->payment_proof),
-        );
-    }
-
-    private function deleteProductFiles(Product $product): void
-    {
-        Storage::disk('public')->delete($product->image_url);
-
-        if ($product->payment_proof !== null) {
-            Storage::disk('local')->delete($product->payment_proof);
-        }
     }
 }

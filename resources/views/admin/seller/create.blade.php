@@ -33,16 +33,6 @@
                 @error('whatsapp_number')<x-input-error :messages="[$message]" />@enderror
             </div>
             <div>
-                <label for="major" class="mb-2 block text-sm font-semibold text-ink">Program studi</label>
-                <select id="major" name="major" required class="form-control">
-                    <option value="">Pilih program studi</option>
-                    @foreach ($majors as $major)
-                        <option value="{{ $major }}" @selected(old('major') === $major)>{{ $major }}</option>
-                    @endforeach
-                </select>
-                @error('major')<x-input-error :messages="[$message]" />@enderror
-            </div>
-            <div>
                 <label for="bussiness_name" class="mb-2 block text-sm font-semibold text-ink">Nama usaha</label>
                 <input id="bussiness_name" name="bussiness_name" value="{{ old('bussiness_name') }}" required class="form-control">
                 @error('bussiness_name')<x-input-error :messages="[$message]" />@enderror

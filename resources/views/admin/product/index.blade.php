@@ -22,10 +22,6 @@
             </form>
         </section>
 
-        @if ($errors->has('payment_proof'))
-            <p role="alert" class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200">{{ $errors->first('payment_proof') }}</p>
-        @endif
-
         <section class="grid gap-4">
             @forelse ($products as $product)
                 <article x-data="{ rejectOpen: false }" class="dashboard-card">
@@ -41,15 +37,12 @@
                             <p class="mt-3 text-sm leading-6 text-muted">{{ $product->short_description }}</p>
                             <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
                                 <span class="rounded-lg bg-accent/25 px-3 py-2 text-slate-950">Rp {{ number_format((int) $product->price, 0, ',', '.') }}</span>
-                                <span class="rounded-lg bg-slate-100 px-3 py-2 text-slate-700 dark:bg-slate-800 dark:text-slate-200">Fee Rp {{ number_format((int) $product->fee_amount, 0, ',', '.') }}</span>
+                                <span class="rounded-lg bg-slate-100 px-3 py-2 text-slate-700 dark:bg-slate-800 dark:text-slate-200">Stok {{ $product->totalStock() }} · {{ $product->activeVariants->count() }} varian</span>
                                 <span class="rounded-lg bg-slate-100 px-3 py-2 text-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ $product->views_count }} dilihat</span>
                             </div>
                         </div>
                         <div class="flex flex-wrap gap-2 lg:max-w-sm lg:justify-end">
                             <x-button :href="route('admin.product.edit', $product)" variant="secondary">Edit</x-button>
-                            @if ($product->payment_proof)
-                                <x-button :href="route('admin.product.payment-proof', $product)" variant="quiet">Bukti transfer</x-button>
-                            @endif
                             <form method="POST" action="{{ route('admin.product.approve', $product) }}">@csrf<x-button type="submit">Setujui</x-button></form>
                             <x-button type="button" variant="secondary" @click="rejectOpen = true">Tolak</x-button>
                             <form method="POST" action="{{ route('admin.product.featured', $product) }}">

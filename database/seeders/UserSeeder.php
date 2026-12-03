@@ -11,29 +11,24 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $sellers = [
-            ['Rizky Ananda Putra', 'rizky@bizdev.test', '6281234567001', 'Manajemen Informatika',
-                'Rizky Digital Studio', 'Jasa desain dan pengembangan digital untuk UMKM dan organisasi kampus.'],
-            ['Siti Rahmawati', 'siti@bizdev.test', '6281234567002', 'Administrasi Bisnis',
-                'Dapur Sitiara', 'Kue dan camilan rumahan khas Medan, dibuat fresh setiap pesanan.'],
-            ['Dewi Lestari Sinaga', 'dewi@bizdev.test', '6281234567003', 'Administrasi Bisnis',
-                'Dewi Craft & Wear', 'Fashion dan aksesori handmade dengan sentuhan motif Batak.'],
-            ['Ahmad Fauzan Lubis', 'fauzan@bizdev.test', '6281234567004', 'Teknik Komputer',
-                'FauzanTech', 'Kit elektronika, perakitan, dan servis perangkat untuk pelajar dan hobiis.'],
-            ['Maria Simanjuntak', 'maria@bizdev.test', '6281234567005', 'Administrasi Bisnis',
-                'Marsim Kitchen', 'Masakan dan frozen food rumahan, cocok untuk acara dan stok harian.'],
-            ['Budi Hartono', 'budi@bizdev.test', '6281234567006', 'Teknik Mesin',
-                'BH Garage Works', 'Servis ringan dan custom sablon dengan hasil rapi dan harga mahasiswa.'],
+            ['Raka Pratama', 'northlane@seller.test', '6281234567001', 'Northlane Store', 'Sneakers harian dan casual shoes dengan desain minimalis.'],
+            ['Nadia Putri', 'kaliber@seller.test', '6281234567002', 'Kaliber Supply', 'Hoodie heavyweight dan crewneck cotton fleece produksi lokal.'],
+            ['Bima Saputra', 'senja@seller.test', '6281234567003', 'Senja Footwear', 'Sepatu kanvas dan suede untuk gaya santai sehari-hari.'],
+            ['Laras Wening', 'rupa@seller.test', '6281234567004', 'Rupa Studio', 'Zip hoodie dan crewneck dengan potongan boxy dan warna earthy.'],
+            ['Dimas Hartono', 'monokrom@seller.test', '6281234567005', 'Monokrom Co.', 'Koleksi monokrom: hitam, putih, dan abu untuk semua musim.'],
+            ['Sari Lubis', 'arah@seller.test', '6281234567006', 'Arah Goods', 'Sneakers retro dan hoodie oversized dengan bahan premium.'],
         ];
 
         $accounts = [
-            [User::ROLE_ADMIN, 'Admin BizDev HMPS MI', 'admin@bizdev.test', 'password', null, null, null, null],
+            [User::ROLE_ADMIN, 'Admin Marketplace', 'admin@bizdev.test', null, null, null],
+            [User::ROLE_CUSTOMER, 'Customer Demo', 'customer@bizdev.test', null, null, null],
         ];
 
-        foreach ($sellers as [$name, $email, $wa, $major, $business, $description]) {
-            $accounts[] = [User::ROLE_SELLER, $name, $email, 'password', $wa, $major, $business, $description];
+        foreach ($sellers as [$name, $email, $wa, $business, $description]) {
+            $accounts[] = [User::ROLE_SELLER, $name, $email, $wa, $business, $description];
         }
 
-        foreach ($accounts as [$role, $name, $email, $password, $whatsappNumber, $major, $businessName, $businessDescription]) {
+        foreach ($accounts as [$role, $name, $email, $whatsappNumber, $businessName, $businessDescription]) {
             $user = User::firstOrNew(['email' => $email]);
 
             if ($user->exists) {
@@ -43,9 +38,8 @@ class UserSeeder extends Seeder
             $user->fill([
                 'name' => $name,
                 'email' => $email,
-                'password' => $password,
+                'password' => 'password',
                 'whatsapp_number' => $whatsappNumber,
-                'major' => $major,
                 'bussiness_name' => $businessName,
                 'bussiness_description' => $businessDescription,
             ]);

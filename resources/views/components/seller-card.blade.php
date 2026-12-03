@@ -11,7 +11,7 @@
         @endif
         <div class="min-w-0">
             <h2 class="truncate font-display text-xl font-bold text-ink"><a class="hover:text-secondary" href="{{ route('sellers.show', $seller->id) }}">{{ $seller->bussiness_name ?: $seller->name }}</a></h2>
-            <p class="mt-1 text-sm text-muted">{{ $seller->major }}</p>
+            <p class="mt-1 text-sm text-muted">{{ $seller->name }}</p>
         </div>
     </div>
     <p class="mt-5 line-clamp-3 flex-1 text-sm leading-6 text-muted">{{ $seller->bussiness_description }}</p>

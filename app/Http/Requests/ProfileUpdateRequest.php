@@ -38,7 +38,6 @@ class ProfileUpdateRequest extends FormRequest
                 'nullable',
                 'regex:/^628[0-9]{7,11}$/',
             ],
-            'major' => [Rule::requiredIf($isSeller), 'nullable', Rule::in(User::MAJORS)],
             'bussiness_name' => [Rule::requiredIf($isSeller), 'nullable', 'string', 'max:255'],
             'bussiness_description' => [Rule::requiredIf($isSeller), 'nullable', 'string', 'max:5000'],
             'avatar_url' => ['nullable', 'url', 'max:255'],

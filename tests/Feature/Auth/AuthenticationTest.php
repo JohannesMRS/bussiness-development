@@ -17,9 +17,9 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
+    public function test_sellers_are_redirected_to_the_seller_dashboard(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->seller()->create();
 
         $response = $this->post('/login', [
             'email' => $user->email,
@@ -32,9 +32,7 @@ class AuthenticationTest extends TestCase
 
     public function test_admin_is_redirected_to_the_admin_dashboard(): void
     {
-        $user = User::factory()->create();
-        $user->role = User::ROLE_ADMIN;
-        $user->save();
+        $user = User::factory()->admin()->create();
 
         $response = $this->post('/login', [
             'email' => $user->email,
@@ -45,11 +43,34 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('admin.index'));
     }
 
+    public function test_customers_are_redirected_to_the_home_page(): void
+    {
+        $user = User::factory()->customer()->create();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('home'));
+    }
+
+    public function test_customers_return_to_the_page_they_were_sent_away_from(): void
+    {
+        $user = User::factory()->customer()->create();
+
+        $this->get(route('profile.edit'))->assertRedirect(route('login'));
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect(route('profile.edit'));
+    }
+
     public function test_inactive_seller_cannot_authenticate(): void
     {
-        $user = User::factory()->create();
-        $user->is_active = false;
-        $user->save();
+        $user = User::factory()->seller()->inactive()->create();
 
         $this->post('/login', [
             'email' => $user->email,

@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class PublicCatalogVisibilityTest extends TestCase
@@ -16,8 +15,8 @@ class PublicCatalogVisibilityTest extends TestCase
     public function test_landing_displays_only_approved_products_from_active_sellers(): void
     {
         $category = Category::create(['name' => 'Kuliner', 'slug' => 'kuliner']);
-        $activeSeller = User::factory()->create();
-        $inactiveSeller = User::factory()->create();
+        $activeSeller = User::factory()->seller()->create();
+        $inactiveSeller = User::factory()->seller()->create();
         $inactiveSeller->is_active = false;
         $inactiveSeller->save();
 
@@ -35,9 +34,9 @@ class PublicCatalogVisibilityTest extends TestCase
     public function test_seller_directory_requires_an_active_seller_with_an_approved_product(): void
     {
         $category = Category::create(['name' => 'Fashion', 'slug' => 'fashion']);
-        $activeSeller = User::factory()->create(['name' => 'Seller Aktif']);
-        $pendingSeller = User::factory()->create(['name' => 'Seller Pending']);
-        $inactiveSeller = User::factory()->create(['name' => 'Seller Nonaktif']);
+        $activeSeller = User::factory()->seller()->create(['name' => 'Seller Aktif']);
+        $pendingSeller = User::factory()->seller()->create(['name' => 'Seller Pending']);
+        $inactiveSeller = User::factory()->seller()->create(['name' => 'Seller Nonaktif']);
         $inactiveSeller->is_active = false;
         $inactiveSeller->save();
 
@@ -54,19 +53,9 @@ class PublicCatalogVisibilityTest extends TestCase
 
     private function createProduct(User $seller, Category $category, string $title, string $status): Product
     {
-        $product = $seller->products()->make([
-            'category_id' => $category->id,
+        return Product::factory()->for($seller, 'seller')->for($category)->create([
             'title' => $title,
-            'short_description' => 'Ringkasan katalog.',
-            'full_description' => 'Deskripsi produk katalog.',
-            'price' => 10000,
-            'image_url' => 'images/products/placeholder.svg',
+            'status' => $status,
         ]);
-        $product->slug = Str::slug($title);
-        $product->status = $status;
-        $product->fee_amount = 100;
-        $product->save();
-
-        return $product;
     }
 }

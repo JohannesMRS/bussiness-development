@@ -4,41 +4,90 @@ namespace App\Http\Requests;
 
 use App\Models\Product;
 use App\Models\User;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
-class UpdateProductRequest extends FormRequest
+class UpdateProductRequest extends StoreProductRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Sellers may only edit their own products. This runs before validation so a foreign product never leaks validation details.
      */
     public function authorize(): bool
     {
-        return in_array($this->user()?->role, [User::ROLE_ADMIN, User::ROLE_SELLER], true);
+        $user = $this->user();
+
+        return $user?->role === User::ROLE_ADMIN
+            || ($user?->role === User::ROLE_SELLER && $this->product()->user_id === $user->id);
     }
 
+    /**
+     * Match the existing convention: another seller's product looks like it does not exist.
+     */
+    protected function failedAuthorization(): void
+    {
+        abort(404);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
-        $product = $this->route('product');
-        $sellerChangingPrice = $this->user()?->role === User::ROLE_SELLER
-            && $product instanceof Product
-            && (int) $this->input('price') !== (int) $product->price;
+        $productId = $this->product()->id;
 
         return [
-            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
-            'title' => ['required', 'string', 'max:255'],
-            'short_description' => ['required', 'string', 'max:1000'],
-            'full_description' => ['required', 'string', 'max:20000'],
-            'price' => ['required', 'integer', 'min:1'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'payment_proof' => [
-                Rule::requiredIf($sellerChangingPrice),
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:2048',
+            ...$this->productRules(),
+            'images' => ['nullable', 'array', 'max:'.Product::MAX_IMAGES],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_images' => ['nullable', 'array'],
+            'remove_images.*' => [
+                'integer',
+                Rule::exists('product_images', 'id')->where(fn (Builder $query) => $query->where('product_id', $productId)),
             ],
-            //
+            'variants.*.id' => [
+                'nullable',
+                'integer',
+                'distinct',
+                Rule::exists('product_variants', 'id')->where(fn (Builder $query) => $query->where('product_id', $productId)),
+            ],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->request->remove('seller_id');
+    }
+
+    /**
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            ...parent::after(),
+            function (Validator $validator): void {
+                $removed = collect($this->input('remove_images', []))->map(fn (mixed $id): int => (int) $id)->unique();
+                $remaining = $this->product()->images()->whereNotIn('id', $removed)->count();
+                $total = $remaining + count($this->file('images', []));
+
+                if ($total < 1 || $total > Product::MAX_IMAGES) {
+                    $validator->errors()->add('images', 'Produk harus memiliki 1 sampai '.Product::MAX_IMAGES.' foto.');
+                }
+            },
+        ];
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function removedImageIds(): array
+    {
+        return array_map('intval', $this->validated('remove_images') ?? []);
+    }
+
+    private function product(): Product
+    {
+        return $this->route('product');
     }
 }

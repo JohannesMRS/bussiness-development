@@ -31,16 +31,6 @@
                 <x-input-error :messages="$errors->get('whatsapp_number')" />
             </div>
             <div>
-                <x-input-label for="major" value="Program studi" />
-                <select id="major" name="major" required class="form-control">
-                    <option value="" @selected(! in_array(old('major', $user->major), \App\Models\User::MAJORS, true))>Pilih program studi</option>
-                    @foreach (\App\Models\User::MAJORS as $major)
-                        <option value="{{ $major }}" @selected(old('major', $user->major) === $major)>{{ $major }}</option>
-                    @endforeach
-                </select>
-                <x-input-error :messages="$errors->get('major')" />
-            </div>
-            <div>
                 <x-input-label for="bussiness_name" value="Nama usaha" />
                 <x-text-input id="bussiness_name" name="bussiness_name" :value="old('bussiness_name', $user->bussiness_name)" required />
                 <x-input-error :messages="$errors->get('bussiness_name')" />

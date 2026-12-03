@@ -31,7 +31,7 @@ class SellerDirectoryController extends Controller
             ->findOrFail($id);
         $products = Product::publiclyVisible()
             ->whereBelongsTo($seller, 'seller')
-            ->with('category')
+            ->with(['seller', 'category', 'brand', 'images'])
             ->latest()
             ->paginate(12);
 

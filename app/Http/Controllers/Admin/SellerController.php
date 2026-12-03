@@ -22,7 +22,7 @@ class SellerController extends Controller
 
     public function create(): View
     {
-        return view('admin.seller.create', ['majors' => User::MAJORS]);
+        return view('admin.seller.create');
     }
 
     public function store(StoreSellerRequest $request): RedirectResponse
@@ -44,7 +44,6 @@ class SellerController extends Controller
 
         return view('admin.seller.edit', [
             'seller' => $seller,
-            'majors' => User::MAJORS,
         ]);
     }
 

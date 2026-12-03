@@ -13,13 +13,12 @@
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2"><x-badge>{{ $product->category->name }}</x-badge><x-badge :variant="match($product->status) {'approved' => 'success', 'pending' => 'warning', default => 'danger'}">{{ match($product->status) {'approved' => 'Disetujui', 'pending' => 'Menunggu tinjauan', default => 'Ditolak'} }}</x-badge></div>
                         <h2 class="mt-3 font-display text-xl font-bold text-ink"><a href="{{ route('seller.product.show', $product) }}" class="hover:text-primary">{{ $product->title }}</a></h2>
-                        <p class="mt-1 text-sm text-muted">Rp {{ number_format((int) $product->price, 0, ',', '.') }} · Fee Rp {{ number_format((int) $product->fee_amount, 0, ',', '.') }}</p>
+                        <p class="mt-1 text-sm text-muted">Rp {{ number_format((int) $product->price, 0, ',', '.') }} · Stok {{ $product->totalStock() }} · {{ $product->activeVariants->count() }} varian</p>
                         @if ($product->rejection_reason)<p class="mt-3 rounded-xl bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200"><strong>Catatan admin:</strong> {{ $product->rejection_reason }}</p>@endif
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <x-button :href="route('seller.product.show', $product)" variant="secondary">Detail</x-button>
                         <x-button :href="route('seller.product.edit', $product)" variant="secondary">Edit</x-button>
-                        @if ($product->payment_proof)<x-button :href="route('seller.product.payment-proof', $product)" variant="quiet">Bukti</x-button>@endif
                         <form method="POST" action="{{ route('seller.product.destroy', $product) }}" onsubmit="return confirm('Hapus produk ini?')">
                             @csrf @method('DELETE')<x-button type="submit" variant="danger">Hapus</x-button>
                         </form>
@@ -27,7 +26,7 @@
                 </div>
             </article>
         @empty
-            <x-empty-state title="Belum ada produk" description="Mulai dengan mengajukan produk atau jasa pertama Anda." :action="'Ajukan produk'" :href="route('seller.product.create')" />
+            <x-empty-state title="Belum ada produk" description="Mulai dengan mengajukan sepatu atau hoodie pertama Anda." :action="'Ajukan produk'" :href="route('seller.product.create')" />
         @endforelse
         {{ $products->links() }}
     </main>

@@ -1,8 +1,6 @@
 @props(['product'])
 @php
-    $productImageUrl = \Illuminate\Support\Facades\Storage::disk('public')->exists($product->image_url)
-        ? url('/storage/'.$product->image_url)
-        : url('/storage/images/products/placeholder.svg');
+    $productImageUrl = $product->cover_image_url;
 @endphp
 <article {{ $attributes->class(['group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-soft dark:border-slate-700']) }}>
     <a href="{{ route('products.show', $product) }}" class="relative block aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800">

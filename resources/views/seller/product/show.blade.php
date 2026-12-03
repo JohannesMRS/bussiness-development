@@ -12,18 +12,10 @@
             <div class="rounded-2xl bg-accent/25 p-4 text-slate-950"><p class="text-xs font-semibold">Harga</p><p class="font-display text-2xl font-extrabold">Rp {{ number_format((int) $product->price, 0, ',', '.') }}</p></div>
             <div><h2 class="font-display text-lg font-bold text-ink">Deskripsi singkat</h2><p class="mt-2 text-sm leading-7 text-muted">{{ $product->short_description }}</p></div>
             <div><h2 class="font-display text-lg font-bold text-ink">Deskripsi lengkap</h2><p class="mt-2 whitespace-pre-line text-sm leading-7 text-muted">{{ $product->full_description }}</p></div>
-            <p class="border-t border-slate-200 pt-4 text-sm text-muted dark:border-slate-700">Fee listing: <strong class="text-ink">Rp {{ number_format((int) $product->fee_amount, 0, ',', '.') }}</strong></p>
+            <p class="border-t border-slate-200 pt-4 text-sm text-muted dark:border-slate-700">Brand: {{ $product->brand?->name ?? '-' }} · Gender: {{ $product->gender->label() }} · Bahan: {{ $product->material ?? '-' }} · Berat: {{ $product->weight_grams }} g</p>
         </article>
         <aside class="space-y-4">
-            <section class="dashboard-card">
-                <h2 class="font-display text-lg font-bold text-ink">Bukti pembayaran</h2>
-                @if ($product->payment_proof)
-                    <p class="mt-2 text-sm leading-6 text-muted">Bukti Anda tersimpan di area privat dan tidak ditampilkan ke publik.</p>
-                    <x-button :href="route('seller.product.payment-proof', $product)" variant="secondary" class="mt-4">Lihat bukti privat</x-button>
-                @else
-                    <p class="mt-2 text-sm text-muted">Belum ada bukti pembayaran yang tercatat.</p>
-                @endif
-            </section>
+            @include('partials.product-inventory')
             <x-button :href="route('seller.product.index')" variant="quiet">← Kembali ke produk saya</x-button>
         </aside>
     </main>

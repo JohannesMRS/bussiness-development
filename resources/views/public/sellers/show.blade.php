@@ -16,7 +16,7 @@
                 <div>
                     <x-badge variant="primary">{{ __('public.seller.business') }}</x-badge>
                     <h1 class="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">{{ $seller->bussiness_name ?: $seller->name }}</h1>
-                    <p class="mt-2 text-sm font-semibold text-primary dark:text-blue-200">{{ $seller->name }} <span class="px-1 text-muted">·</span> {{ $seller->major }}</p>
+                    <p class="mt-2 text-sm font-semibold text-primary dark:text-blue-200">{{ $seller->name }}</p>
                     <p class="mt-4 max-w-2xl text-sm leading-7 text-muted">{{ $seller->bussiness_description }}</p>
                 </div>
                 @if ($seller->whatsapp_url)

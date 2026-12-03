@@ -15,7 +15,7 @@
                         <x-badge :variant="$seller->is_active ? 'success' : 'danger'">{{ $seller->is_active ? 'Aktif' : 'Nonaktif' }}</x-badge>
                     </div>
                     <p class="mt-3 truncate text-sm text-muted">{{ $seller->email }}</p>
-                    <p class="mt-1 text-sm text-muted">{{ $seller->major }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ $seller->bussiness_name }}</p>
                     <div class="mt-5 flex gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
                         <x-button :href="route('admin.seller.edit', $seller)" variant="secondary" class="flex-1">Edit & reset password</x-button>
                         <form method="POST" action="{{ route('admin.seller.active', $seller) }}">

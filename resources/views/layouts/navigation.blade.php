@@ -1,8 +1,8 @@
 <nav x-data="{ open: false, accountOpen: false }" class="sticky top-0 z-30 border-b border-slate-200 bg-surface/95 backdrop-blur dark:border-slate-800">
     <div class="page-container flex min-h-[72px] items-center justify-between gap-4">
-        <a href="{{ Auth::user()->role === 'admin' ? route('admin.index') : route('seller.index') }}" class="inline-flex min-h-11 items-center gap-3 rounded-xl">
+        <a href="{{ route(Auth::user()->homeRoute()) }}" class="inline-flex min-h-11 items-center gap-3 rounded-xl">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-xs font-black text-white dark:text-slate-950">BD</span>
-            <span class="font-display text-lg font-bold text-ink">Bussiness Development <span class="hidden text-xs font-semibold text-muted sm:inline">{{ Auth::user()->role === 'admin' ? 'ADMIN' : 'SELLER' }}</span></span>
+            <span class="font-display text-lg font-bold text-ink">Bussiness Development <span class="hidden text-xs font-semibold text-muted sm:inline">{{ strtoupper(Auth::user()->role) }}</span></span>
         </a>
 
         <div class="hidden items-center gap-1 md:flex">
@@ -10,7 +10,7 @@
                 <x-nav-link :href="route('admin.index')" :active="request()->routeIs('admin.index')">Dashboard</x-nav-link>
                 <x-nav-link :href="route('admin.product.index')" :active="request()->routeIs('admin.product.*')">Produk</x-nav-link>
                 <x-nav-link :href="route('admin.seller.index')" :active="request()->routeIs('admin.seller.*')">Seller</x-nav-link>
-            @else
+            @elseif (Auth::user()->role === 'seller')
                 <x-nav-link :href="route('seller.index')" :active="request()->routeIs('seller.index')">Dashboard</x-nav-link>
                 <x-nav-link :href="route('seller.product.index')" :active="request()->routeIs('seller.product.*')">Produk Saya</x-nav-link>
             @endif
@@ -26,7 +26,7 @@
                 </button>
                 <div x-show="accountOpen" x-cloak x-transition.opacity class="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-slate-200 bg-surface p-2 shadow-soft dark:border-slate-700">
                     <p class="px-3 py-2 text-xs text-muted">{{ Auth::user()->email }}</p>
-                    <a href="{{ route('profile.edit') }}" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">Profil usaha & akun</a>
+                    <a href="{{ route('profile.edit') }}" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">{{ Auth::user()->role === 'customer' ? 'Profil akun' : 'Profil usaha & akun' }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="min-h-11 w-full rounded-xl px-3 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40">Keluar</button>
@@ -50,11 +50,11 @@
                 <a href="{{ route('admin.index') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">Dashboard Admin</a>
                 <a href="{{ route('admin.product.index') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">Produk</a>
                 <a href="{{ route('admin.seller.index') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">Seller</a>
-            @else
+            @elseif (Auth::user()->role === 'seller')
                 <a href="{{ route('seller.index') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">Dashboard Seller</a>
                 <a href="{{ route('seller.product.index') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">Produk Saya</a>
             @endif
-            <a href="{{ route('profile.edit') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">Profil usaha & akun</a>
+            <a href="{{ route('profile.edit') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">{{ Auth::user()->role === 'customer' ? 'Profil akun' : 'Profil usaha & akun' }}</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="min-h-11 w-full rounded-xl px-3 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40">Keluar</button></form>
         </div>
     </div>

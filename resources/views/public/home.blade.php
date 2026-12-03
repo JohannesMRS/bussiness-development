@@ -30,9 +30,7 @@
                     @if ($newProducts->isNotEmpty())
                         @php
                             $heroProduct = $newProducts->first();
-                            $heroImage = \Illuminate\Support\Facades\Storage::disk('public')->exists($heroProduct->image_url)
-                                ? url('/storage/'.$heroProduct->image_url)
-                                : url('/storage/images/products/placeholder.svg');
+                            $heroImage = $heroProduct->cover_image_url;
                         @endphp
                         <a href="{{ route('products.show', $heroProduct) }}" class="group block overflow-hidden rounded-[1.5rem] bg-slate-100 dark:bg-slate-800">
                             <img src="{{ $heroImage }}" alt="{{ $heroProduct->title }}" width="720" height="600" fetchpriority="high" class="aspect-[1.15] w-full object-cover transition duration-500 group-hover:scale-[1.03]">

@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Gender;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\SizeChart;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CatalogFilterTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_size_filter_only_shows_products_with_that_size_in_stock(): void
+    {
+        $inStock = $this->product('Ada Ukuran 42');
+        ProductVariant::factory()->for($inStock)->create(['size' => '42', 'stock' => 3]);
+        $soldOut = $this->product('Ukuran 42 Habis');
+        ProductVariant::factory()->for($soldOut)->outOfStock()->create(['size' => '42']);
+        $inactive = $this->product('Ukuran 42 Nonaktif');
+        ProductVariant::factory()->for($inactive)->inactive()->create(['size' => '42', 'stock' => 3]);
+        $otherSize = $this->product('Hanya Ukuran 40');
+        ProductVariant::factory()->for($otherSize)->create(['size' => '40', 'stock' => 3]);
+
+        $this->get(route('catalog.index', ['size' => '42']))
+            ->assertOk()
+            ->assertSee('Ada Ukuran 42')
+            ->assertDontSee('Ukuran 42 Habis')
+            ->assertDontSee('Ukuran 42 Nonaktif')
+            ->assertDontSee('Hanya Ukuran 40');
+    }
+
+    public function test_size_and_colour_must_match_the_same_variant(): void
+    {
+        $product = $this->product('Hitam 42 Putih 40');
+        ProductVariant::factory()->for($product)->create(['size' => '42', 'color' => 'Hitam']);
+        ProductVariant::factory()->for($product)->create(['size' => '40', 'color' => 'Putih']);
+
+        $this->get(route('catalog.index', ['size' => '42', 'color' => 'Putih']))->assertDontSee('Hitam 42 Putih 40');
+        $this->get(route('catalog.index', ['size' => '42', 'color' => 'Hitam']))->assertSee('Hitam 42 Putih 40');
+    }
+
+    public function test_brand_and_category_filters_use_slugs(): void
+    {
+        $brand = Brand::factory()->create(['slug' => 'northlane']);
+        $category = Category::factory()->create(['slug' => 'sneakers']);
+        $this->product('Produk Northlane', ['brand_id' => $brand->id, 'category_id' => $category->id]);
+        $this->product('Produk Lain');
+
+        $this->get(route('catalog.index', ['brand' => 'northlane']))->assertSee('Produk Northlane')->assertDontSee('Produk Lain');
+        $this->get(route('catalog.index', ['category' => 'sneakers']))->assertSee('Produk Northlane')->assertDontSee('Produk Lain');
+    }
+
+    public function test_gender_filter_includes_unisex_products(): void
+    {
+        $this->product('Khusus Pria', ['gender' => Gender::Men]);
+        $this->product('Untuk Semua', ['gender' => Gender::Unisex]);
+        $this->product('Khusus Wanita', ['gender' => Gender::Women]);
+
+        $this->get(route('catalog.index', ['gender' => 'men']))
+            ->assertSee('Khusus Pria')
+            ->assertSee('Untuk Semua')
+            ->assertDontSee('Khusus Wanita');
+    }
+
+    public function test_search_matches_title_brand_and_store_name_case_insensitively(): void
+    {
+        $this->product('Court Low', ['brand_id' => Brand::factory()->create(['name' => 'Kaliber'])->id]);
+        $store = User::factory()->seller()->create(['bussiness_name' => 'Senja Footwear']);
+        Product::factory()->for($store, 'seller')->create(['title' => 'Slip On Kanvas']);
+        $this->product('Tidak Cocok');
+
+        $this->get(route('catalog.index', ['q' => 'court']))->assertSee('Court Low')->assertDontSee('Tidak Cocok');
+        $this->get(route('catalog.index', ['q' => 'KALIBER']))->assertSee('Court Low')->assertDontSee('Tidak Cocok');
+        $this->get(route('catalog.index', ['q' => 'senja']))->assertSee('Slip On Kanvas')->assertDontSee('Tidak Cocok');
+    }
+
+    public function test_price_range_and_sort(): void
+    {
+        $this->product('Murah', ['price' => 100000]);
+        $this->product('Sedang', ['price' => 300000]);
+        $this->product('Mahal', ['price' => 900000]);
+
+        $this->get(route('catalog.index', ['min_price' => 200000, 'max_price' => 500000]))
+            ->assertSee('Sedang')
+            ->assertDontSee('Murah')
+            ->assertDontSee('Mahal');
+
+        $this->get(route('catalog.index', ['sort' => 'price_asc']))->assertSeeInOrder(['Murah', 'Sedang', 'Mahal']);
+        $this->get(route('catalog.index', ['sort' => 'price_desc']))->assertSeeInOrder(['Mahal', 'Sedang', 'Murah']);
+    }
+
+    public function test_malformed_filter_values_are_ignored(): void
+    {
+        $this->product('Tetap Tampil');
+
+        $this->get(route('catalog.index', [
+            'gender' => 'alien',
+            'sort' => 'drop table',
+            'min_price' => '-5',
+            'max_price' => 'abc',
+            'size' => ['array'],
+        ]))->assertOk()->assertSee('Tetap Tampil');
+    }
+
+    public function test_product_page_shows_variants_and_falls_back_to_the_category_size_chart(): void
+    {
+        $category = Category::factory()->create();
+        SizeChart::factory()->for($category)->create(['headers' => ['EU', 'Panjang kaki'], 'rows' => [['42', '26.5']]]);
+        $product = $this->product('Sepatu Detail', ['category_id' => $category->id, 'compare_at_price' => 400000, 'price' => 300000]);
+        ProductVariant::factory()->for($product)->create(['size' => '42', 'color' => 'Hitam', 'stock' => 2]);
+        ProductVariant::factory()->for($product)->outOfStock()->create(['size' => '43', 'color' => 'Hitam']);
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('42 · Hitam')
+            ->assertSee('sisa 2')
+            ->assertSee('habis')
+            ->assertSee('Panjang kaki')
+            ->assertSee('Rp 400.000');
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function product(string $title, array $attributes = []): Product
+    {
+        return Product::factory()->create(['title' => $title, ...$attributes]);
+    }
+}

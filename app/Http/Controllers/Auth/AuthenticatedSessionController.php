@@ -29,13 +29,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $destination = match ($request->user()->role) {
-            User::ROLE_ADMIN => 'admin.index',
-            User::ROLE_SELLER => 'seller.index',
-            default => abort(403),
-        };
+        $user = $request->user();
 
-        return redirect()->route($destination);
+        if ($user->role === User::ROLE_CUSTOMER) {
+            return redirect()->intended(route($user->homeRoute()));
+        }
+
+        return redirect()->route($user->homeRoute());
     }
 
     /**

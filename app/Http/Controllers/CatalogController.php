@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Gender;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -11,16 +14,22 @@ use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
+    /** @var list<string> */
+    private const SORTS = ['newest', 'price_asc', 'price_desc'];
+
+    /** Relations a product card needs. */
+    private const CARD_RELATIONS = ['seller', 'category', 'brand', 'images'];
+
     public function home(): View
     {
         $newProducts = Product::publiclyVisible()
-            ->with(['seller', 'category'])
+            ->with(self::CARD_RELATIONS)
             ->latest()
             ->take(8)
             ->get();
         $featuredProducts = Product::publiclyVisible()
             ->featured()
-            ->with(['seller', 'category'])
+            ->with(self::CARD_RELATIONS)
             ->latest()
             ->take(8)
             ->get();
@@ -37,50 +46,84 @@ class CatalogController extends Controller
 
     public function index(Request $request): View
     {
-        $search = trim($request->string('q')->toString());
-        $categorySlug = $request->string('category')->toString();
-        $major = $request->string('major')->toString();
+        $filters = $this->catalogFilters($request);
 
         $products = Product::publiclyVisible()
-            ->with(['seller', 'category'])
-            ->when($search !== '', function (Builder $query) use ($search): void {
-                $term = '%'.$search.'%';
+            ->with(self::CARD_RELATIONS)
+            ->when($filters['q'] !== '', function (Builder $query) use ($filters): void {
+                $term = '%'.$filters['q'].'%';
                 $query->where(function (Builder $searchQuery) use ($term): void {
                     $searchQuery
-                        ->where('title', 'ILIKE', $term)
-                        ->orWhereHas('seller', function (Builder $sellerQuery) use ($term): void {
-                            $sellerQuery->where('bussiness_name', 'ILIKE', $term);
-                        });
+                        ->whereLike('title', $term)
+                        ->orWhereHas('brand', fn (Builder $brandQuery) => $brandQuery->whereLike('name', $term))
+                        ->orWhereHas('seller', fn (Builder $sellerQuery) => $sellerQuery->whereLike('bussiness_name', $term));
                 });
             })
-            ->when($categorySlug !== '', function (Builder $query) use ($categorySlug): void {
-                $query->whereHas('category', function (Builder $categoryQuery) use ($categorySlug): void {
-                    $categoryQuery->where('slug', $categorySlug);
-                });
-            })
-            ->when(in_array($major, User::MAJORS, true), function (Builder $query) use ($major): void {
-                $query->whereHas('seller', function (Builder $sellerQuery) use ($major): void {
-                    $sellerQuery->where('major', $major);
-                });
-            })
-            ->latest()
+            ->when($filters['category'] !== '', fn (Builder $query) => $query->whereHas('category', fn (Builder $q) => $q->where('slug', $filters['category'])))
+            ->when($filters['brand'] !== '', fn (Builder $query) => $query->whereHas('brand', fn (Builder $q) => $q->where('slug', $filters['brand'])))
+            ->when($filters['gender'] !== null, fn (Builder $query) => $query->whereIn('gender', [$filters['gender']->value, Gender::Unisex->value]))
+            ->when($filters['size'] !== '' || $filters['color'] !== '', fn (Builder $query) => $query->inStock(
+                $filters['size'] !== '' ? $filters['size'] : null,
+                $filters['color'] !== '' ? $filters['color'] : null,
+            ))
+            ->when($filters['min_price'] !== null, fn (Builder $query) => $query->where('price', '>=', $filters['min_price']))
+            ->when($filters['max_price'] !== null, fn (Builder $query) => $query->where('price', '<=', $filters['max_price']))
+            ->when($filters['sort'] === 'price_asc', fn (Builder $query) => $query->orderBy('price')->orderByDesc('id'))
+            ->when($filters['sort'] === 'price_desc', fn (Builder $query) => $query->orderByDesc('price')->orderByDesc('id'))
+            ->when($filters['sort'] === 'newest', fn (Builder $query) => $query->latest()->orderByDesc('id'))
             ->paginate(12)
             ->withQueryString();
 
         return view('public.catalog.index', [
             'products' => $products,
+            'filters' => $filters,
             'categories' => Category::query()->orderBy('name')->get(),
-            'majors' => User::MAJORS,
-            'search' => $search,
-            'categorySlug' => $categorySlug,
-            'major' => $major,
+            'brands' => Brand::query()->orderBy('name')->get(),
+            'genders' => Gender::cases(),
+            'sizes' => ProductVariant::query()->where('is_active', true)->where('stock', '>', 0)->distinct()->orderBy('size')->pluck('size'),
+            'colors' => ProductVariant::query()->where('is_active', true)->where('stock', '>', 0)->distinct()->orderBy('color')->pluck('color'),
+            'search' => $filters['q'],
+            'categorySlug' => $filters['category'],
         ]);
+    }
+
+    /**
+     * Public query-string filters, normalised so that unknown or malformed values are simply ignored.
+     *
+     * @return array{q: string, category: string, brand: string, gender: Gender|null, size: string, color: string, min_price: int|null, max_price: int|null, sort: string}
+     */
+    private function catalogFilters(Request $request): array
+    {
+        // Read raw query values: a crafted `?size[]=x` arrives as an array and must be ignored, not cast.
+        $text = function (string $key, int $max) use ($request): string {
+            $value = $request->query($key);
+
+            return is_string($value) ? mb_substr(trim($value), 0, $max) : '';
+        };
+        $price = function (string $key) use ($request): ?int {
+            $value = $request->query($key);
+
+            return is_string($value) && ctype_digit($value) ? (int) $value : null;
+        };
+        $sort = $text('sort', 20);
+
+        return [
+            'q' => $text('q', 100),
+            'category' => $text('category', 100),
+            'brand' => $text('brand', 100),
+            'gender' => Gender::tryFrom($text('gender', 10)),
+            'size' => $text('size', 20),
+            'color' => $text('color', 40),
+            'min_price' => $price('min_price'),
+            'max_price' => $price('max_price'),
+            'sort' => in_array($sort, self::SORTS, true) ? $sort : 'newest',
+        ];
     }
 
     public function show(Product $product): View
     {
         $product = Product::publiclyVisible()
-            ->with(['seller', 'category'])
+            ->with([...self::CARD_RELATIONS, 'activeVariants', 'sizeChart', 'category.sizeChart'])
             ->whereKey($product->id)
             ->firstOrFail();
 
@@ -94,7 +137,7 @@ class CatalogController extends Controller
         $relatedProducts = Product::publiclyVisible()
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
-            ->with(['seller', 'category'])
+            ->with(self::CARD_RELATIONS)
             ->latest()
             ->take(4)
             ->get();

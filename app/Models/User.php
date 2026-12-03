@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,18 +12,13 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     public const ROLE_ADMIN = 'admin';
 
     public const ROLE_SELLER = 'seller';
 
-    public const MAJORS = [
-        'Manajemen Informatika',
-        'Teknik Komputer',
-        'Teknik Mesin',
-        'Administrasi Bisnis',
-    ];
+    public const ROLE_CUSTOMER = 'customer';
 
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -33,7 +28,6 @@ class User extends Authenticatable
         'email',
         'password',
         'whatsapp_number',
-        'major',
         'bussiness_name',
         'bussiness_description',
         'avatar_url',
@@ -65,6 +59,26 @@ class User extends Authenticatable
         }
 
         return $digits;
+    }
+
+    /**
+     * Name of the route a user lands on after login, registration or email verification.
+     */
+    public function homeRoute(): string
+    {
+        return match ($this->role) {
+            self::ROLE_ADMIN => 'admin.index',
+            self::ROLE_SELLER => 'seller.index',
+            default => 'home',
+        };
+    }
+
+    /**
+     * Name of the route behind the "My account" link in the public navigation.
+     */
+    public function accountRoute(): string
+    {
+        return $this->role === self::ROLE_CUSTOMER ? 'profile.edit' : $this->homeRoute();
     }
 
     public function scopeSellers(Builder $query): Builder
