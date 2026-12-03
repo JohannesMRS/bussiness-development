@@ -22,7 +22,7 @@
             ],
         ] as $heading => $links)
             <div>
-                <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-white/70">{{ $heading }}</h2>
+                <h2 class="font-sans text-sm font-semibold text-white">{{ $heading }}</h2>
                 <ul class="mt-4 grid gap-1 text-sm">
                     @foreach ($links as [$label, $href])
                         <li><a href="{{ $href }}" class="inline-flex min-h-11 items-center text-white/90 underline-offset-4 hover:text-white hover:underline sm:min-h-9">{{ $label }}</a></li>

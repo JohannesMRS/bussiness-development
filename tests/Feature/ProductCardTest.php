@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\Review;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -34,6 +35,35 @@ class ProductCardTest extends TestCase
             ->assertSee('<span class="sr-only">Krem</span>', false)
             ->assertDontSee('<span class="sr-only">Hijau</span>', false)
             ->assertSee('+2');
+    }
+
+    public function test_sale_badge_shows_the_discount_percentage_rounded_down(): void
+    {
+        $product = Product::factory()->create(['price' => 399000, 'compare_at_price' => 459000]);
+        ProductVariant::factory()->for($product)->create(['stock' => 3]);
+
+        // 13,07% off is shown as -13% (never overstate a discount).
+        $this->assertSame(13, $product->discountPercent());
+        $this->assertNull(Product::factory()->make(['price' => 100000, 'compare_at_price' => null])->discountPercent());
+        $this->get(route('home'))->assertOk()->assertSee('-13%');
+    }
+
+    public function test_card_wishlist_toggle_is_for_guests_and_customers_and_shows_its_state(): void
+    {
+        $product = Product::factory()->create(['title' => 'Court Low']);
+        ProductVariant::factory()->for($product)->create(['stock' => 3]);
+        $toggle = 'action="'.route('account.wishlist.toggle', $product).'"';
+
+        $this->get(route('home'))->assertOk()->assertSee($toggle, false)
+            ->assertSee('aria-label="'.__('public.product.wishlist_add_named', ['name' => 'Court Low']).'"', false);
+
+        $customer = User::factory()->customer()->create();
+        $customer->wishlist()->attach($product->id);
+        $this->actingAs($customer)->get(route('home'))->assertOk()
+            ->assertSee('aria-label="'.__('public.product.wishlist_remove_named', ['name' => 'Court Low']).'"', false)
+            ->assertSee('aria-pressed="true"', false);
+
+        $this->actingAs(User::factory()->seller()->create())->get(route('home'))->assertOk()->assertDontSee($toggle, false);
     }
 
     public function test_hidden_reviews_do_not_affect_the_card_rating(): void

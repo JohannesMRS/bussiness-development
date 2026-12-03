@@ -13,8 +13,7 @@
     <div class="page-container pt-8 sm:pt-12" x-data="{ filtersOpen: false }" @keydown.escape.window="filtersOpen = false">
         <header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
             <div>
-                <p class="eyebrow">{{ __('public.catalog.eyebrow') }}</p>
-                <h1 class="mt-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{{ $activeCategory?->name ?? __('public.catalog.title') }}</h1>
+                <h1 class="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ $activeCategory?->name ?? __('public.catalog.title') }}</h1>
                 <p class="mt-2 text-sm text-muted-foreground" aria-live="polite">{{ trans_choice('public.catalog.count', $products->total(), ['count' => $products->total()]) }}</p>
             </div>
             <div class="flex w-full items-center gap-2 sm:w-auto">
@@ -38,7 +37,7 @@
         <div class="grid gap-10 pt-8 lg:grid-cols-[16rem_1fr]">
             {{-- Sidebar on desktop; a full-height drawer on mobile. --}}
             <aside id="catalog-filter-panel" aria-label="{{ __('public.catalog.filters') }}"
-                class="hidden lg:block" :class="filtersOpen ? '!block fixed inset-0 z-50 overflow-y-auto bg-background px-4 pt-4 lg:static lg:z-auto lg:p-0' : ''">
+                class="hidden lg:sticky lg:top-24 lg:block lg:self-start" :class="filtersOpen ? '!block fixed inset-0 z-50 overflow-y-auto bg-background px-4 pt-4 lg:static lg:z-auto lg:p-0' : ''">
                 <div class="mb-4 flex items-center justify-between lg:hidden">
                     <h2 class="text-xl font-bold">{{ __('public.catalog.filters') }}</h2>
                     <x-button size="icon" variant="ghost" @click="filtersOpen = false" aria-label="{{ __('public.catalog.close_filters') }}"><x-icon name="close" /></x-button>

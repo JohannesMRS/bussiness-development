@@ -66,7 +66,7 @@
                 @foreach ($shipments as $shipment)
                     @php($sellerId = $shipment['seller']->id)
                     <section aria-labelledby="shipment-{{ $sellerId }}" class="rounded-lg border border-border bg-card p-5 sm:p-6">
-                        <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">{{ __('shop.checkout.shipment', ['n' => $loop->iteration, 'total' => $loop->count]) }}</p>
+                        <p class="text-sm font-medium text-muted-foreground">{{ __('shop.checkout.shipment', ['n' => $loop->iteration, 'total' => $loop->count]) }}</p>
                         <h2 id="shipment-{{ $sellerId }}" class="mt-1 font-sans text-base font-semibold text-foreground">{{ __('shop.checkout.store', ['name' => $shipment['seller']->bussiness_name ?: $shipment['seller']->name]) }}</h2>
                         <ul class="mt-4 divide-y divide-border">
                             @foreach ($shipment['items'] as $item)

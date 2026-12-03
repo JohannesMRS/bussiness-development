@@ -1,4 +1,4 @@
-{{-- Storefront header. Data from App\View\Composers\StorefrontComposer: $showCart, $cartCount, $navCategories. --}}
+{{-- Storefront header. Data from App\View\Composers\StorefrontComposer: $showCart, $cartCount, $navCategories, $announcement. --}}
 @php
     $category = request()->routeIs('catalog.index') ? request()->query('category') : null;
     $navItems = [
@@ -11,6 +11,10 @@
     $nextLocale = app()->getLocale() === 'id' ? 'en' : 'id';
 @endphp
 <a href="#main" class="sr-only z-50 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ __('public.nav.skip') }}</a>
+
+<aside data-announcement aria-label="{{ __('public.announcement.label') }}" class="bg-deep text-white">
+    <p class="page-container py-2 text-center text-sm">{{ implode(' · ', $announcement) }}</p>
+</aside>
 
 <header class="sticky top-0 z-40 border-b border-border bg-background"
     x-data="{

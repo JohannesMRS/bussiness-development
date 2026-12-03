@@ -48,16 +48,15 @@
                 </a>
             </div>
             {{-- Decorative panel, desktop only. --}}
-            <div class="relative hidden overflow-hidden bg-deep lg:block" aria-hidden="true">
-                <picture>
-                    <source type="image/webp" srcset="{{ asset('images/campaign/hoodie-800.webp') }} 800w, {{ asset('images/campaign/hoodie-1200.webp') }} 1200w" sizes="50vw">
-                    <img src="{{ asset('images/campaign/hoodie-1200.jpg') }}" alt="" width="1200" height="1500" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover opacity-70">
-                </picture>
-                <div class="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-transparent"></div>
-                <div class="absolute inset-x-0 bottom-0 p-12 text-white">
+            <div class="hidden flex-col justify-between overflow-hidden bg-forest text-white lg:flex" aria-hidden="true">
+                <div class="p-12">
                     <p class="max-w-md font-heading text-4xl font-bold leading-tight">{{ __('shop.auth.side_title') }}</p>
                     <p class="mt-4 max-w-md text-base leading-7 text-white/85">{{ __('shop.auth.side_body') }}</p>
                 </div>
+                <picture class="block px-8">
+                    <source type="image/webp" srcset="{{ asset('images/campaign/casualmodel-800.webp') }} 800w, {{ asset('images/campaign/casualmodel-1200.webp') }} 1200w" sizes="50vw">
+                    <img src="{{ asset('images/campaign/casualmodel-1200.png') }}" alt="" width="1200" height="800" loading="lazy" decoding="async" class="h-auto w-full">
+                </picture>
             </div>
         </div>
     </body>

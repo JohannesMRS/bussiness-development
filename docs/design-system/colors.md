@@ -53,3 +53,7 @@ Measured with `tests/Unit/DesignTokenContrastTest.php` (WCAG AA 4.5:1):
 | `success` / `success-foreground` | — | light `#28734D`/`#FFFFFF`, dark `#7FC29B`/`#17251F` | success feedback needed a token pair for both themes |
 
 Tokens live in `resources/css/app.css` as RGB channels and are mapped in `tailwind.config.js` (Tailwind v3; the project does not use shadcn/ui or Tailwind v4).
+
+## Deviasi: radius 0 (2026-12-04)
+
+Atas permintaan user (bento kaku tanpa lengkungan), aplikasi memakai `--radius: 0` di `resources/css/app.css`, bukan 0.625rem seperti `theme.css` di folder ini. Pengecualian yang tetap bulat hanya swatch warna dan titik indikator kecil. Dijaga oleh `tests/Feature/NoLegacyStylesTest.php`.

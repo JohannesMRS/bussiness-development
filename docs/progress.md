@@ -5,6 +5,88 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-04 — Revisi landing dengan skill ui-ux-pro-max (feedback "AI slop") 🟡 (menunggu cek visual)
+
+Acuan: skill `.claude/skills/ui-ux-pro-max`. Hasil `--design-system` dan `--domain style/landing/ux`, plus `--stack html-tailwind`, dipakai sebagai daftar periksa. Arah yang dipilih: **Minimalism & Swiss Style × Bento Grid Showcase**: radius 0, tanpa bayangan/gradien, satu aksen, satu CTA utama, hierarki lewat ukuran dan jarak. Palet/font usulan skill (oranye, Rubik) **tidak** dipakai karena bertentangan dengan design-system URBANRA.
+
+- **Hero:** satu blok bento bergaris 1px (12 kolom), terdiri dari:
+  - sel teks: judul "Sneakers & hoodie / diskon hingga N%" (atau "dari toko lokal"), lead, satu CTA utama, dan satu link sekunder
+  - sel foto hijau hutan dengan cut-out menempel di tepi bawah
+  - dua sel angka nyata (`<dl>`: produk tersedia, toko lokal; disembunyikan bila 0)
+  - baris kepercayaan 4 sel di blok yang sama
+- **Dihapus** (ciri "slop"):
+  - chip/eyebrow kapital berspasi
+  - bidang diagonal `clip-path` (hero, Tentang, panel login)
+  - stiker mengambang
+  - gradien di panel login
+  - judul kapital di tile dan banner (kapital kini hanya untuk h1 hero)
+  - teks kode voucher yang ditulis dua kali
+  - "Baru masuk" ganda (eyebrow banner kini memakai nama kategori)
+- Jarak antar seksi diseragamkan (`pt-16 sm:pt-20`).
+- Copy `public.home` diperbarui:
+  - dihapus: `eyebrow_*`, `picks_eyebrow`, `voucher_title`, `banner_new_*`, `banner_trend_*`
+  - ditambah: `voucher_code_label`, `banner_{sneakers,hoodies}_title`
+- Tes baru `test_hero_stat_cells_count_public_products_and_stores_and_hide_when_empty`.
+- Hasil: suite **243/243**, Pint bersih, build sukses, smoke pgsql `/`, `/tentang-kami`, `/login`, `/register` 200.
+
+**File berubah:** `resources/views/public/{home,about}.blade.php`, `resources/views/layouts/guest.blade.php`, `lang/{id,en}/public.php`, `tests/Feature/HomePageTest.php`
+
+## 2026-12-04 — Landing "conversion-focused" + bento kaku (tanpa lengkungan) 🟡 (menunggu cek visual)
+
+Permintaan user: gaya conversion-focused, bento grid kaku tanpa sudut membulat, pola mengikuti gambar acuan, dan foto model + sepatu diganti `public/images/casualmodel.png`.
+
+- **Sudut kotak di seluruh situs:** `--radius: 0` di `resources/css/app.css` (sebelumnya 0.625rem), dan `rounded` default Tailwind ikut token. `rounded-full` hanya tersisa di swatch warna, titik jumlah keranjang, dan titik status admin. Dijaga oleh tes `NoLegacyStylesTest::test_corners_are_square_except_small_dots`.
+- **Landing baru** (`resources/views/public/home.blade.php`), sel kotak bergaris 1px:
+  1. Hero: chip, judul dua baris (baris kedua hijau), CTA "Belanja sekarang" + "Lihat koleksi", cut-out `casualmodel` di atas bidang diagonal hijau hutan, dan stiker jumlah produk/toko.
+  2. Trust bar 4 sel: pembayaran aman (Midtrans), ongkir otomatis, pesanan bisa dilacak, toko lokal. "Easy returns" **tidak** dipakai karena fitur retur belum ada (Q-03).
+  3. "Pilihan teratas untukmu": 4 produk terlaris + tile promo.
+  4. Dua banner kategori: gelap (sneakers) dan terang (hoodie). URL dari `categoryEntries`, fallback ke katalog.
+  5. Baru masuk, lalu cerita + ajakan buka toko.
+- **Angka jujur** (`CatalogController::home`):
+  - Diskon di hero = diskon terbesar produk **publik**, dibulatkan ke bawah. Tanpa diskon, judul memakai baris "koleksi terbaru".
+  - Jumlah produk dan toko dari data.
+  - Tile promo menampilkan voucher yang benar-benar bisa dipakai (aktif, dalam periode, kuota tersisa). Tanpa voucher: ajakan daftar untuk guest, atau "jelajahi toko" untuk yang sudah login.
+  - Tanpa slider, karena fotonya hanya satu.
+- **Kartu produk:**
+  - badge sale menampilkan `-N%` (`Product::discountPercent()`, dibulatkan ke bawah)
+  - tombol wishlist (hati) untuk guest/customer, dengan status `aria-pressed` (`User::wishlistIds()` di-memo, satu query)
+  - foto 1:1
+- **Foto:**
+  - `media:campaign` kini menerima PNG transparan (alpha tetap di WebP, fallback PNG). Default sumber `public/images/casualmodel.png` → `public/images/campaign/casualmodel-{800,1200,1600}.webp` + `casualmodel-1200.png`.
+  - Dipakai di hero, panel login/daftar, dan halaman Tentang (alt baru).
+  - Turunan `hoodie-*` di `public/images/campaign/` dihapus. File asli `public/images/hoodie.jpg` dan `public/images/shoes/*` **dibiarkan** tapi tidak dipakai lagi.
+- Ikon baru: `shield-check`, `truck`, `package`, `store`. Copy `public.home` ID/EN ditulis ulang: kunci `campaign_*`, `categories_heading`, `shop_category`, `best_heading`, dan `how_cta` dihapus.
+- Tes baru: HomePageTest (hero casualmodel, diskon terbesar jujur, trust bar, tile voucher/daftar), ProductCardTest (-%, wishlist), BuildCampaignImagesTest (PNG transparan), NoLegacyStylesTest (sudut).
+- Hasil: suite **242/242**, Pint bersih, build sukses, smoke pgsql `/`, `/tentang-kami`, dan `/login` 200 (hero: "diskon hingga 17%").
+
+**File berubah:**
+- `app/Console/Commands/BuildCampaignImages.php`
+- `app/Http/Controllers/CatalogController.php`
+- `app/Models/{Product,User}.php`
+- `resources/css/app.css`, `tailwind.config.js`
+- `resources/views/public/{home,about}.blade.php`, `resources/views/partials/home/campaign-picture.blade.php`, `resources/views/layouts/{guest,navigation}.blade.php`
+- `resources/views/components/{product-card,seller-card,icon}.blade.php`
+- `resources/views/partials/product/purchase-panel.blade.php`, `resources/views/public/sellers/show.blade.php`
+- `lang/{id,en}/public.php`
+- tes di atas
+
+## 2026-12-04 — Eksperimen: parallax di landing page ❌ dibatalkan user
+
+Semua dihapus atas permintaan user: `partials/home/showcase`, `resources/js/parallax.js`, `public/images/showcase/`, kunci lang `showcase_*`/`angle_*`, dan tesnya. Catatan di bawah hanya arsip.
+
+- Bagian baru "Lihat dari setiap sudut" tepat setelah hero (`partials/home/showcase`, latar `bg-deep`):
+  - sneakers tampak samping di tengah, tampak atas di belakang, sol di depan; masing-masing bergeser dengan kecepatan berbeda saat scroll
+  - kata besar transparan di latar bergeser ke samping
+  - deretan 4 sudut (samping, atas, belakang, sol) bergeser bertingkat
+  - tombol "Belanja sneakers" memakai URL kategori yang sudah ada (fallback ke katalog)
+- Gambar: 5 PNG dari `public/images/shoes` (±2 MB per file) dipotong ke area yang terlihat lalu diubah ke WebP transparan di `public/images/showcase/` (16–91 KB; 640/1280 px untuk foto lebar, 320/640 px untuk foto tegak). Dibuat dengan skrip GD sekali jalan.
+- `resources/js/parallax.js` tanpa library:
+  - atribut `data-parallax-scene` (bagian) dan `data-parallax` / `data-parallax-x` (geseran px)
+  - hanya mengubah `transform`, paling banyak sekali per frame, hanya saat bagian terlihat (IntersectionObserver)
+  - mati total bila `prefers-reduced-motion`; tanpa JS susunannya statis
+- Copy ID/EN di `public.home.showcase_*` dan `angle_*`.
+- Tes baru di `HomePageTest` (1). Suite **236/236**, Pint bersih, build sukses, halaman `/` di pgsql 200.
+
 ## 2026-12-03 — Fase 7 (redesign URBANRA) ✅ selesai (menunggu cek visual user)
 
 Spec: [superpowers/specs/2026-12-03-fase7-redesign-design.md](superpowers/specs/2026-12-03-fase7-redesign-design.md) · Rencana: [superpowers/plans/2026-12-03-fase7-redesign.md](superpowers/plans/2026-12-03-fase7-redesign.md). Acuan visual `docs/design-system/` (URBANRA, hijau hutan, menggantikan rencana "monokrom").

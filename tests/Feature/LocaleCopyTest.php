@@ -53,6 +53,6 @@ class LocaleCopyTest extends TestCase
             ->assertOk()
             ->assertSee('id="cara-belanja"', false)
             ->assertSee('id="buka-toko"', false)
-            ->assertSee('images/campaign/hoodie-800.webp', false);
+            ->assertSee('images/campaign/casualmodel-800.webp', false);
     }
 }

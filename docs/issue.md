@@ -32,7 +32,12 @@ _(kosong. Rencana logika L1–L7 selesai; menunggu user mengecek. Berikutnya: Fa
 - **I-39** Halaman profil customer masih memakai layout dashboard (`x-app-layout`), sedangkan halaman akun lain memakai layout toko. Perlu dipindah ke layout toko bila diinginkan.
 - **I-29** Worker antrean harus berjalan (`php artisan queue:work`, di production lewat supervisor) agar email terkirim. Mailer masih `log`; untuk email sungguhan isi `MAIL_*` (SMTP/Resend/dll).
 - **I-35** `CartService::currentOrCreate()` membuat keranjang user lewat `$user->cart()->create()` tanpa mengisi relasi `cart`. Bila `current()` sudah dipanggil sebelumnya pada objek User yang sama, `count()`/`current()` berikutnya di request yang sama masih melihat `null`. Tidak terlihat di aplikasi (tiap request memuat User baru), tapi perlu `setRelation('cart', …)` saat logika disentuh lagi.
-- **I-34** Lisensi foto `public/images/hoodie.jpg` (hero & kampanye) belum dikonfirmasi. Pastikan boleh dipakai komersial sebelum rilis.
+- ~~**I-34**~~ Lisensi `hoodie.jpg`: tidak relevan lagi, foto sudah tidak dipakai (diganti `casualmodel.png`, lihat I-42).
+- ~~**I-40**~~ Foto sneakers `public/images/shoes`: tidak dipakai lagi setelah parallax dibatalkan. File asli masih ada di folder; hapus bila tidak diperlukan.
+- ~~**I-41**~~ Parallax dibatalkan user.
+- **I-42** Lisensi foto `public/images/casualmodel.png` (hero, panel login/daftar, Tentang) belum dikonfirmasi. Pastikan boleh dipakai komersial sebelum rilis.
+- **I-43** Landing bento (revisi ui-ux-pro-max) belum dicek di browser: 375–1440 px, terang dan gelap. Perlu dilihat apakah cut-out pas di sel foto, apakah sel angka sejajar, dan apakah tile promo sejajar dengan 4 kartu.
+- **I-44** Fallback `casualmodel-1200.png` berukuran 1,28 MB (PNG transparan). Hanya dipakai browser tanpa WebP, tapi bisa dikecilkan (mis. kuantisasi palet) bila perlu.
 - **I-31** Voucher tidak bisa dihapus (sengaja); voucher salah ketik cukup dinonaktifkan.
 
 ## ✅ Selesai

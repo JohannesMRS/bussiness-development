@@ -1,7 +1,7 @@
 {{-- Catalogue filters: one form, shown as a sidebar on desktop and as a drawer on mobile (no duplicated IDs). --}}
 @php
     $chip = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-input bg-card px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:border-foreground peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2';
-    $legend = 'mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground';
+    $legend = 'mb-3 text-sm font-semibold text-foreground';
 @endphp
 <form id="catalog-filters" method="GET" action="{{ route('catalog.index') }}" class="grid gap-7">
     <input type="hidden" name="sort" value="{{ $filters['sort'] }}">

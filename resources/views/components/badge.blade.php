@@ -11,4 +11,4 @@
         default => 'bg-secondary text-secondary-foreground',
     };
 @endphp
-<span {{ $attributes->class(['inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold uppercase tracking-wide', $variantClasses]) }}>{{ $slot }}</span>
+<span {{ $attributes->class(['inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold', $variantClasses]) }}>{{ $slot }}</span>

@@ -10,8 +10,8 @@
             <h1 id="about-title" class="mt-4 font-heading text-[clamp(2.5rem,6vw,5rem)] font-extrabold uppercase leading-[0.95] tracking-tight text-foreground">{{ __('public.about.title') }}</h1>
             <p class="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">{{ __('public.about.lead') }}</p>
         </div>
-        <div class="aspect-[4/5] overflow-hidden rounded-md bg-muted lg:aspect-[3/4]">
-            @include('partials.home.campaign-picture', ['position' => '50% 60%', 'alt' => __('public.about.photo_alt'), 'sizes' => '(min-width: 1024px) 40vw, 100vw'])
+        <div class="relative aspect-[3/2] overflow-hidden bg-forest px-4 pt-6">
+            @include('partials.home.campaign-picture', ['fit' => 'object-contain', 'position' => '50% 100%', 'alt' => __('public.about.photo_alt'), 'sizes' => '(min-width: 1024px) 40vw, 100vw'])
         </div>
     </section>
 
@@ -31,7 +31,7 @@
     <section id="buka-toko" class="page-container scroll-mt-24 pt-20 sm:pt-28" aria-labelledby="store-title">
         <div class="grid gap-8 rounded-md bg-deep px-6 py-10 text-white sm:px-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-14 lg:py-14">
             <div>
-                <h2 id="store-title" class="font-heading text-[clamp(2rem,4vw,3.25rem)] font-extrabold uppercase leading-[0.95] tracking-tight">{{ __('public.about.store_title') }}</h2>
+                <h2 id="store-title" class="font-heading text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{{ __('public.about.store_title') }}</h2>
                 <p class="mt-4 max-w-md leading-7 text-white/85">{{ __('public.about.store_body') }}</p>
             </div>
             <div>

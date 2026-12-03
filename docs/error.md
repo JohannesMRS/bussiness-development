@@ -117,3 +117,8 @@ Format tiap entri: tanggal, gejala, penyebab, solusi, status (🔴 terbuka / �
 - **Solusi:**
   - `SetLocale` menerima locale paksa (`SetLocale:id`) dan dipasang di grup route profile, admin, dan seller
   - tes `test_dashboard_pages_stay_indonesian_whatever_the_storefront_locale`
+
+## #18 — Alpha PNG transparan bergeser 127 → 126 setelah `imagescale`/WebP ✅
+- **Gejala:** tes `BuildCampaignImagesTest` mengharapkan piksel transparan penuh (alpha 127), tapi WebP hasil skala memberi 126.
+- **Penyebab:** interpolasi `imagescale` dan kompresi WebP lossy membulatkan alpha di tepi.
+- **Perbaikan:** tes memakai ambang ≥120 (praktis transparan) dengan komentar. Kode tidak diubah, karena hasil visualnya tetap transparan.

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\VoucherType;
 use App\Models\Category;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Models\Voucher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -33,6 +35,27 @@ class StorefrontLayoutTest extends TestCase
             ->assertDontSee('category=sneakers', false)
             ->assertDontSee('category=hoodie', false)
             ->assertSee(__('public.nav.sneakers'));
+    }
+
+    public function test_announcement_bar_shows_a_usable_voucher_or_the_default_line_on_every_storefront_page(): void
+    {
+        Voucher::factory()->create(['code' => 'LEWAT', 'ends_at' => now()->subDay()]);
+        Voucher::factory()->create(['code' => 'MATI', 'is_active' => false]);
+        Voucher::factory()->create(['code' => 'HABIS', 'starts_at' => now()->addDay()]);
+
+        foreach ([route('home'), route('catalog.index')] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee('data-announcement', false)
+                ->assertSee(__('public.announcement.default'))
+                ->assertDontSee('LEWAT')->assertDontSee('MATI')->assertDontSee('HABIS');
+        }
+
+        Voucher::factory()->create(['code' => 'HEMAT20', 'type' => VoucherType::Fixed, 'value' => 20000, 'min_spend' => 150000]);
+
+        $this->get(route('catalog.index'))->assertOk()
+            ->assertSee(__('public.announcement.voucher_fixed', ['code' => 'HEMAT20', 'amount' => 'Rp 20.000']))
+            ->assertSee(__('public.announcement.min_spend', ['amount' => 'Rp 150.000']))
+            ->assertDontSee(__('public.announcement.default'));
     }
 
     public function test_cart_badge_counts_guest_items_and_hides_when_empty(): void

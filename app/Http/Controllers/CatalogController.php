@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Models\Voucher;
 use App\Services\Catalog\BestSellers;
 use App\View\Composers\StorefrontComposer;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,10 +31,21 @@ class CatalogController extends Controller
             ->take(8)
             ->get();
 
+        $stats = Product::publiclyVisible()
+            ->toBase()
+            ->selectRaw('COUNT(*) AS products, COUNT(DISTINCT user_id) AS stores')
+            ->selectRaw('MAX(CASE WHEN compare_at_price > price THEN (compare_at_price - price) * 100 / compare_at_price END) AS max_discount')
+            ->first();
+
         return view('public.home', [
             'newProducts' => $newProducts,
             'bestSellers' => $bestSellers->get(8),
             'categoryEntries' => $this->categoryEntries(),
+            // Rounded down, and only from public products: the hero never overstates a discount.
+            'maxDiscount' => (int) floor((float) ($stats->max_discount ?? 0)),
+            'productCount' => (int) $stats->products,
+            'storeCount' => (int) $stats->stores,
+            'promoVoucher' => Voucher::usableNow(),
         ]);
     }
 

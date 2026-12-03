@@ -6,6 +6,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\VoucherType;
 use Database\Factories\VoucherFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -41,6 +42,28 @@ class Voucher extends Model
     public static function normalizeCode(string $code): string
     {
         return mb_strtoupper(trim($code));
+    }
+
+    /**
+     * Vouchers a shopper could apply right now: active and inside their window (quota is checked by usableNow()).
+     */
+    public function scopeRunning(Builder $query): Builder
+    {
+        return $query
+            ->where('is_active', true)
+            ->where(fn (Builder $q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
+            ->where(fn (Builder $q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()));
+    }
+
+    /** The newest voucher that is running and still has quota, if any. */
+    public static function usableNow(): ?self
+    {
+        return static::query()
+            ->running()
+            ->withCount('activeUses')
+            ->latest('id')
+            ->get()
+            ->first(fn (self $voucher): bool => $voucher->quota === null || $voucher->active_uses_count < $voucher->quota);
     }
 
     public function checkouts(): HasMany

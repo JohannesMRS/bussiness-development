@@ -203,6 +203,14 @@ class Product extends Model
     }
 
     /**
+     * Whole-percent discount against the compare-at price, rounded down so it never overstates the saving.
+     */
+    public function discountPercent(): ?int
+    {
+        return $this->isOnSale() ? intdiv(($this->compare_at_price - $this->price) * 100, $this->compare_at_price) : null;
+    }
+
+    /**
      * Distinct colours of the active variants, in order of appearance.
      *
      * @return Collection<int, array{label: string, hex: string|null}>

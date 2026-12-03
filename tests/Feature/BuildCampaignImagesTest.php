@@ -53,7 +53,30 @@ class BuildCampaignImagesTest extends TestCase
         $this->assertSame(900, getimagesize($this->dir.'/out/small-1200.jpg')[0]);
     }
 
-    public function test_it_fails_on_a_non_jpeg_source(): void
+    public function test_a_transparent_png_keeps_its_transparency_with_a_png_fallback(): void
+    {
+        $image = imagecreatetruecolor(2000, 1200);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagefilledrectangle($image, 600, 300, 1400, 1199, imagecolorallocate($image, 30, 80, 60));
+        $source = $this->dir.'/cutout.png';
+        imagepng($image, $source);
+
+        $this->artisan('media:campaign', ['source' => $source, '--name' => 'cut'])->assertSuccessful();
+
+        foreach ([800, 1200, 1600] as $width) {
+            $webp = imagecreatefromwebp($this->dir."/out/cut-$width.webp");
+            // Scaling (and lossy WebP) may round full transparency (127) down by a step or two; still invisible.
+            $this->assertGreaterThanOrEqual(120, (imagecolorat($webp, 2, 2) >> 24) & 0x7F, "cut-$width.webp lost its transparency");
+        }
+        $fallback = $this->dir.'/out/cut-1200.png';
+        $this->assertSame([1200, 720, IMAGETYPE_PNG], array_slice(getimagesize($fallback), 0, 3));
+        $this->assertGreaterThanOrEqual(120, (imagecolorat(imagecreatefrompng($fallback), 2, 2) >> 24) & 0x7F);
+        $this->assertFileDoesNotExist($this->dir.'/out/cut-1200.jpg');
+    }
+
+    public function test_it_fails_on_a_source_that_is_not_an_image(): void
     {
         $source = $this->dir.'/not-an-image.jpg';
         file_put_contents($source, 'plain text');

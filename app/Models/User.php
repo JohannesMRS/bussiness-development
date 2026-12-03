@@ -120,6 +120,19 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsToMany(Product::class, 'wishlists')->withTimestamps();
     }
 
+    /** @var list<int>|null */
+    private ?array $wishlistIdCache = null;
+
+    /**
+     * IDs of the saved products, loaded once per request so every product card can show its heart state.
+     *
+     * @return list<int>
+     */
+    public function wishlistIds(): array
+    {
+        return $this->wishlistIdCache ??= $this->wishlist()->pluck('products.id')->map(fn ($id): int => (int) $id)->all();
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);

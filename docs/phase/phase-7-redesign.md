@@ -25,7 +25,8 @@ Tampilan estetik URBANRA (hijau hutan, Archivo + Manrope) yang cocok untuk sepat
 - [x] Dashboard admin dan seller (gaya fungsional).
 - [x] Copy ID/EN.
 - [x] `npm run build`, tes kontras token (AA) di kedua tema, smoke HTTP pgsql (ID & EN).
-- [ ] Cek visual 375px–1440px, terang dan gelap, oleh user (I-38).
+- [x] Lanjutan 2026-12-04: landing conversion-focused bento, radius 0, foto `casualmodel`.
+- [ ] Cek visual 375px–1440px, terang dan gelap, oleh user (I-38, I-43).
 
 ## Kriteria selesai
 - Tidak ada lagi warna atau copy bertema kampus. Lolos cek responsif dan kontras di kedua tema.
