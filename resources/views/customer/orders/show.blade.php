@@ -38,7 +38,18 @@
                 <h2 class="font-bold text-ink">{{ $order->code }} · {{ $order->seller->bussiness_name ?? $order->seller->name }} · {{ $order->status->label() }}</h2>
                 <ul class="mt-2 space-y-1">
                     @foreach ($order->items as $item)
-                        <li>{{ $item->product_title }} ({{ $item->size }}, {{ $item->color }}) × {{ $item->quantity }} — Rp {{ number_format($item->line_total, 0, ',', '.') }}</li>
+                        <li>{{ $item->product_title }} ({{ $item->size }}, {{ $item->color }}) × {{ $item->quantity }} — Rp {{ number_format($item->line_total, 0, ',', '.') }}
+                            @if ($item->review)
+                                <span class="text-muted">· ulasan Anda: {{ str_repeat('★', $item->review->rating) }}</span>
+                            @elseif ($order->status === \App\Enums\OrderStatus::Completed)
+                                <form method="POST" action="{{ route('account.reviews.store', $item->id) }}" class="mt-1 flex flex-wrap items-center gap-2">
+                                    @csrf
+                                    <select name="rating" required class="form-control w-24"><option value="">Nilai</option>@for ($star = 5; $star >= 1; $star--)<option value="{{ $star }}">{{ $star }} ★</option>@endfor</select>
+                                    <input name="body" maxlength="{{ \App\Models\Review::MAX_BODY }}" placeholder="Ceritakan ukuran, bahan, kualitas (opsional)" class="form-control min-w-64 flex-1">
+                                    <button class="text-sm underline">Kirim ulasan</button>
+                                </form>
+                            @endif
+                        </li>
                     @endforeach
                 </ul>
                 <p class="mt-2 text-muted">Subtotal Rp {{ number_format($order->subtotal, 0, ',', '.') }} · {{ $order->courier_name }} {{ $order->courier_service }} Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}@if ($order->tracking_number) · resi <strong>{{ $order->tracking_number }}</strong>@endif</p>
@@ -55,7 +66,7 @@
         <div class="space-y-1 text-ink">
             <p>Total produk: Rp {{ number_format($checkout->items_total, 0, ',', '.') }}</p>
             <p>Ongkir: Rp {{ number_format($checkout->shipping_total, 0, ',', '.') }}</p>
-            @if ($checkout->discount_total)<p>Diskon: −Rp {{ number_format($checkout->discount_total, 0, ',', '.') }}</p>@endif
+            @if ($checkout->discount_total)<p>Diskon voucher {{ $checkout->voucher_code }}: −Rp {{ number_format($checkout->discount_total, 0, ',', '.') }}</p>@endif
             <p class="text-lg">Total bayar: <strong>Rp {{ number_format($checkout->grand_total, 0, ',', '.') }}</strong></p>
         </div>
     </section>

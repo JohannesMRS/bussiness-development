@@ -31,6 +31,15 @@
                 <x-badge variant="primary">{{ $product->category->name }}</x-badge>
                 <h1 class="mt-4 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">{{ $product->title }}</h1>
                 <p class="mt-4 text-base leading-7 text-muted">{{ $product->short_description }}</p>
+                <p class="mt-2 text-sm text-muted">
+                    @if ($averageRating !== null)★ {{ number_format($averageRating, 1, ',', '.') }} dari 5 · {{ $reviewCount }} ulasan @else Belum ada ulasan @endif
+                </p>
+                @if (! auth()->check() || auth()->user()->role === \App\Models\User::ROLE_CUSTOMER)
+                    <form method="POST" action="{{ route('account.wishlist.toggle', $product) }}" class="mt-2">
+                        @csrf
+                        <button class="text-sm font-semibold underline">{{ $isWishlisted ? '♥ Hapus dari wishlist' : '♡ Simpan ke wishlist' }}</button>
+                    </form>
+                @endif
                 <div class="mt-6 inline-flex w-fit flex-col rounded-2xl bg-accent/25 px-5 py-3 text-slate-950">
                     <span class="text-xs font-semibold">{{ __('public.product.price') }}</span>
                     <strong class="font-display text-2xl">Rp {{ number_format((int) $product->price, 0, ',', '.') }}</strong>
@@ -92,6 +101,17 @@
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </x-button>
                     @endif
+                </div>
+                <div class="mt-8 border-t border-slate-200 pt-6 dark:border-slate-700">
+                    <h2 class="font-display text-xl font-bold text-ink">Ulasan pembeli</h2>
+                    @forelse ($reviews as $review)
+                        <div class="mt-3 text-sm">
+                            <p class="font-semibold text-ink">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }} · {{ $review->reviewerName() }}@if ($review->orderItem) <span class="font-normal text-muted">· {{ $review->orderItem->size }}, {{ $review->orderItem->color }}</span>@endif</p>
+                            @if ($review->body)<p class="text-muted">{{ $review->body }}</p>@endif
+                        </div>
+                    @empty
+                        <p class="mt-2 text-sm text-muted">Belum ada ulasan. Ulasan hanya bisa ditulis oleh pembeli yang pesanannya sudah selesai.</p>
+                    @endforelse
                 </div>
                 <div class="mt-8 border-t border-slate-200 pt-6 dark:border-slate-700">
                     <h2 class="font-display text-xl font-bold text-ink">{{ __('public.product.seller_info') }}</h2>

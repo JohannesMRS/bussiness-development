@@ -183,7 +183,7 @@ Kondisi saat ini (lihat `docs/progress.md`):
   - ulasan tanpa pembelian ditolak, ulasan dobel ditolak
   - `Notification::fake()`
 
-## L7 — Data dashboard (logika saja)
+## L7 — Data dashboard (logika saja) ✅
 - `Admin\DashboardController`: GMV (checkout `paid`), jumlah order per status, total komisi dari order `completed`, payout menunggu, penjualan 30 hari (agregat per hari, satu query).
 - `Seller\DashboardController`: order per status, saldo, varian dengan stok ≤ 3, penjualan 30 hari.
 - Tes: angka sesuai data fixture, seller hanya melihat datanya sendiri.

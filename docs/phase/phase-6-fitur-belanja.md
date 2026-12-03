@@ -1,4 +1,4 @@
-# Fase 6 — Fitur belanja ⬜
+# Fase 6 — Fitur belanja ✅
 
 ## Tujuan
 Melengkapi pengalaman belanja: voucher, wishlist, ulasan, dan notifikasi.
@@ -15,12 +15,16 @@ Melengkapi pengalaman belanja: voucher, wishlist, ulasan, dan notifikasi.
 - Notifikasi WhatsApp otomatis.
 
 ## Checklist
-- [ ] Voucher (admin CRUD + penerapan di checkout).
-- [ ] Wishlist.
-- [ ] Ulasan & rating + rata-rata di kartu produk.
-- [ ] Notifikasi email.
-- [ ] Tes: voucher kedaluwarsa / kuota habis / di bawah minimal belanja, ulasan tanpa pembelian ditolak, `Notification::fake()`.
-- [ ] Pint + test hijau.
+- [x] Voucher (admin CRUD + penerapan di checkout).
+- [x] Wishlist.
+- [x] Ulasan & rating + rata-rata di **halaman detail** produk (rating di kartu katalog menyusul di Fase 7, I-30).
+- [x] Notifikasi email.
+- [x] Tes: voucher kedaluwarsa / kuota habis / di bawah minimal belanja, ulasan tanpa pembelian ditolak, `Notification::fake()`.
+- [x] Pint + test hijau.
+
+## Catatan
+- Detail implementasi ada di [../progress.md](../progress.md) entri L6.
+- Voucher mengubah total yang dikirim ke Midtrans (`item_details` per order sudah dikurangi diskon). Perlu ikut dicek saat uji sandbox asli (I-23).
 
 ## Kriteria selesai
-- Voucher valid mengurangi total. Customer yang sudah membeli bisa memberi ulasan.
+- ✅ Voucher valid mengurangi total. Customer yang sudah membeli bisa memberi ulasan.

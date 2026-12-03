@@ -142,6 +142,17 @@ class CatalogController extends Controller
             ->take(4)
             ->get();
 
-        return view('public.catalog.show', compact('product', 'relatedProducts'));
+        $reviews = $product->reviews()->visible()->with('user', 'orderItem')->latest('id')->limit(10)->get();
+        $rating = $product->reviews()->visible()->selectRaw('count(*) as total, avg(rating) as average')->first();
+        $isWishlisted = auth()->user()?->wishlist()->whereKey($product->id)->exists() ?? false;
+
+        return view('public.catalog.show', [
+            'product' => $product,
+            'relatedProducts' => $relatedProducts,
+            'reviews' => $reviews,
+            'reviewCount' => (int) $rating->total,
+            'averageRating' => $rating->total > 0 ? round((float) $rating->average, 1) : null,
+            'isWishlisted' => $isWishlisted,
+        ]);
     }
 }

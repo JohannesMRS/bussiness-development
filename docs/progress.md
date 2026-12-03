@@ -5,6 +5,99 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-03 — L7 selesai (Fase 8 ✅) — seluruh rencana logika selesai
+
+### L7a — Data dashboard ✅
+- Service baru `App\Services\Report\SalesReport`. Semua angka dari query agregat terbatas (tanpa N+1). Definisi:
+  - **Terjual** = order `paid`, `processing`, `shipped`, `completed`.
+  - **GMV** = `grand_total` checkout lunas (yang benar-benar dibayar customer, setelah voucher). Ditampilkan juga biaya voucher yang ditanggung platform.
+  - **Komisi diterima** = dari order `completed`; **komisi berjalan** = dari order terjual yang belum selesai.
+- Dashboard admin (`/admin/index`): GMV, jumlah checkout lunas, komisi diterima/berjalan, pencairan menunggu (jumlah + nominal), refund manual terbuka, jumlah order per status (link ke filter pesanan), penjualan 30 hari, 5 produk terlaris.
+- Dashboard seller (`/seller/index`): perlu diproses, saldo dan saldo bisa dicairkan, pendapatan selesai/berjalan, varian aktif dengan stok ≤ `marketplace.low_stock_threshold` (3), penjualan 30 hari, produk terlaris. Semua query dibatasi `seller_id` / pemilik produk.
+- Penjualan harian: satu query untuk rentang 30 hari, dikelompokkan per tanggal **zona `Asia/Jakarta`** (`marketplace.report_timezone`), hari tanpa penjualan diisi 0. Tampil sebagai tabel batang polos (`partials/sales-daily`), grafik sungguhan di Fase 7.
+
+### L7b — Kelola kategori, brand, moderasi ulasan ✅ (I-13, I-28)
+- `/admin/kategori`: tambah/ubah/hapus kategori, slug otomatis dari nama (bisa diisi manual, unik), **size chart default kategori** (format teks sama dengan size chart produk, divalidasi). Mengosongkan size chart menghapusnya.
+- `/admin/brand`: tambah dan ganti nama (slug ikut nama, unik).
+- Kategori/brand yang masih dipakai produk **tidak bisa dihapus**, dengan pesan jelas.
+- `/admin/ulasan`: daftar ulasan, filter "hanya yang disembunyikan", tombol sembunyikan/tampilkan lagi (`hidden_at`). Ulasan tidak pernah dihapus supaya jatah 1 ulasan per pembelian tetap terpakai.
+- Link Kategori, Brand, Ulasan di navigasi admin.
+
+### Verifikasi
+- **Tes: 175/175 lulus.** Baru: `DashboardReportTest` (5: angka admin sesuai fixture, harian zero-fill + batas hari Jakarta, produk terlaris, isolasi data seller, akses role) dan `AdminCatalogManagementTest` (7).
+- Uji mutasi 9 aturan (hapus kategori/brand yang dipakai, validasi size chart, cakupan seller, cakupan dan ambang stok menipis, zona waktu, GMV hanya lunas, toggle ulasan): semuanya tertangkap.
+- Smoke test pgsql (tanpa migration baru): semua halaman admin baru 200, seller ke `/admin/kategori` 403. GMV dev **Rp 1.717.000** (2 checkout lunas), saldo bisa dicairkan Northlane **Rp 240.100** (cocok dengan payout L5). Kategori uji dibuat lewat form (beserta size chart) lalu dihapus; tidak ada size chart yatim.
+
+**File baru:** `app/Services/Report/SalesReport.php`, `app/Http/Controllers/Admin/{Category,Brand,Review}Controller.php`, view `admin/{categories/index,categories/form,brands/index,reviews/index}`, `partials/sales-daily`, tes `DashboardReportTest`, `AdminCatalogManagementTest`
+**File berubah:** `app/Http/Controllers/{Admin,Seller}/DashboardController.php`, `config/marketplace.php` (`report_timezone`, `low_stock_threshold`), `routes/web.php`, view `admin/index`, `seller/index`, `layouts/navigation`
+
+---
+
+## 2026-12-03 — L6 selesai (Fase 6 ✅)
+
+### L6d — Voucher ✅ (dikerjakan terakhir, sesuai permintaan)
+- Tabel `vouchers`: kode unik (disimpan huruf besar, input tidak peka huruf), jenis persen/potongan tetap, maks diskon, min. belanja (tanpa ongkir), kuota total, batas per customer (default 1), periode, aktif/nonaktif. `checkouts` + `voucher_id`, `voucher_code`.
+- **Pemakaian dihitung dari checkout yang `pending` atau `paid`**, bukan dari kolom `used_count`. Checkout yang expired/batal/gagal otomatis mengembalikan kuota tanpa kode tambahan.
+- `VoucherService::apply` di dalam transaksi checkout **mengunci baris voucher**. Uji balapan nyata di pgsql: dua proses memakai voucher kuota 1 bersamaan → satu diterima, satu "Kuota voucher ini sudah habis" (data uji dihapus).
+- Diskon hanya dari subtotal produk, **ditanggung platform**: `seller_net` dan komisi tetap dari subtotal penuh. Diskon dibagi ke order secara proporsional, sisa pembulatan ke order terakhir, sehingga jumlah per order = total. `grand_total` = produk + ongkir − diskon. Baris `item_details` Midtrans tetap berjumlah sama dengan `grand_total` (ada tesnya).
+- Checkout: kolom kode voucher dengan pratinjau diskon (dicek ulang saat pesanan dibuat). Detail pesanan customer menampilkan diskon; detail order seller/admin menulis "ditanggung platform".
+- Admin: `/admin/voucher` (daftar dengan jumlah pemakaian, buat, ubah, nonaktifkan; tidak ada hapus agar riwayat checkout tetap terhubung). Validasi: kode `A-Z0-9_-`, persen ≤ 100, tanggal berakhir setelah mulai.
+- Seeder `VoucherSeeder`: `HEMAT20` (Rp 20.000, min. Rp 200.000, kuota 100) dan `DISKON10` (10%, maks Rp 50.000). Sudah dijalankan di DB dev.
+- Smoke test pgsql: checkout dengan `hemat20` → `CO261203NTX5MM` produk Rp 629.000 + ongkir Rp 30.000 − Rp 20.000 = **Rp 639.000**.
+- **Tes: 163/163 lulus.** Baru: `VoucherTest` (8) dan 1 tes jumlah item Midtrans dengan diskon di `PaymentTest`. Uji mutasi 7 aturan voucher: semuanya tertangkap.
+
+**File baru (L6 seluruhnya):** `app/Models/{Review,Voucher}.php` + factory, `app/Enums/VoucherType.php`, `app/Services/Voucher/VoucherService.php`, `app/Events/OrderStatusChanged.php`, `app/Listeners/SendOrderStatusNotifications.php`, `app/Notifications/{PaymentReceived,NewPaidOrder,OrderShipped,OrderCancelled,PayoutProcessed}.php`, `app/Http/Controllers/Customer/{Wishlist,Review}Controller.php`, `app/Http/Controllers/Admin/VoucherController.php`, `app/Http/Requests/VoucherRequest.php`, `database/seeders/VoucherSeeder.php`, 4 migration `2026_12_03_1523*`/`1533*`, view `customer/wishlist/index`, `admin/vouchers/*`, tes `WishlistAndReviewTest`, `OrderNotificationTest`, `VoucherTest`
+**File berubah (L6):** `app/Services/{Checkout/CheckoutService,Order/OrderStatusService,Payout/PayoutService}.php`, `app/Http/Controllers/{CatalogController,Customer/CheckoutController,Customer/OrderController}.php`, `app/Models/{User,Product,OrderItem}.php`, `routes/web.php`, `database/seeders/DatabaseSeeder.php`, view checkout, pesanan customer, produk, `partials/order-detail`, navigasi, `tests/Feature/PaymentTest.php`
+
+### L6a — Wishlist ✅
+- Tabel `wishlists` (unik user+produk). Tombol "Simpan ke wishlist" di halaman produk, halaman `/akun/wishlist`. Hanya customer; **tidak** perlu email terverifikasi. Produk yang tidak publik tidak bisa disimpan dan otomatis hilang dari daftar.
+
+### L6b — Ulasan ✅
+- Tabel `reviews` dengan `order_item_id` unik: hanya pembeli, hanya dari pesanan sendiri yang `completed`, satu ulasan per baris pembelian. Rating 1–5, teks opsional (maks 2.000).
+- Halaman produk: rata-rata rating, jumlah ulasan, 10 ulasan terbaru (hanya nama depan + ukuran/warna yang dibeli). Form ulasan ada di detail pesanan customer.
+- Kolom `hidden_at` untuk moderasi (ulasan tersembunyi tidak tampil dan tidak dihitung). UI admin untuk menyembunyikan belum ada (I-28).
+
+### L6c — Notifikasi email ✅
+- Event `OrderStatusChanged` (dikirim **setelah commit**) dari `OrderStatusService`, listener `SendOrderStatusNotifications`. Semua notifikasi masuk antrean (`ShouldQueue`, `afterCommit`).
+  - order dibayar → seller "Pesanan baru sudah dibayar"; customer "Pembayaran diterima" **sekali per checkout**
+  - order dikirim → customer, dengan nomor resi dan info auto-selesai
+  - admin membatalkan order dibayar → customer dan seller; pembatalan/expired pesanan belum dibayar tidak mengirim email
+  - payout ditransfer/ditolak → seller (dari `PayoutService`)
+- **Perlu worker antrean** (`QUEUE_CONNECTION=database`): `php artisan queue:work`. Mailer dev `log`, jadi email tertulis di `storage/logs/laravel.log`.
+- **DB dev (pgsql):** 2 migration baru. Smoke test: wishlist, pesanan baru `CO261203ERPOFZ` (Kaliber Supply) → simulasi lunas → `queue:work` mengirim 2 email ke log; ulasan 5★ untuk pesanan lama tampil "5,0 dari 5" di halaman produk.
+- **Tes: 154/154 lulus.** Baru: `WishlistAndReviewTest` (7), `OrderNotificationTest` (6). Uji mutasi 6 aturan: semua tertangkap (satu setelah tesnya diperbaiki).
+
+---
+
+## 2026-12-03 — L5 selesai (Fase 5 ✅)
+
+### L5 — Komisi, saldo, payout ✅
+- **Komisi bisa diubah admin** di `/admin/pengaturan` (0–50%, maks 2 desimal, disimpan dalam basis point di tabel `settings` lewat `Setting::put` + cache). `CheckoutService` kini mengambil `Setting::commissionBp()`, dengan default `config('marketplace.commission_bp')` = 5%. Pesanan lama tidak berubah karena komisinya disnapshot.
+- **Ledger seller (`seller_ledger_entries`, `App\Services\Payout\SellerLedger`):**
+  - hanya bisa ditambah (append-only): kredit saat order `completed`, debit saat payout ditransfer
+  - `balance_after` adalah saldo berjalan; setiap penulisan mengunci baris user seller
+  - kredit per order dan debit per payout dijaga **unik di database** dan juga dicek di kode, jadi tidak mungkin dobel
+  - `OrderStatusService` mengkredit `seller_net` otomatis setiap kali order menjadi `completed` (konfirmasi customer maupun auto-complete); order yang dibatalkan tidak pernah dikredit
+- **Payout (`payouts`, `PayoutService`):**
+  - seller mengajukan dari `/seller/saldo`: minimal Rp 50.000 (`MARKETPLACE_MIN_PAYOUT`), maksimal saldo yang bisa dicairkan (saldo − pengajuan yang belum diproses); data rekening diisi otomatis dari pengajuan terakhir
+  - admin memproses di `/admin/pencairan`: "Sudah ditransfer" wajib dengan bukti (JPG/PNG/WebP/PDF ≤ 4 MB, disimpan **private** di disk `local`) dan mendebit ledger; "Tolak" wajib dengan alasan dan mengembalikan dana menjadi bisa dicairkan
+  - payout yang sudah diproses tidak bisa diproses lagi; file bukti dihapus bila transaksi gagal
+  - bukti hanya bisa diunduh admin dan seller pemiliknya (seller lain 404)
+- **I-22 selesai:** admin bisa menandai checkout "Perlu refund manual" sebagai sudah direfund, dengan catatan (`refund_completed_at/by/note`).
+- **Command `ledger:credit-completed`:** mengkredit order `completed` yang belum punya kredit (untuk data sebelum L5). Aman dijalankan berulang.
+- **Menu:** seller "Saldo"; admin "Pencairan" dan "Pengaturan".
+- **DB dev (pgsql):**
+  - `migrate` (4 migration baru), lalu `ledger:credit-completed` mengkredit pesanan `CO2612034RKX6T-1` (Rp 1.240.100)
+  - **uji balapan nyata:** dua proses mengajukan Rp 1.000.000 bersamaan → satu diterima, satu menunggu lock lalu ditolak ("hanya Rp 240.100")
+  - smoke test HTTP: admin mentransfer payout #1 dengan bukti PDF, ledger terdebit, seller melihat "Sudah ditransfer" dan bisa mengunduh bukti, seller lain 404
+  - **sisa data uji:** payout #1 (Rp 1.000.000, sudah ditransfer) milik `northlane@seller.test`, saldo tersisa Rp 240.100
+- **Tes: 141/141 lulus.** Baru: `SellerBalanceTest` (13) dan 1 tes komisi dari setting di `CheckoutTest`. Uji mutasi pada 6 pengaman (dedupe kredit, saldo tersedia, batas saldo, proses ganda, hapus file yatim, kredit saat selesai): semuanya tertangkap.
+
+**File baru:** `app/Enums/{PayoutStatus,LedgerEntryType}.php`, `app/Models/{Setting,SellerLedgerEntry,Payout}.php` + factory, `app/Services/Payout/{SellerLedger,PayoutService}.php`, `app/Console/Commands/CreditCompletedOrders.php`, `app/Http/Controllers/Seller/BalanceController.php`, `app/Http/Controllers/Admin/{PayoutController,SettingController}.php`, 4 migration `2026_12_03_15015*`, view `seller/balance/index`, `admin/payouts/*`, `admin/settings/edit`, `tests/Feature/SellerBalanceTest.php`
+**File berubah:** `app/Services/Order/OrderStatusService.php`, `app/Services/Checkout/CheckoutService.php` (satu baris komisi), `app/Models/{User,Order,Checkout}.php`, `app/Http/Controllers/Admin/OrderController.php`, `routes/web.php`, `config/marketplace.php`, `resources/views/admin/orders/index.blade.php`, `resources/views/layouts/navigation.blade.php`, `tests/Feature/CheckoutTest.php`
+
+---
+
 ## 2026-12-03 — L4 selesai (Fase 4 ✅, uji sandbox asli menunggu key)
 
 ### L4 — Pembayaran & status pesanan ✅

@@ -59,6 +59,17 @@ class SizeChart extends Model
         return ['headers' => array_shift($cells), 'rows' => $cells];
     }
 
+    /**
+     * True when the text parses to a header line plus at least one data row, all with the same number of cells.
+     */
+    public static function isValidText(string $text): bool
+    {
+        $chart = self::parseText($text);
+        $columns = $chart === null ? 0 : count($chart['headers']);
+
+        return $chart !== null && collect($chart['rows'])->every(fn (array $row): bool => count($row) === $columns);
+    }
+
     public function toText(): string
     {
         return collect([$this->headers, ...$this->rows])

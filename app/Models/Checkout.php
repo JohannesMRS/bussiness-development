@@ -27,6 +27,7 @@ class Checkout extends Model
             'paid_at' => 'datetime',
             'closed_at' => 'datetime',
             'refund_required_at' => 'datetime',
+            'refund_completed_at' => 'datetime',
         ];
     }
 

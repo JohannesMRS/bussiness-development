@@ -14,6 +14,7 @@
         <div><dt class="text-muted">Subtotal</dt><dd>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</dd></div>
         <div><dt class="text-muted">Ongkir ({{ $order->courier_name }} {{ $order->courier_service }}, {{ number_format($order->weight_grams, 0, ',', '.') }} g)</dt><dd>Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</dd></div>
         <div><dt class="text-muted">Komisi platform ({{ $order->commission_bp / 100 }}%)</dt><dd>−Rp {{ number_format($order->commission_amount, 0, ',', '.') }}</dd></div>
+        @if ($order->discount)<div><dt class="text-muted">Diskon voucher (ditanggung platform)</dt><dd>Rp {{ number_format($order->discount, 0, ',', '.') }}</dd></div>@endif
         <div><dt class="text-muted">Pendapatan seller</dt><dd><strong>Rp {{ number_format($order->seller_net, 0, ',', '.') }}</strong></dd></div>
     </dl>
     <div>

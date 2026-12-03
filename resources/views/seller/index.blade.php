@@ -11,6 +11,24 @@
             </div>
         </x-slot>
         <main class="page-container space-y-8 py-8 sm:py-10">
+            <section class="grid grid-cols-2 gap-4 lg:grid-cols-4 text-sm">
+                <a href="{{ route('seller.orders.index') }}" class="dashboard-card"><p class="text-muted">Perlu diproses / dikirim</p><p class="mt-2 font-display text-2xl font-bold text-ink">{{ $report['to_process'] }}</p></a>
+                <a href="{{ route('seller.balance.index') }}" class="dashboard-card"><p class="text-muted">Saldo bisa dicairkan</p><p class="mt-2 font-display text-2xl font-bold text-ink">Rp {{ number_format($report['available'], 0, ',', '.') }}</p><p class="text-xs text-muted">Saldo Rp {{ number_format($report['balance'], 0, ',', '.') }}</p></a>
+                <article class="dashboard-card"><p class="text-muted">Pendapatan selesai</p><p class="mt-2 font-display text-2xl font-bold text-ink">Rp {{ number_format($report['earned'], 0, ',', '.') }}</p></article>
+                <article class="dashboard-card"><p class="text-muted">Pendapatan berjalan</p><p class="mt-2 font-display text-2xl font-bold text-ink">Rp {{ number_format($report['in_progress'], 0, ',', '.') }}</p><p class="text-xs text-muted">Masuk saldo saat pesanan selesai</p></article>
+            </section>
+            @if ($report['low_stock']->isNotEmpty())
+                <section class="dashboard-card text-sm">
+                    <h2 class="font-bold text-ink">Stok menipis (≤ {{ config('marketplace.low_stock_threshold') }})</h2>
+                    <ul class="mt-2 grid gap-1 sm:grid-cols-2">
+                        @foreach ($report['low_stock'] as $variant)
+                            <li><a class="underline" href="{{ route('seller.product.edit', $variant->product) }}">{{ $variant->product->title }}</a> · {{ $variant->size }}, {{ $variant->color }} · <strong>{{ $variant->stock === 0 ? 'habis' : 'sisa '.$variant->stock }}</strong></li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+            @include('partials.sales-daily', ['daily' => $report['daily'], 'topProducts' => $report['top_products']])
+
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 @foreach ([['label' => 'Menunggu tinjauan', 'status' => 'pending', 'tone' => 'bg-amber-400'], ['label' => 'Disetujui', 'status' => 'approved', 'tone' => 'bg-emerald-500'], ['label' => 'Perlu diperbaiki', 'status' => 'rejected', 'tone' => 'bg-rose-500']] as $stat)
                     <article class="dashboard-card flex items-center justify-between gap-4">

@@ -64,3 +64,32 @@ Format tiap entri: tanggal, gejala, penyebab, solusi, status (🔴 terbuka / �
 - **Gejala:** di satu tes, setelah `config(['services.midtrans.server_key' => ''])` dan `forgetInstance(PaymentGateway)`, request berikutnya tetap memanggil Midtrans dengan key lama.
 - **Penyebab:** Laravel menyimpan instance controller di objek route selama satu tes, jadi `PaymentService` lama (dengan gateway lama) tetap dipakai. Ini kesalahan di tes, bukan di aplikasi; di production config tidak berubah di tengah proses.
 - **Solusi:** skenario tanpa key dipindah ke tes sendiri, dan config diatur sebelum request pertama.
+
+## #10 — Urutan migration ledger sebelum payouts ✅
+- **Tanggal:** 2026-12-03 (L5)
+- **Gejala:** `make:model` membuat migration `seller_ledger_entries` sebelum `payouts`, padahal ledger punya foreign key ke `payouts`. Belum sempat dijalankan.
+- **Solusi:** file migration di-rename supaya `payouts` (150156) dibuat sebelum `seller_ledger_entries` (150157).
+
+## #11 — `assertSee` meng-escape `&` ✅
+- **Tanggal:** 2026-12-03 (L5)
+- **Gejala:** tes halaman saldo gagal mencari "Saldo & pencairan".
+- **Penyebab:** `assertSee` meng-escape teks (`&amp;`), sedangkan judul di Blade ditulis literal. Kesalahan di tes.
+- **Solusi:** `assertSee('Saldo & pencairan', false)`.
+
+## #12 — `assertSessionHasErrors` dengan nilai mencocokkan pesan utuh ✅
+- **Tanggal:** 2026-12-03 (L6)
+- **Gejala:** 3 tes voucher gagal walau pesan error-nya benar ("Kode voucher tidak valid." vs harapan "tidak valid").
+- **Penyebab:** `assertSessionHasErrors(['field' => 'teks'])` membandingkan pesan secara utuh, bukan potongan. Kesalahan di tes.
+- **Solusi:** helper `assertVoucherError()` yang memeriksa potongan pesan.
+
+## #13 — `$request->validate()` tidak menerima callback `after` ✅
+- **Tanggal:** 2026-12-03 (L7)
+- **Gejala:** draf pertama `Admin\CategoryController::validated()` mengirim closure sebagai argumen ke-4 `$request->validate()` untuk validasi size chart. Ketahuan saat membaca kode sebelum dijalankan.
+- **Penyebab:** macro `Request::validate($rules, ...$params)` meneruskan argumen ke `validator($data, $rules, $messages, $attributes)`, jadi argumen ke-4 dianggap nama atribut dan aturan size chart tidak akan pernah jalan.
+- **Solusi:** `Validator::make(...)->after(...)->validate()`. Ada tes dan uji mutasinya.
+
+## #14 — Factory produk tidak punya brand ✅
+- **Tanggal:** 2026-12-03 (L7)
+- **Gejala:** tes "brand yang dipakai tidak bisa dihapus" error `Missing parameter: brand`.
+- **Penyebab:** `ProductFactory` membuat `brand_id = null` (brand opsional). Kesalahan di tes.
+- **Solusi:** tes membuat produk dengan `brand_id => Brand::factory()`.

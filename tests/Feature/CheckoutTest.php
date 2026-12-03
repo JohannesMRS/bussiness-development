@@ -11,6 +11,7 @@ use App\Models\Checkout;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Shipping\FlatShippingRateProvider;
 use App\Services\Shipping\ShippingRateProvider;
@@ -174,6 +175,21 @@ class CheckoutTest extends TestCase
 
         $newCustomer = User::factory()->customer()->create();
         $this->actingAs($newCustomer)->get(route('checkout.show'))->assertRedirect(route('account.addresses.create', ['next' => 'checkout']));
+    }
+
+    public function test_new_orders_snapshot_the_commission_set_by_admin(): void
+    {
+        Setting::put(Setting::COMMISSION_BP, '750');
+        [$seller, $variant] = $this->sellerWithVariant(originId: 1, price: 200000);
+        $this->putInCart($variant, 1);
+
+        $this->actingAs($this->customer)->post(route('checkout.store'), [
+            'address_id' => $this->address->id,
+            'shipping' => [$seller->id => 'flat:REG'],
+        ])->assertSessionHasNoErrors();
+
+        $order = Order::sole();
+        $this->assertSame([750, 15000, 200000 + 15000 - 15000], [$order->commission_bp, $order->commission_amount, $order->seller_net]);
     }
 
     public function test_commission_is_floored_to_whole_rupiah(): void

@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\Report\SalesReport;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, SalesReport $reports): View
     {
         $products = Product::whereBelongsTo($request->user(), 'seller')
             ->with('category')
@@ -20,6 +21,8 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
-        return view('seller.index', compact('products', 'productCounts'));
+        $report = $reports->seller($request->user());
+
+        return view('seller.index', compact('products', 'productCounts', 'report'));
     }
 }

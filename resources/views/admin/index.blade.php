@@ -6,6 +6,22 @@
         </div>
     </x-slot>
     <main class="page-container space-y-8 py-8 sm:py-10">
+        <section class="grid grid-cols-2 gap-4 lg:grid-cols-4 text-sm">
+            <article class="dashboard-card"><p class="text-muted">GMV (checkout lunas)</p><p class="mt-2 font-display text-2xl font-bold text-ink">Rp {{ number_format($report['gmv'], 0, ',', '.') }}</p><p class="text-xs text-muted">{{ $report['paid_checkouts'] }} checkout · voucher Rp {{ number_format($report['voucher_cost'], 0, ',', '.') }}</p></article>
+            <article class="dashboard-card"><p class="text-muted">Komisi diterima</p><p class="mt-2 font-display text-2xl font-bold text-ink">Rp {{ number_format($report['commission_earned'], 0, ',', '.') }}</p><p class="text-xs text-muted">+ Rp {{ number_format($report['commission_pending'], 0, ',', '.') }} dari pesanan berjalan</p></article>
+            <a href="{{ route('admin.payouts.index') }}" class="dashboard-card"><p class="text-muted">Pencairan menunggu</p><p class="mt-2 font-display text-2xl font-bold text-ink">{{ $report['payouts_requested']['count'] }}</p><p class="text-xs text-muted">Rp {{ number_format($report['payouts_requested']['amount'], 0, ',', '.') }}</p></a>
+            <a href="{{ route('admin.orders.index') }}" class="dashboard-card"><p class="text-muted">Refund manual terbuka</p><p class="mt-2 font-display text-2xl font-bold text-ink">{{ $report['refunds_open'] }}</p></a>
+        </section>
+        <section class="dashboard-card text-sm">
+            <h2 class="font-bold text-ink">Pesanan per status</h2>
+            <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+                @foreach (\App\Enums\OrderStatus::cases() as $orderStatus)
+                    <a class="underline" href="{{ route('admin.orders.index', ['status' => $orderStatus->value]) }}">{{ $orderStatus->label() }}: {{ $report['order_counts'][$orderStatus->value] ?? 0 }}</a>
+                @endforeach
+            </div>
+        </section>
+        @include('partials.sales-daily', ['daily' => $report['daily'], 'topProducts' => $report['top_products']])
+
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-5">
             @foreach ([['label' => 'Total seller', 'value' => $sellerCount, 'tone' => 'primary'], ['label' => 'Seller aktif', 'value' => $activeSellerCount, 'tone' => 'accent'], ['label' => 'Menunggu tinjauan', 'value' => $productCounts['pending'] ?? 0, 'tone' => 'warning'], ['label' => 'Disetujui', 'value' => $productCounts['approved'] ?? 0, 'tone' => 'success'], ['label' => 'Ditolak', 'value' => $productCounts['rejected'] ?? 0, 'tone' => 'danger']] as $stat)
                 <article class="dashboard-card {{ $loop->last ? 'col-span-2 lg:col-span-1' : '' }}">

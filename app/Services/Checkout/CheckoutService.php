@@ -11,11 +11,13 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Cart\CartService;
 use App\Services\Shipping\ShippingRate;
 use App\Services\Shipping\ShippingRateProvider;
 use App\Services\Shipping\ShippingUnavailableException;
+use App\Services\Voucher\VoucherService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -31,6 +33,7 @@ class CheckoutService
     public function __construct(
         private CartService $carts,
         private ShippingRateProvider $shipping,
+        private VoucherService $vouchers,
     ) {}
 
     /**
@@ -54,9 +57,10 @@ class CheckoutService
     /**
      * @param  array<int|string, string>  $shippingChoices  rate key (see ShippingRate::key()) per seller id
      *
-     * @throws ValidationException when the cart changed, stock ran out, or a shipping choice is missing or unknown
+     * @throws ValidationException when the cart changed, stock ran out, a shipping choice is missing or unknown,
+     *                             or the voucher cannot be used
      */
-    public function place(User $customer, Address $address, array $shippingChoices): Checkout
+    public function place(User $customer, Address $address, array $shippingChoices, ?string $voucherCode = null): Checkout
     {
         $cart = $this->carts->current($customer);
         ['items' => $items, 'notices' => $notices] = $cart === null
@@ -75,7 +79,7 @@ class CheckoutService
         $shipments = $this->shipments($items, $address);
         $chosenRates = $this->chosenRates($shipments, $shippingChoices);
 
-        return DB::transaction(function () use ($customer, $address, $cart, $shipments, $chosenRates): Checkout {
+        return DB::transaction(function () use ($customer, $address, $cart, $shipments, $chosenRates, $voucherCode): Checkout {
             $variants = ProductVariant::query()
                 ->whereKey($shipments->flatMap(fn (array $shipment) => $shipment['items']->pluck('product_variant_id'))->all())
                 ->lockForUpdate()
@@ -85,7 +89,7 @@ class CheckoutService
 
             $this->ensureStillAvailable($shipments, $variants, $products);
 
-            $commissionBp = (int) config('marketplace.commission_bp');
+            $commissionBp = Setting::commissionBp();
             $orderRows = $shipments->map(function (array $shipment) use ($variants, $products, $chosenRates, $commissionBp): array {
                 $lines = $shipment['items']->map(function (CartItem $item) use ($variants, $products): array {
                     $variant = $variants[$item->product_variant_id];
@@ -110,14 +114,23 @@ class CheckoutService
             $itemsTotal = (int) $orderRows->sum('subtotal');
             $shippingTotal = (int) $orderRows->sum(fn (array $row): int => $row['rate']->cost);
 
+            // The voucher row is locked so its quota cannot be taken twice; the platform pays the discount,
+            // so seller_net and commission stay based on the full subtotal.
+            ['voucher' => $voucher, 'discount' => $discount] = filled($voucherCode)
+                ? $this->vouchers->apply($voucherCode, $customer, $itemsTotal, lock: true)
+                : ['voucher' => null, 'discount' => 0];
+            $orderDiscounts = $this->vouchers->allocate($discount, $orderRows->values()->map(fn (array $row): int => $row['subtotal']));
+
             $checkout = new Checkout;
             $checkout->user_id = $customer->id;
             $checkout->code = $this->uniqueCheckoutCode();
             $checkout->shipping_address = $address->toSnapshot();
             $checkout->items_total = $itemsTotal;
             $checkout->shipping_total = $shippingTotal;
-            $checkout->discount_total = 0;
-            $checkout->grand_total = $itemsTotal + $shippingTotal;
+            $checkout->discount_total = $discount;
+            $checkout->voucher_id = $voucher?->id;
+            $checkout->voucher_code = $voucher?->code;
+            $checkout->grand_total = $itemsTotal + $shippingTotal - $discount;
             $checkout->payment_status = PaymentStatus::Pending;
             $checkout->expires_at = now()->addHours((int) config('marketplace.payment_window_hours'));
             $checkout->save();
@@ -129,7 +142,7 @@ class CheckoutService
                 $order->code = $checkout->code.'-'.($index + 1);
                 $order->subtotal = $row['subtotal'];
                 $order->shipping_cost = $row['rate']->cost;
-                $order->discount = 0;
+                $order->discount = $orderDiscounts[$index];
                 $order->commission_bp = $commissionBp;
                 $order->commission_amount = $row['commission'];
                 $order->seller_net = $row['seller_net'];

@@ -99,12 +99,7 @@ class StoreProductRequest extends FormRequest
                     return;
                 }
 
-                $chart = SizeChart::parseText($text);
-                $columns = $chart === null ? 0 : count($chart['headers']);
-                $isRectangular = $chart !== null
-                    && collect($chart['rows'])->every(fn (array $row): bool => count($row) === $columns);
-
-                if (! $isRectangular) {
+                if (! SizeChart::isValidText($text)) {
                     $validator->errors()->add('size_chart', 'Size chart harus berisi baris judul dan minimal satu baris data, dengan jumlah kolom yang sama di setiap baris.');
                 }
             },

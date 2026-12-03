@@ -3,10 +3,12 @@
 namespace App\Services\Order;
 
 use App\Enums\OrderStatus;
+use App\Events\OrderStatusChanged;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Services\Payout\SellerLedger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -16,6 +18,8 @@ use Illuminate\Validation\ValidationException;
  */
 class OrderStatusService
 {
+    public function __construct(private SellerLedger $ledger) {}
+
     /**
      * @param  array{tracking_number?: string, reason?: string}  $data
      *
@@ -54,6 +58,14 @@ class OrderStatusService
             }
 
             $locked->save();
+
+            // The seller's share becomes withdrawable only once the order is completed.
+            if ($to === OrderStatus::Completed) {
+                $this->ledger->creditCompletedOrder($locked);
+            }
+
+            OrderStatusChanged::dispatch($locked, $from, $actor);
+
             $order->setRawAttributes($locked->getAttributes(), true);
 
             return $order;

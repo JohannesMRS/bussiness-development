@@ -22,10 +22,19 @@
         </form>
         <p class="text-sm text-muted">{{ $address->street }}, {{ $address->destination_label }} {{ $address->postal_code }} · {{ $address->phone }}</p>
 
+        <form method="GET" action="{{ route('checkout.show') }}" class="flex flex-wrap items-end gap-2 text-sm">
+            <input type="hidden" name="address" value="{{ $address->id }}">
+            <label><span class="block text-xs text-muted">Kode voucher</span><input name="voucher" value="{{ $voucherCode }}" maxlength="40" class="form-control uppercase"></label>
+            <button class="underline">Pakai</button>
+            @if ($voucherError)<span class="text-rose-700 dark:text-rose-300">{{ $voucherError }}</span>@endif
+            @if ($voucherPreview)<span class="text-ink">Voucher {{ $voucherPreview['voucher']->code }}: −Rp {{ number_format($voucherPreview['discount'], 0, ',', '.') }}</span>@endif
+        </form>
+
         <form method="POST" action="{{ route('checkout.store') }}" class="space-y-4"
               x-data="{ costs: {}, get shipping() { return Object.values(this.costs).reduce((a, b) => a + b, 0) } }">
             @csrf
             <input type="hidden" name="address_id" value="{{ $address->id }}">
+            @if ($voucherPreview)<input type="hidden" name="voucher_code" value="{{ $voucherPreview['voucher']->code }}">@endif
             @foreach ($shipments as $shipment)
                 <div class="rounded-2xl border border-slate-200 p-4 text-sm dark:border-slate-700">
                     <h2 class="font-bold text-ink">{{ $shipment['seller']->bussiness_name ?? $shipment['seller']->name }}</h2>
@@ -53,10 +62,12 @@
                 </div>
             @endforeach
             @php($itemsTotal = (int) collect($shipments)->sum('subtotal'))
+            @php($discount = $voucherPreview['discount'] ?? 0)
             <div class="space-y-1 text-ink">
                 <p>Total produk: Rp {{ number_format($itemsTotal, 0, ',', '.') }}</p>
                 <p>Ongkir: Rp <span x-text="shipping.toLocaleString('id-ID')">0</span></p>
-                <p class="text-lg">Total bayar: <strong>Rp <span x-text="({{ $itemsTotal }} + shipping).toLocaleString('id-ID')">{{ number_format($itemsTotal, 0, ',', '.') }}</span></strong></p>
+                @if ($discount)<p>Diskon voucher: −Rp {{ number_format($discount, 0, ',', '.') }}</p>@endif
+                <p class="text-lg">Total bayar: <strong>Rp <span x-text="({{ $itemsTotal - $discount }} + shipping).toLocaleString('id-ID')">{{ number_format($itemsTotal - $discount, 0, ',', '.') }}</span></strong></p>
                 <p class="text-xs text-muted">Total akhir dihitung ulang oleh server saat pesanan dibuat. Pembayaran harus selesai dalam {{ config('marketplace.payment_window_hours') }} jam.</p>
             </div>
             <x-primary-button :disabled="collect($shipments)->contains(fn ($shipment) => $shipment['error'] !== null)">Buat pesanan</x-primary-button>

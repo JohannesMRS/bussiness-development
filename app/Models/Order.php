@@ -52,6 +52,11 @@ class Order extends Model
         return $this->belongsTo(User::class, 'cancelled_by');
     }
 
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(SellerLedgerEntry::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class)->orderBy('id');

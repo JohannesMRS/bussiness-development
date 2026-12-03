@@ -1,19 +1,28 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PayoutController as AdminPayoutController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\SellerController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\Customer\ReviewController;
+use App\Http\Controllers\Customer\WishlistController;
 use App\Http\Controllers\DestinationSearchController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentNotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Seller\BalanceController;
 use App\Http\Controllers\Seller\DashboardController as SellerDashboardController;
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
@@ -40,7 +49,14 @@ Route::get('/wilayah/cari', DestinationSearchController::class)
     ->middleware(['auth', 'throttle:30,1'])
     ->name('destinations.search');
 
+// Wishlist does not need a verified email: it involves no money or personal data of others.
+Route::middleware([SetLocale::class, 'auth', 'role:customer'])->prefix('akun')->group(function (): void {
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('account.wishlist.index');
+    Route::post('/wishlist/{product:slug}', [WishlistController::class, 'toggle'])->middleware('throttle:60,1')->name('account.wishlist.toggle');
+});
+
 Route::middleware([SetLocale::class, 'auth', 'verified', 'role:customer'])->prefix('akun')->group(function (): void {
+    Route::post('/ulasan/{orderItem}', [ReviewController::class, 'store'])->whereNumber('orderItem')->middleware('throttle:20,1')->name('account.reviews.store');
     Route::get('/pesanan', [OrderController::class, 'index'])->name('account.orders.index');
     Route::get('/pesanan/{code}', [OrderController::class, 'show'])->name('account.orders.show');
     Route::post('/pesanan/{code}/bayar', [OrderController::class, 'pay'])->middleware('throttle:10,1')->name('account.orders.pay');
@@ -79,6 +95,23 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('pesanan', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('pesanan/{code}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::post('pesanan/{code}/batal', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('refund/{checkoutCode}', [AdminOrderController::class, 'completeRefund'])->name('refunds.complete');
+
+    Route::get('pencairan', [AdminPayoutController::class, 'index'])->name('payouts.index');
+    Route::get('pencairan/{payout}', [AdminPayoutController::class, 'show'])->name('payouts.show');
+    Route::post('pencairan/{payout}/transfer', [AdminPayoutController::class, 'pay'])->name('payouts.pay');
+    Route::post('pencairan/{payout}/tolak', [AdminPayoutController::class, 'reject'])->name('payouts.reject');
+    Route::get('pencairan/{payout}/bukti', [AdminPayoutController::class, 'proof'])->name('payouts.proof');
+
+    Route::resource('voucher', VoucherController::class)->except(['show', 'destroy'])->parameters(['voucher' => 'voucher'])->names('vouchers');
+
+    Route::resource('kategori', CategoryController::class)->except('show')->parameters(['kategori' => 'category'])->names('categories');
+    Route::resource('brand', BrandController::class)->only(['index', 'store', 'update', 'destroy'])->names('brands');
+    Route::get('ulasan', [AdminReviewController::class, 'index'])->name('reviews.index');
+    Route::patch('ulasan/{review}/visibilitas', [AdminReviewController::class, 'toggle'])->name('reviews.toggle');
+
+    Route::get('pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('pengaturan', [SettingController::class, 'update'])->name('settings.update');
 
     Route::patch('seller/{seller}/active', [SellerController::class, 'toggleActive'])->name('seller.active');
     Route::put('seller/{seller}/password', [SellerController::class, 'resetPassword'])->name('seller.password');
@@ -92,6 +125,10 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
     Route::get('pesanan/{code}', [SellerOrderController::class, 'show'])->name('orders.show');
     Route::post('pesanan/{code}/proses', [SellerOrderController::class, 'process'])->name('orders.process');
     Route::post('pesanan/{code}/kirim', [SellerOrderController::class, 'ship'])->name('orders.ship');
+
+    Route::get('saldo', [BalanceController::class, 'index'])->name('balance.index');
+    Route::post('saldo/pencairan', [BalanceController::class, 'requestPayout'])->middleware('throttle:10,1')->name('balance.payout');
+    Route::get('saldo/pencairan/{payout}/bukti', [BalanceController::class, 'proof'])->whereNumber('payout')->name('balance.proof');
 });
 
 Route::post('/payment/midtrans/notification', PaymentNotificationController::class)

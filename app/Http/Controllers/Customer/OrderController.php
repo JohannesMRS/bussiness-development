@@ -32,7 +32,7 @@ class OrderController extends Controller
 
     public function show(Request $request, string $code): View
     {
-        $checkout = $this->find($request, $code)->load('orders.items', 'orders.seller');
+        $checkout = $this->find($request, $code)->load('orders.items.review', 'orders.seller');
 
         return view('customer.orders.show', [
             'checkout' => $checkout,

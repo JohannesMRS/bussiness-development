@@ -53,6 +53,18 @@ class PaymentTest extends TestCase
         $this->assertSame('snap-token', $checkout->fresh()->payment_token);
     }
 
+    public function test_snap_items_still_add_up_when_a_voucher_discount_applies(): void
+    {
+        [$checkout, $order] = $this->placedCheckout(['discount_total' => 15000, 'grand_total' => 200000, 'voucher_code' => 'HEMAT15']);
+        $order->forceFill(['discount' => 15000])->save();
+        Http::fake(['app.sandbox.midtrans.com/snap/v1/transactions' => Http::response(['token' => 't', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v4/redirection/t'], 201)]);
+
+        $this->actingAs($checkout->customer)->post(route('account.orders.pay', $checkout->code));
+
+        Http::assertSent(fn (Request $request): bool => $request['transaction_details']['gross_amount'] === 200000
+            && collect($request['item_details'])->sum(fn (array $item): int => $item['price'] * $item['quantity']) === 200000);
+    }
+
     public function test_pay_is_refused_for_expired_or_other_customers_checkouts(): void
     {
         [$checkout] = $this->placedCheckout();

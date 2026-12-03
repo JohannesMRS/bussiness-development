@@ -11,10 +11,10 @@ Status: ⬜ belum · 🟡 berjalan · ✅ selesai
 | 2 | Katalog sepatu & hoodie | ✅ | [phase-2-katalog.md](phase-2-katalog.md) |
 | 3 | Keranjang & checkout | ✅ | [phase-3-cart-checkout.md](phase-3-cart-checkout.md) |
 | 4 | Pembayaran (Midtrans sandbox) | ✅ | [phase-4-pembayaran.md](phase-4-pembayaran.md) |
-| 5 | Komisi, saldo, payout | ⬜ | [phase-5-komisi-payout.md](phase-5-komisi-payout.md) |
-| 6 | Fitur belanja | ⬜ | [phase-6-fitur-belanja.md](phase-6-fitur-belanja.md) |
+| 5 | Komisi, saldo, payout | ✅ | [phase-5-komisi-payout.md](phase-5-komisi-payout.md) |
+| 6 | Fitur belanja | ✅ | [phase-6-fitur-belanja.md](phase-6-fitur-belanja.md) |
 | 7 | Redesign minimalis monokrom | ⬜ | [phase-7-redesign.md](phase-7-redesign.md) |
-| 8 | Dashboard | ⬜ | [phase-8-dashboard.md](phase-8-dashboard.md) |
+| 8 | Dashboard | ✅ | [phase-8-dashboard.md](phase-8-dashboard.md) |
 
 ## Urutan kerja saat ini: logika dulu
 Rencana rinci: [logic-plan.md](logic-plan.md). Fase 7 (redesign) ditunda, dan Blade hanya dibuat fungsional.
@@ -25,9 +25,9 @@ Rencana rinci: [logic-plan.md](logic-plan.md). Fase 7 (redesign) ditunda, dan Bl
 | L2 Katalog: brand, varian, gambar, size chart | 2 | ✅ |
 | L3 Keranjang, alamat, ongkir, checkout | 3 | ✅ |
 | L4 Pembayaran & status pesanan | 4 | ✅ |
-| L5 Komisi, saldo, payout | 5 | ⬜ (berikutnya) |
-| L6 Voucher, wishlist, ulasan, notifikasi | 6 | ⬜ |
-| L7 Data dashboard | 8 | ⬜ |
+| L5 Komisi, saldo, payout | 5 | ✅ |
+| L6 Voucher, wishlist, ulasan, notifikasi | 6 | ✅ |
+| L7 Data dashboard | 8 | ✅ |
 
 ## Keputusan yang sudah diambil
 

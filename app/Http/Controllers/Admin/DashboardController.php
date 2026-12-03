@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Report\SalesReport;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(SalesReport $reports): View
     {
         $productCounts = Product::query()
             ->selectRaw('status, COUNT(*) AS aggregate')
@@ -19,6 +20,8 @@ class DashboardController extends Controller
         $activeSellerCount = User::sellers()->active()->count();
         $recentProducts = Product::with('seller')->latest()->take(5)->get();
 
-        return view('admin.index', compact('productCounts', 'sellerCount', 'activeSellerCount', 'recentProducts'));
+        $report = $reports->admin();
+
+        return view('admin.index', compact('productCounts', 'sellerCount', 'activeSellerCount', 'recentProducts', 'report'));
     }
 }
