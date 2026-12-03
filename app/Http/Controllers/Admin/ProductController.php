@@ -21,7 +21,8 @@ class ProductController extends Controller
 
     public function index(Request $request): View
     {
-        $status = $request->string('status')->toString();
+        $status = $request->query('status');
+        $status = is_string($status) ? $status : '';
         $products = Product::with(['seller', 'category', 'brand', 'images', 'activeVariants'])
             ->when(in_array($status, [Product::STATUS_PENDING, Product::STATUS_APPROVED, Product::STATUS_REJECTED], true), function ($query) use ($status): void {
                 $query->where('status', $status);
@@ -59,14 +60,14 @@ class ProductController extends Controller
 
     public function show(Product $product): View
     {
-        $product->load(['seller', 'category', 'brand', 'images', 'variants', 'sizeChart']);
+        $product->load(['seller', 'category', 'brand', 'images', 'activeVariants', 'sizeChart']);
 
         return view('admin.product.show', compact('product'));
     }
 
     public function edit(Product $product): View
     {
-        $product->load(['seller', 'images', 'variants', 'sizeChart']);
+        $product->load(['seller', 'images', 'activeVariants', 'sizeChart']);
 
         return view('admin.product.edit', ['product' => $product, ...$this->productFormOptions()]);
     }

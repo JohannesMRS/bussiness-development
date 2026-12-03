@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
@@ -151,6 +152,45 @@ class SellerProductWorkflowTest extends TestCase
         $added = $product->variants()->where('size', '44')->firstOrFail();
         $this->assertSame(600000, $added->price_override);
         $this->assertSame(600000, $product->fresh()->effectivePrice($added));
+    }
+
+    public function test_removing_a_sold_variant_archives_it_and_adding_it_again_revives_the_same_row(): void
+    {
+        [$seller, $product, $sold] = $this->approvedProductWithVariant();
+        $kept = ProductVariant::factory()->for($product)->create(['size' => '43', 'color' => 'Hitam']);
+        OrderItem::factory()->create(['product_id' => $product->id, 'product_variant_id' => $sold->id]);
+
+        $this->actingAs($seller)
+            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
+                'variants' => [['id' => $kept->id, 'size' => '43', 'color' => 'Hitam', 'stock' => 3]],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertModelExists($sold);
+        $this->assertFalse($sold->fresh()->is_active);
+        $this->assertSame([$kept->id], $product->activeVariants()->pluck('id')->all());
+        $this->get(route('seller.product.edit', $product))->assertSee('\\u0022id\\u0022:'.$kept->id.',', false)->assertDontSee('\\u0022id\\u0022:'.$sold->id.',', false);
+
+        $this->actingAs($seller)
+            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
+                'variants' => [
+                    ['id' => $kept->id, 'size' => '43', 'color' => 'Hitam', 'stock' => 3],
+                    ['size' => '42', 'color' => 'hitam', 'stock' => 7],
+                ],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $sold->refresh();
+        $this->assertTrue($sold->is_active);
+        $this->assertSame(7, $sold->stock);
+        $this->assertSame(2, $product->variants()->count());
+    }
+
+    public function test_admin_product_list_ignores_array_status_filter(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('admin.product.index', ['status' => ['pending']]))
+            ->assertOk();
     }
 
     public function test_removing_an_image_deletes_its_file_but_the_last_image_cannot_be_removed(): void

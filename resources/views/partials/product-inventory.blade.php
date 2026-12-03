@@ -10,7 +10,7 @@
         <table class="w-full text-left text-sm">
             <thead><tr class="text-xs text-muted"><th class="py-1">SKU</th><th class="py-1">Ukuran</th><th class="py-1">Warna</th><th class="py-1">Stok</th><th class="py-1">Harga</th></tr></thead>
             <tbody>
-                @foreach ($product->variants as $variant)
+                @foreach ($product->activeVariants as $variant)
                     <tr class="border-t border-slate-200 dark:border-slate-700">
                         <td class="py-1 font-mono text-xs">{{ $variant->sku }}</td>
                         <td class="py-1">{{ $variant->size }}</td>

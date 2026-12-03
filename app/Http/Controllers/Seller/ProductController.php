@@ -50,7 +50,7 @@ class ProductController extends Controller
     public function show(Request $request, Product $product): View
     {
         $this->ensureOwnership($request, $product);
-        $product->load(['category', 'brand', 'images', 'variants', 'sizeChart']);
+        $product->load(['category', 'brand', 'images', 'activeVariants', 'sizeChart']);
 
         return view('seller.product.show', compact('product'));
     }
@@ -58,7 +58,7 @@ class ProductController extends Controller
     public function edit(Request $request, Product $product): View
     {
         $this->ensureOwnership($request, $product);
-        $product->load(['images', 'variants', 'sizeChart']);
+        $product->load(['images', 'activeVariants', 'sizeChart']);
 
         return view('seller.product.edit', ['product' => $product, ...$this->productFormOptions()]);
     }

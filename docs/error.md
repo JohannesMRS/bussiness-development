@@ -43,4 +43,24 @@ Format tiap entri: tanggal, gejala, penyebab, solusi, status (🔴 terbuka / �
 - **Tanggal:** 2026-12-03 (L2), ditemukan oleh `CatalogFilterTest::test_malformed_filter_values_are_ignored`
 - **Gejala:** `/katalog?size[]=x` (juga `q[]`, `category[]` di kode lama) → `ErrorException: Array to string conversion`.
 - **Penyebab:** `$request->string()` meng-cast nilai array.
-- **Solusi:** filter katalog membaca `$request->query()` dan hanya menerima string. Pola yang sama masih ada di filter status admin (I-12).
+- **Solusi:** filter katalog membaca `$request->query()` dan hanya menerima string. Pola yang sama di filter status admin diperbaiki di L3 (I-12).
+
+## #7 — Dua asersi tes yang salah saat menulis tes L3 ✅
+- **Tanggal:** 2026-12-03 (L3)
+- **Gejala:** 2 dari 98 tes gagal pada run pertama:
+  - `expires_at` dibandingkan dengan `equalTo()`, padahal DB membuang mikrodetik
+  - cek "varian arsip tidak tampil di form" mencari `value="1"`, yang ternyata cocok dengan checkbox hapus foto ber-id 1
+- **Penyebab:** kesalahan di tes, bukan di aplikasi.
+- **Solusi:** tanggal dibandingkan per detik; form dicek lewat JSON baris varian (`"id":N,`) plus asersi positif untuk varian yang tetap aktif.
+
+## #8 — Stub enum nyasar di `app/Enums/Enums/` ✅
+- **Tanggal:** 2026-12-03 (L3)
+- **Gejala:** folder `app/Enums/Enums/` berisi `OrderStatus` dan `PaymentStatus` kosong (namespace `App\Enums\Enums`).
+- **Penyebab:** saya menjalankan `make:enum` dengan path `Enums/...`, sehingga artisan menambah folder `Enums` sekali lagi.
+- **Solusi:** folder dihapus (tidak dipakai di mana pun), lalu `composer dump-autoload`. Enum yang dipakai ada di `app/Enums/`.
+
+## #9 — Tes "tanpa key Midtrans" gagal karena controller di-cache ✅
+- **Tanggal:** 2026-12-03 (L4)
+- **Gejala:** di satu tes, setelah `config(['services.midtrans.server_key' => ''])` dan `forgetInstance(PaymentGateway)`, request berikutnya tetap memanggil Midtrans dengan key lama.
+- **Penyebab:** Laravel menyimpan instance controller di objek route selama satu tes, jadi `PaymentService` lama (dengan gateway lama) tetap dipakai. Ini kesalahan di tes, bukan di aplikasi; di production config tidak berubah di tengah proses.
+- **Solusi:** skenario tanpa key dipindah ke tes sendiri, dan config diatur sebelum request pertama.

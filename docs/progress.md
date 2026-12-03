@@ -5,6 +5,96 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-03 — L4 selesai (Fase 4 ✅, uji sandbox asli menunggu key)
+
+### L4 — Pembayaran & status pesanan ✅
+- **Midtrans (`App\Services\Payment`):**
+  - `PaymentGateway` + `MidtransGateway` memakai `Http::` biasa (tanpa SDK). Ada 3 panggilan:
+    - Snap `POST /snap/v1/transactions`, **mode redirect**
+    - Status API `GET /v2/{order_id}/status`
+    - Expire API `POST /v2/{order_id}/expire`
+  - Sandbox/production dipilih lewat `MIDTRANS_IS_PRODUCTION`. Tanpa `MIDTRANS_SERVER_KEY`, tombol bayar diganti pesan "belum diaktifkan".
+  - Order id Midtrans = kode checkout. `gross_amount` = `grand_total`; `item_details` berisi satu baris per order seller, dan jumlahnya selalu sama dengan total.
+  - Masa berlaku Snap = sisa waktu sampai `expires_at` (24 jam).
+- **`PaymentService`:**
+  - `start`: token Snap dibuat sekali lalu dipakai ulang.
+  - `handleNotification`: signature `sha512(order_id+status_code+gross_amount+server_key)` dicek dengan `hash_equals` (403 bila salah), order tidak dikenal 404, nominal tidak sama 422 + log critical.
+  - Pemetaan status Midtrans:
+    - `settlement`, atau `capture` dengan fraud `accept` → **paid**
+    - `capture` dengan fraud `challenge` → tetap pending
+    - `expire` → expired, `cancel` → cancelled, `failure` → failed; ketiganya mengembalikan stok
+    - `deny` **diabaikan**, supaya customer bisa mencoba metode lain
+  - Notifikasi ganda tidak berefek (idempoten, checkout dikunci `lockForUpdate`).
+  - Bila uang masuk **setelah** checkout ditutup, `refund_required_at` diisi dan admin melihat daftar "Perlu refund manual".
+  - `sync`: menanyakan status langsung ke Midtrans saat customer kembali dari halaman bayar (`/pembayaran/selesai`) atau menekan "Saya sudah bayar, cek status". Jadi pembayaran tetap tercatat walau webhook tidak sampai (misalnya dev tanpa tunnel).
+  - `cancelByCustomer`: status dicek dulu (kalau ternyata sudah dibayar, pembatalan ditolak), transaksi Midtrans di-expire, lalu checkout dan semua order dibatalkan dan stok kembali. Kalau Midtrans tidak bisa dihubungi, pembatalan ditolak (aman).
+- **Webhook** `POST /payment/midtrans/notification`: dikecualikan dari CSRF di `bootstrap/app.php`, throttle 120/menit. Sudah dicek dengan curl tanpa token: hasilnya 403 karena signature, bukan 419.
+- **`OrderStatusService::transition(order, status, actor)`**, satu-satunya tempat status order berubah:
+  - transisi legal diatur `OrderStatus::nextStatuses()`
+  - order dikunci saat diubah
+  - hak aktor:
+    - seller pemilik: paid → processing → shipped (resi wajib)
+    - customer pemilik: shipped → completed
+    - admin: membatalkan order paid/processing (dengan alasan; refund manual)
+    - sistem: paid / expired / cancelled / auto-complete
+  - stok kembali setiap kali order dibatalkan atau expired
+- **Halaman:**
+  - customer: tombol Bayar / Cek status / Batalkan / Pesanan diterima (dengan tanggal auto-selesai)
+  - seller: `/seller/pesanan` (filter status, proses, input resi); pesanan belum dibayar tidak ditampilkan
+  - admin: `/admin/pesanan` (semua pesanan, filter status, detail, batalkan, daftar refund manual)
+  - menu "Pesanan" di navbar seller dan admin
+- **Scheduler** (`routes/console.php`):
+  - `orders:expire-unpaid` tiap 10 menit, dengan kelonggaran 15 menit setelah `expires_at`. Sebelum menutup checkout, status Midtrans dicek dulu: pembayaran di menit terakhir tetap dicatat, dan VA yang masih terbuka di-expire. Kalau Midtrans sedang down, checkout dilewati dan dicoba lagi di putaran berikutnya.
+  - `orders:auto-complete` tiap jam: order `shipped` ≥ 3 hari → `completed`.
+- **Dev:** `php artisan payments:simulate {kode} [settlement|expire|cancel|failure]` untuk menandai checkout lunas tanpa Midtrans. Ditolak di production.
+- **Skema:**
+  - `checkouts` + `payment_token`, `payment_redirect_url`, `payment_type`, `closed_at`, `refund_required_at`
+  - `orders` + `paid_at`, `cancelled_at`, `cancelled_by`, `cancellation_reason`
+  - `PaymentStatus::Cancelled` baru
+  - config `marketplace.payment_expiry_grace_minutes` (15) dan `services.midtrans`; `.env.example` dan `phpunit.xml` diperbarui
+- **DB dev (pgsql):** `php artisan migrate` (tanpa fresh). Smoke test HTTP: pesanan L3 `CO2612034RKX6T` → simulasi lunas → seller memproses dan mengisi resi `JNE0001234` → customer menekan "Pesanan diterima" → `completed`. Halaman admin dan seller 200; seller dan customer mendapat 403 di halaman role lain.
+- **Tes: 128/128 lulus.** Baru: `PaymentTest` (18), `OrderStatusTest` (11). Uji mutasi pada 7 pengaman (signature, nominal, idempotensi, grace period, fraud status, pengembalian stok, kepemilikan customer di service): semuanya membuat tes gagal. Dua di antaranya baru tertangkap setelah tesnya ditambah.
+
+**File baru:** `app/Services/Payment/{PaymentGateway,MidtransGateway,PaymentService,PaymentSession,PaymentUnavailableException}.php`, `app/Services/Order/OrderStatusService.php`, `app/Console/Commands/{ExpireUnpaidCheckouts,AutoCompleteOrders,SimulatePayment}.php`, `app/Http/Controllers/PaymentNotificationController.php`, `app/Http/Controllers/{Seller,Admin}/OrderController.php`, migration `2026_12_03_044812_*`, view `seller/orders/*`, `admin/orders/*`, `partials/order-detail`, `tests/Feature/{PaymentTest,OrderStatusTest}.php`
+**File berubah:** `app/Enums/{OrderStatus,PaymentStatus}.php`, `app/Models/{Checkout,Order}.php`, `app/Http/Controllers/Customer/OrderController.php`, `app/Providers/AppServiceProvider.php`, `bootstrap/app.php`, `routes/{web,console}.php`, `config/{services,marketplace}.php`, `.env.example`, `phpunit.xml`, `resources/views/customer/orders/show.blade.php`, `resources/views/layouts/navigation.blade.php`
+
+---
+
+## 2026-12-03 — L3 selesai (Fase 3 ✅)
+
+### L3 — Keranjang, alamat, ongkir, checkout ✅
+- **Skema baru:** `carts` (milik user atau guest token), `cart_items`, `addresses`, `checkouts` (satu pembayaran), `orders` (satu per seller), `order_items` (snapshot nama, SKU, ukuran, warna, harga). Kolom `users.origin_destination_id` + `origin_label` untuk asal kirim seller. Status memakai enum `PaymentStatus` dan `OrderStatus`.
+- **`config/marketplace.php`:** komisi 500 bp (5%, env `MARKETPLACE_COMMISSION_BP`), batas bayar 24 jam, auto selesai 3 hari, maks 20 pcs per varian di keranjang.
+- **Keranjang (`CartService`):**
+  - guest memakai token di session; customer punya satu keranjang
+  - jumlah dibatasi stok dan maks 20
+  - varian habis/nonaktif, produk belum approved, atau seller nonaktif ditolak saat ditambah dan dikeluarkan otomatis saat keranjang dibuka (dengan pesan)
+  - keranjang guest **digabung** saat login (listener `MergeGuestCartOnLogin`); bila yang login seller/admin, keranjang guest dibuang
+  - seller dan admin mendapat 403 di semua route keranjang; item keranjang orang lain 404
+- **Ongkir:** interface `ShippingRateProvider`.
+  - `RajaOngkirShippingRateProvider` (Komerce, header `key`): pencarian wilayah + ongkir, hasil ongkir di-cache 6 jam, error HTTP → `ShippingUnavailableException`
+  - `FlatShippingRateProvider` dipakai otomatis bila `RAJAONGKIR_API_KEY` kosong (dev dan tes): 8 wilayah contoh, REG 8.000/kg (wilayah sama) atau 15.000/kg, EXP +10.000/kg
+  - endpoint `GET /wilayah/cari?q=` (login, throttle 30/menit) untuk form alamat dan profil seller
+- **Checkout (`CheckoutService`):**
+  1. Keranjang di-refresh. Bila ada perubahan stok/ketersediaan, checkout dihentikan dengan pesan.
+  2. Ongkir per seller dihitung **di luar** transaksi (tidak menahan lock selama HTTP). Klien hanya mengirim kunci kurir (`flat:REG`, `jne:REG`); harga diambil ulang dari server. Kunci yang tidak dikenal ditolak.
+  3. Dalam transaksi: varian di-`lockForUpdate`, stok dan status produk dicek ulang, lalu checkout (`pending`, `expires_at` +24 jam), order (`pending_payment`) dan item dibuat, stok dikurangi, keranjang dikosongkan. Gagal di mana pun → tidak ada yang tersimpan.
+  4. Komisi `intdiv(subtotal × 500, 10000)` (dibulatkan ke bawah), `seller_net = subtotal + ongkir − komisi`, persen komisi disimpan di order.
+  5. Seller tanpa asal pengiriman memblokir checkout dengan pesan jelas.
+- **Route customer** (`auth` + `verified` + `role:customer`, prefix `/akun`): pesanan (daftar per checkout, detail per kode), alamat (CRUD; alamat pertama otomatis utama, hapus alamat utama → alamat lain jadi utama), checkout (pilih alamat, pilih kurir per seller, buat pesanan). Data milik customer lain → 404.
+- **Profil seller:** field asal pengiriman (pencarian wilayah). Hanya seller yang bisa mengisinya.
+- **Halaman produk:** form "Tambah ke keranjang" (pilih varian + jumlah) untuk guest dan customer. Navbar publik menampilkan "Keranjang (n)".
+- **I-11 selesai:** varian yang dibuang dari form tapi sudah pernah dipesan kini **diarsipkan** (`is_active = false`), bukan dihapus. Menambah lagi ukuran+warna yang sama menghidupkan baris lama. Form dan detail produk hanya menampilkan varian aktif.
+- **I-12 selesai:** filter status admin tidak lagi 500 untuk `?status[]=`.
+- **Seeder:** 6 seller punya asal pengiriman (ID wilayah flat), customer demo punya 1 alamat utama (Medan Kota).
+- **DB dev (pgsql):** `migrate:fresh --seed` dijalankan ulang (sesuai izin "ganti isi database"). Smoke test HTTP: guest tambah 2 item → login customer (keranjang tergabung) → checkout → pesanan `CO2612034RKX6T` Rp 1.303.000 dibuat, komisi 5% benar. Pesanan itu masih ada di DB dev dan menahan 2 stok varian.
+- **Tes: 99/99 lulus.** Baru: `CartTest` (8), `AddressTest` (6), `CheckoutTest` (8), `RajaOngkirShippingRateProviderTest` (4, `Http::fake`), 2 tes di `SellerProductWorkflowTest` (arsip varian, filter admin). Uji mutasi: mematikan cek stok di dalam lock, mengganti arsip varian dengan hapus, atau mengembalikan filter admin lama → tes gagal.
+
+**File baru:** `config/marketplace.php`, `app/Enums/{OrderStatus,PaymentStatus}.php`, `app/Models/{Cart,CartItem,Address,Checkout,Order,OrderItem}.php` + factory, `app/Services/Cart/CartService.php`, `app/Services/Checkout/CheckoutService.php`, `app/Services/Shipping/*` (6 file), `app/Listeners/MergeGuestCartOnLogin.php`, `app/Http/Controllers/{CartController,DestinationSearchController}.php`, `app/Http/Controllers/Customer/{Address,Checkout,Order}Controller.php`, `app/Http/Requests/AddressRequest.php`, 7 migration `2026_12_03_04294*`/`04295*`, view `public/cart/index`, `customer/**`, `partials/destination-picker`, 4 file tes
+**File berubah:** `app/Models/{User,ProductVariant}.php`, `app/Providers/AppServiceProvider.php`, `app/Services/Catalog/ProductService.php`, `app/Http/Controllers/{Admin,Seller}/ProductController.php`, `app/Http/Requests/ProfileUpdateRequest.php`, `routes/web.php`, `config/services.php`, `.env.example`, `phpunit.xml`, `resources/views/layouts/public.blade.php`, `resources/views/public/catalog/show.blade.php`, `resources/views/partials/product-{form,inventory}.blade.php`, `resources/views/profile/partials/update-profile-information-form.blade.php`, `database/factories/UserFactory.php`, `database/seeders/UserSeeder.php`, `tests/Feature/SellerProductWorkflowTest.php`
+
+---
+
 ## 2026-12-03 — L2 selesai (Fase 2 ✅)
 
 ### L2 — Katalog: brand, varian, gambar, size chart ✅

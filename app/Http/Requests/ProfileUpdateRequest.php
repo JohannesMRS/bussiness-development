@@ -41,6 +41,10 @@ class ProfileUpdateRequest extends FormRequest
             'bussiness_name' => [Rule::requiredIf($isSeller), 'nullable', 'string', 'max:255'],
             'bussiness_description' => [Rule::requiredIf($isSeller), 'nullable', 'string', 'max:5000'],
             'avatar_url' => ['nullable', 'url', 'max:255'],
-        ];
+        ] + ($isSeller ? [
+            // Shipping origin: chosen from the area search, so id and label always arrive together.
+            'origin_destination_id' => ['nullable', 'integer', 'min:1', 'required_with:origin_label'],
+            'origin_label' => ['nullable', 'string', 'max:255', 'required_with:origin_destination_id'],
+        ] : []);
     }
 }

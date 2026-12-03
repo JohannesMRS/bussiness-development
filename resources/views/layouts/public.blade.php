@@ -49,6 +49,9 @@
                     <a href="{{ route('catalog.index') }}" @class(['rounded-full px-4 py-2.5 text-sm font-semibold transition hover:bg-primary/5 hover:text-primary', 'bg-primary/5 text-primary' => request()->routeIs('catalog.*') || request()->routeIs('products.*'), 'text-muted' => ! request()->routeIs('catalog.*') && ! request()->routeIs('products.*')])>{{ __('public.nav.catalog') }}</a>
                     <a href="{{ route('sellers.index') }}" @class(['rounded-full px-4 py-2.5 text-sm font-semibold transition hover:bg-primary/5 hover:text-primary', 'bg-primary/5 text-primary' => request()->routeIs('sellers.*'), 'text-muted' => ! request()->routeIs('sellers.*')])>{{ __('public.nav.sellers') }}</a>
                     <a href="{{ route('about') }}" @class(['rounded-full px-4 py-2.5 text-sm font-semibold transition hover:bg-primary/5 hover:text-primary', 'bg-primary/5 text-primary' => request()->routeIs('about'), 'text-muted' => ! request()->routeIs('about')])>{{ __('public.nav.about') }}</a>
+                    @if ($showCart ?? false)
+                        <a href="{{ route('cart.index') }}" @class(['rounded-full px-4 py-2.5 text-sm font-semibold transition hover:bg-primary/5 hover:text-primary', 'bg-primary/5 text-primary' => request()->routeIs('cart.*'), 'text-muted' => ! request()->routeIs('cart.*')])>Keranjang ({{ $cartCount }})</a>
+                    @endif
                 </nav>
 
                 <div class="hidden items-center gap-2 lg:flex">
@@ -85,6 +88,9 @@
                     <a @click="open = false" href="{{ route('catalog.index') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">{{ __('public.nav.catalog') }}</a>
                     <a @click="open = false" href="{{ route('sellers.index') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">{{ __('public.nav.sellers') }}</a>
                     <a @click="open = false" href="{{ route('about') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">{{ __('public.nav.about') }}</a>
+                    @if ($showCart ?? false)
+                        <a @click="open = false" href="{{ route('cart.index') }}" class="min-h-11 rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-primary/5">Keranjang ({{ $cartCount }})</a>
+                    @endif
                     <div class="mt-2 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
                         <form method="POST" action="{{ route('locale.switch') }}">
                             @csrf

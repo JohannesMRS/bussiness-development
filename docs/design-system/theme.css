@@ -1,0 +1,115 @@
+/*
+ * URBANRA theme reference for Tailwind CSS v4 + shadcn/ui.
+ * Merge into the existing global stylesheet after checking project setup.
+ * If the project uses Tailwind v3, adapt the token mapping for that version.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+
+  --background: #F5F4EF;
+  --foreground: #202522;
+  --card: #FFFFFF;
+  --card-foreground: #202522;
+  --popover: #FFFFFF;
+  --popover-foreground: #202522;
+
+  --primary: #244C3D;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E8EEE8;
+  --secondary-foreground: #18382E;
+  --muted: #EFF0EB;
+  --muted-foreground: #747B76;
+  --accent: #E4ECE5;
+  --accent-foreground: #18382E;
+
+  --destructive: #B42318;
+  --destructive-foreground: #FFFFFF;
+  --border: #E4E7E2;
+  --input: #D7DDD7;
+  --ring: #557C67;
+
+  /* Brand-specific tokens */
+  --brand-forest: #244C3D;
+  --brand-deep: #18382E;
+  --brand-sage: #8EAD96;
+  --brand-off-white: #F5F4EF;
+  --brand-charcoal: #202522;
+  --brand-muted: #747B76;
+
+  --font-heading: "Archivo", sans-serif;
+  --font-body: "Manrope", sans-serif;
+}
+
+.dark {
+  --background: #17251F;
+  --foreground: #F5F4EF;
+  --card: #20352B;
+  --card-foreground: #F5F4EF;
+  --popover: #20352B;
+  --popover-foreground: #F5F4EF;
+
+  --primary: #A9C4AE;
+  --primary-foreground: #18382E;
+  --secondary: #2C4337;
+  --secondary-foreground: #F5F4EF;
+  --muted: #263A30;
+  --muted-foreground: #B2BDB4;
+  --accent: #30483A;
+  --accent-foreground: #F5F4EF;
+
+  --destructive: #E06B61;
+  --destructive-foreground: #FFFFFF;
+  --border: #3A5044;
+  --input: #3A5044;
+  --ring: #A9C4AE;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-heading: var(--font-heading);
+  --font-sans: var(--font-body);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+  * { @apply border-border; }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+}

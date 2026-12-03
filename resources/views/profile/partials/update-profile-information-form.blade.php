@@ -41,6 +41,12 @@
                 <x-input-error :messages="$errors->get('avatar_url')" />
             </div>
             <div class="sm:col-span-2">
+                <x-input-label value="Alamat asal pengiriman (kecamatan)" />
+                <p class="mb-2 text-xs text-muted">Wajib diisi agar produk Anda bisa di-checkout. Ongkir dihitung dari sini.</p>
+                @include('partials.destination-picker', ['idName' => 'origin_destination_id', 'labelName' => 'origin_label', 'idValue' => old('origin_destination_id', $user->origin_destination_id), 'labelValue' => old('origin_label', $user->origin_label)])
+                <x-input-error :messages="$errors->get('origin_destination_id')" />
+            </div>
+            <div class="sm:col-span-2">
                 <x-input-label for="bussiness_description" value="Deskripsi usaha" />
                 <textarea id="bussiness_description" name="bussiness_description" rows="4" required class="form-control">{{ old('bussiness_description', $user->bussiness_description) }}</textarea>
                 <x-input-error :messages="$errors->get('bussiness_description')" />

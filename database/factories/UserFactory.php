@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Services\Shipping\FlatShippingRateProvider;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -49,6 +50,14 @@ class UserFactory extends Factory
             'whatsapp_number' => '6281234567890',
             'bussiness_name' => fake()->company(),
             'bussiness_description' => fake()->sentence(),
+        ]);
+    }
+
+    public function withShippingOrigin(int $destinationId = 1): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'origin_destination_id' => $destinationId,
+            'origin_label' => FlatShippingRateProvider::DESTINATIONS[$destinationId] ?? 'Asal pengiriman',
         ]);
     }
 

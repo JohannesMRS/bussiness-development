@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -31,6 +32,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'bussiness_name',
         'bussiness_description',
         'avatar_url',
+        'origin_destination_id',
+        'origin_label',
     ];
 
     protected function casts(): array
@@ -78,7 +81,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function accountRoute(): string
     {
-        return $this->role === self::ROLE_CUSTOMER ? 'profile.edit' : $this->homeRoute();
+        return $this->role === self::ROLE_CUSTOMER ? 'account.orders.index' : $this->homeRoute();
     }
 
     public function scopeSellers(Builder $query): Builder
@@ -89,6 +92,31 @@ class User extends Authenticatable implements MustVerifyEmail
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class);
+    }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(Address::class)->orderByDesc('is_default')->orderBy('id');
+    }
+
+    public function checkouts(): HasMany
+    {
+        return $this->hasMany(Checkout::class);
+    }
+
+    public function sellerOrders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'seller_id');
+    }
+
+    public function hasShippingOrigin(): bool
+    {
+        return $this->origin_destination_id !== null;
     }
 
     public function products(): HasMany

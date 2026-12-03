@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    'rajaongkir' => [
+        // Leave the key empty to use the offline flat-rate provider (local development and tests).
+        'key' => env('RAJAONGKIR_API_KEY'),
+        'base_url' => env('RAJAONGKIR_BASE_URL', 'https://rajaongkir.komerce.id/api/v1/'),
+        'couriers' => env('RAJAONGKIR_COURIERS', 'jne:sicepat:jnt:pos'),
+    ],
+
+    'midtrans' => [
+        // Sandbox keys start with SB-Mid-. Leave empty to disable online payment (local development).
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
 ];

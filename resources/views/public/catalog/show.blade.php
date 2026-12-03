@@ -53,6 +53,27 @@
                         @endforeach
                     </ul>
                 </div>
+                @if (! auth()->check() || auth()->user()->role === \App\Models\User::ROLE_CUSTOMER)
+                    <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 flex flex-wrap items-end gap-2">
+                        @csrf
+                        <label class="text-sm">
+                            <span class="block text-xs text-muted">Varian</span>
+                            <select name="variant_id" required class="form-control">
+                                @foreach ($product->activeVariants as $variant)
+                                    <option value="{{ $variant->id }}" @disabled(! $variant->isAvailable()) @selected((int) old('variant_id') === $variant->id)>{{ $variant->size }} · {{ $variant->color }}{{ $variant->isAvailable() ? '' : ' (habis)' }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="text-sm">
+                            <span class="block text-xs text-muted">Jumlah</span>
+                            <input type="number" name="quantity" value="{{ old('quantity', 1) }}" min="1" max="{{ config('marketplace.max_quantity_per_item') }}" required class="form-control w-20">
+                        </label>
+                        <x-primary-button>Tambah ke keranjang</x-primary-button>
+                    </form>
+                    <x-input-error :messages="$errors->get('variant_id')" class="mt-2" />
+                    <x-input-error :messages="$errors->get('quantity')" class="mt-2" />
+                    @if (session('status'))<p class="mt-2 text-sm text-ink">{{ session('status') }}</p>@endif
+                @endif
                 @if ($sizeChart = $product->resolvedSizeChart())
                     <details class="mt-4">
                         <summary class="cursor-pointer text-sm font-bold text-ink">{{ __('public.product.size_chart') }}</summary>

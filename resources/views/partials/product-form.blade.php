@@ -4,7 +4,7 @@
 --}}
 @php
     $product ??= null;
-    $variantRows = old('variants', $product?->variants->map(fn ($variant) => [
+    $variantRows = old('variants', $product?->activeVariants->map(fn ($variant) => [
         'id' => $variant->id,
         'size' => $variant->size,
         'color' => $variant->color,

@@ -1,0 +1,308 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Models\Checkout;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\ProductVariant;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
+use Tests\TestCase;
+
+class PaymentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SERVER_KEY = 'SB-Mid-server-test';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['services.midtrans.server_key' => self::SERVER_KEY]);
+        Http::preventStrayRequests();
+    }
+
+    public function test_pay_creates_a_snap_transaction_once_and_redirects_to_it(): void
+    {
+        [$checkout] = $this->placedCheckout();
+        Http::fake(['app.sandbox.midtrans.com/snap/v1/transactions' => Http::response(['token' => 'snap-token', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v4/redirection/snap-token'], 201)]);
+
+        $this->actingAs($checkout->customer)->post(route('account.orders.pay', $checkout->code))
+            ->assertRedirect('https://app.sandbox.midtrans.com/snap/v4/redirection/snap-token');
+        $this->actingAs($checkout->customer)->post(route('account.orders.pay', $checkout->code))
+            ->assertRedirect('https://app.sandbox.midtrans.com/snap/v4/redirection/snap-token');
+
+        Http::assertSentCount(1);
+        Http::assertSent(function (Request $request) use ($checkout): bool {
+            $items = collect($request['item_details']);
+
+            return $request->hasHeader('Authorization', 'Basic '.base64_encode(self::SERVER_KEY.':'))
+                && $request['transaction_details'] === ['order_id' => $checkout->code, 'gross_amount' => $checkout->grand_total]
+                && $items->sum(fn (array $item): int => $item['price'] * $item['quantity']) === $checkout->grand_total
+                && $request['expiry']['unit'] === 'minute'
+                && $request['expiry']['duration'] === 24 * 60
+                && $request['callbacks']['finish'] === route('account.orders.payment.finish', $checkout->code);
+        });
+        $this->assertSame('snap-token', $checkout->fresh()->payment_token);
+    }
+
+    public function test_pay_is_refused_for_expired_or_other_customers_checkouts(): void
+    {
+        [$checkout] = $this->placedCheckout();
+
+        $this->actingAs(User::factory()->customer()->create())->post(route('account.orders.pay', $checkout->code))->assertNotFound();
+
+        $this->travel(25)->hours();
+        $this->actingAs($checkout->customer)->post(route('account.orders.pay', $checkout->code))->assertSessionHasErrors('payment');
+    }
+
+    public function test_pay_is_unavailable_without_midtrans_keys(): void
+    {
+        config(['services.midtrans.server_key' => '']);
+        [$checkout] = $this->placedCheckout();
+
+        $this->actingAs($checkout->customer)->post(route('account.orders.pay', $checkout->code))->assertSessionHasErrors('payment');
+        $this->actingAs($checkout->customer)->get(route('account.orders.show', $checkout->code))->assertSee('belum diaktifkan');
+    }
+
+    public function test_settlement_notification_marks_checkout_and_orders_paid_once(): void
+    {
+        [$checkout, $order] = $this->placedCheckout();
+
+        $this->notify($checkout, 'settlement')->assertOk();
+        $checkout->refresh();
+        $paidAt = $checkout->paid_at;
+
+        $this->assertSame(PaymentStatus::Paid, $checkout->payment_status);
+        $this->assertSame(['trx-1', 'bank_transfer'], [$checkout->gateway_reference, $checkout->payment_type]);
+        $this->assertSame(OrderStatus::Paid, $order->fresh()->status);
+
+        $this->travel(5)->minutes();
+        $this->notify($checkout, 'settlement')->assertOk();
+        $this->assertTrue($checkout->fresh()->paid_at->equalTo($paidAt));
+        $this->assertNull($checkout->fresh()->refund_required_at);
+    }
+
+    public function test_capture_needs_an_accepted_fraud_status(): void
+    {
+        [$checkout] = $this->placedCheckout();
+
+        $this->notify($checkout, 'capture', ['fraud_status' => 'challenge'])->assertOk();
+        $this->assertSame(PaymentStatus::Pending, $checkout->fresh()->payment_status);
+
+        $this->notify($checkout, 'capture', ['fraud_status' => 'accept'])->assertOk();
+        $this->assertSame(PaymentStatus::Paid, $checkout->fresh()->payment_status);
+    }
+
+    public function test_invalid_signature_or_wrong_amount_changes_nothing(): void
+    {
+        [$checkout] = $this->placedCheckout();
+
+        $this->notify($checkout, 'settlement', ['signature_key' => str_repeat('a', 128)])->assertForbidden();
+        $this->notify($checkout, 'settlement', [], amount: '1000.00')->assertStatus(422);
+        $this->postJson(route('payment.midtrans.notification'), ['order_id' => $checkout->code, 'transaction_status' => 'settlement'])->assertForbidden();
+
+        $this->assertSame(PaymentStatus::Pending, $checkout->fresh()->payment_status);
+    }
+
+    public function test_unknown_order_is_not_found(): void
+    {
+        $payload = ['order_id' => 'payment_notif_test_123', 'status_code' => '200', 'gross_amount' => '10000.00', 'transaction_status' => 'settlement'];
+        $payload['signature_key'] = hash('sha512', $payload['order_id'].'200'.'10000.00'.self::SERVER_KEY);
+
+        $this->postJson(route('payment.midtrans.notification'), $payload)->assertNotFound();
+    }
+
+    public function test_expire_notification_closes_the_checkout_and_returns_stock(): void
+    {
+        [$checkout, $order, $variant] = $this->placedCheckout();
+
+        $this->notify($checkout, 'expire', ['status_code' => '407'])->assertOk();
+
+        $this->assertSame(PaymentStatus::Expired, $checkout->fresh()->payment_status);
+        $this->assertSame(OrderStatus::Expired, $order->fresh()->status);
+        $this->assertSame(10, $variant->fresh()->stock);
+
+        $this->notify($checkout, 'expire', ['status_code' => '407'])->assertOk();
+        $this->assertSame(10, $variant->fresh()->stock);
+    }
+
+    public function test_deny_leaves_the_checkout_open_for_another_attempt(): void
+    {
+        [$checkout] = $this->placedCheckout();
+
+        $this->notify($checkout, 'deny', ['status_code' => '202'])->assertOk();
+
+        $this->assertSame(PaymentStatus::Pending, $checkout->fresh()->payment_status);
+    }
+
+    public function test_payment_after_the_checkout_closed_is_flagged_for_refund(): void
+    {
+        [$checkout, $order, $variant] = $this->placedCheckout();
+        $this->notify($checkout, 'expire', ['status_code' => '407']);
+
+        $this->notify($checkout, 'settlement')->assertOk();
+
+        $checkout->refresh();
+        $this->assertSame(PaymentStatus::Expired, $checkout->payment_status);
+        $this->assertNotNull($checkout->refund_required_at);
+        $this->assertSame(OrderStatus::Expired, $order->fresh()->status);
+        $this->assertSame(10, $variant->fresh()->stock);
+        $this->actingAs(User::factory()->admin()->create())->get(route('admin.orders.index'))->assertSee('Perlu refund manual')->assertSee($checkout->code);
+    }
+
+    public function test_returning_from_the_payment_page_checks_status_with_midtrans(): void
+    {
+        [$checkout] = $this->placedCheckout(['payment_token' => 'snap-token']);
+        Http::fake(["api.sandbox.midtrans.com/v2/{$checkout->code}/status" => Http::response($this->statusPayload($checkout, 'settlement'))]);
+
+        $this->actingAs($checkout->customer)->get(route('account.orders.payment.finish', $checkout->code))
+            ->assertRedirect(route('account.orders.show', $checkout->code))
+            ->assertSessionHas('status', 'Status pembayaran: Lunas.');
+
+        $this->assertSame(PaymentStatus::Paid, $checkout->fresh()->payment_status);
+    }
+
+    public function test_customer_cancel_expires_the_gateway_transaction_and_returns_stock(): void
+    {
+        [$checkout, $order, $variant] = $this->placedCheckout(['payment_token' => 'snap-token']);
+        Http::fake([
+            "api.sandbox.midtrans.com/v2/{$checkout->code}/status" => Http::response($this->statusPayload($checkout, 'pending')),
+            "api.sandbox.midtrans.com/v2/{$checkout->code}/expire" => Http::response(['status_code' => '407', 'transaction_status' => 'expire']),
+        ]);
+
+        $this->actingAs($checkout->customer)->post(route('account.orders.cancel', $checkout->code))->assertSessionHasNoErrors();
+
+        $this->assertSame(PaymentStatus::Cancelled, $checkout->fresh()->payment_status);
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+        $this->assertSame(10, $variant->fresh()->stock);
+        Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/expire'));
+    }
+
+    public function test_customer_cannot_cancel_a_checkout_that_was_paid_meanwhile(): void
+    {
+        [$checkout, , $variant] = $this->placedCheckout(['payment_token' => 'snap-token']);
+        Http::fake(["api.sandbox.midtrans.com/v2/{$checkout->code}/status" => Http::response($this->statusPayload($checkout, 'settlement'))]);
+
+        $this->actingAs($checkout->customer)->post(route('account.orders.cancel', $checkout->code))->assertSessionHasErrors('payment');
+
+        $this->assertSame(PaymentStatus::Paid, $checkout->fresh()->payment_status);
+        $this->assertSame(8, $variant->fresh()->stock);
+    }
+
+    public function test_cancel_is_refused_when_midtrans_cannot_be_reached(): void
+    {
+        [$checkout, , $variant] = $this->placedCheckout(['payment_token' => 'snap-token']);
+        Http::fake(['*' => Http::response([], 500)]);
+
+        $this->actingAs($checkout->customer)->post(route('account.orders.cancel', $checkout->code))->assertSessionHasErrors('payment');
+
+        $this->assertSame(PaymentStatus::Pending, $checkout->fresh()->payment_status);
+        $this->assertSame(8, $variant->fresh()->stock);
+    }
+
+    public function test_expire_command_waits_for_the_grace_period_and_returns_stock(): void
+    {
+        [$checkout, $order, $variant] = $this->placedCheckout();
+
+        $this->travel(24 * 60 + 10)->minutes();
+        $this->artisan('orders:expire-unpaid')->assertSuccessful();
+        $this->assertSame(PaymentStatus::Pending, $checkout->fresh()->payment_status);
+
+        $this->travel(10)->minutes();
+        $this->artisan('orders:expire-unpaid')->expectsOutputToContain('Checkout kedaluwarsa: 1')->assertSuccessful();
+
+        $this->assertSame(PaymentStatus::Expired, $checkout->fresh()->payment_status);
+        $this->assertSame(OrderStatus::Expired, $order->fresh()->status);
+        $this->assertSame(10, $variant->fresh()->stock);
+    }
+
+    public function test_expire_command_records_a_last_minute_payment_instead_of_expiring(): void
+    {
+        [$checkout, $order] = $this->placedCheckout(['payment_token' => 'snap-token']);
+        Http::fake(["api.sandbox.midtrans.com/v2/{$checkout->code}/status" => Http::response($this->statusPayload($checkout, 'settlement'))]);
+
+        $this->travel(25)->hours();
+        $this->artisan('orders:expire-unpaid')->expectsOutputToContain('Checkout kedaluwarsa: 0')->assertSuccessful();
+
+        $this->assertSame(PaymentStatus::Paid, $checkout->fresh()->payment_status);
+        $this->assertSame(OrderStatus::Paid, $order->fresh()->status);
+    }
+
+    public function test_expire_command_skips_a_checkout_when_midtrans_is_down(): void
+    {
+        [$checkout] = $this->placedCheckout(['payment_token' => 'snap-token']);
+        Http::fake(['*' => Http::response([], 503)]);
+
+        $this->travel(25)->hours();
+        $this->artisan('orders:expire-unpaid')->assertSuccessful();
+
+        $this->assertSame(PaymentStatus::Pending, $checkout->fresh()->payment_status);
+    }
+
+    public function test_simulate_command_marks_a_checkout_paid_locally(): void
+    {
+        [$checkout] = $this->placedCheckout();
+
+        $this->artisan('payments:simulate', ['code' => $checkout->code])->expectsOutputToContain('Lunas')->assertSuccessful();
+
+        $this->assertSame(PaymentStatus::Paid, $checkout->fresh()->payment_status);
+    }
+
+    /**
+     * A pending checkout for one order of 2 pcs, with the variant's stock already reduced from 10 to 8.
+     *
+     * @param  array<string, mixed>  $checkoutAttributes
+     * @return array{Checkout, Order, ProductVariant}
+     */
+    private function placedCheckout(array $checkoutAttributes = []): array
+    {
+        $variant = ProductVariant::factory()->create(['stock' => 8]);
+        $checkout = Checkout::factory()->create(['items_total' => 200000, 'shipping_total' => 15000, 'grand_total' => 215000, ...$checkoutAttributes]);
+        $order = Order::factory()->for($checkout)->create(['code' => $checkout->code.'-1', 'subtotal' => 200000, 'shipping_cost' => 15000]);
+        OrderItem::factory()->for($order)->create(['product_id' => $variant->product_id, 'product_variant_id' => $variant->id, 'unit_price' => 100000, 'quantity' => 2, 'line_total' => 200000]);
+
+        return [$checkout->load('customer'), $order, $variant];
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function notify(Checkout $checkout, string $status, array $overrides = [], ?string $amount = null): TestResponse
+    {
+        $payload = [
+            'order_id' => $checkout->code,
+            'status_code' => '200',
+            'gross_amount' => $amount ?? $checkout->grand_total.'.00',
+            'transaction_status' => $status,
+            'transaction_id' => 'trx-1',
+            'payment_type' => 'bank_transfer',
+            ...$overrides,
+        ];
+        $payload['signature_key'] ??= hash('sha512', $payload['order_id'].$payload['status_code'].$payload['gross_amount'].self::SERVER_KEY);
+
+        return $this->postJson(route('payment.midtrans.notification'), $payload);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function statusPayload(Checkout $checkout, string $status): array
+    {
+        return [
+            'status_code' => $status === 'pending' ? '201' : '200',
+            'order_id' => $checkout->code,
+            'gross_amount' => $checkout->grand_total.'.00',
+            'transaction_status' => $status,
+            'transaction_id' => 'trx-1',
+            'payment_type' => 'bank_transfer',
+        ];
+    }
+}

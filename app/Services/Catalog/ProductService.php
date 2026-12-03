@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -145,19 +146,41 @@ class ProductService
      *
      * @param  list<array<string, mixed>>  $rows
      */
+    /**
+     * Variants already sold are kept (deactivated) so order history keeps its link; others are deleted.
+     * A re-added size/colour revives its deactivated row instead of violating the unique index.
+     */
     private function syncVariants(Product $product, array $rows): void
     {
         $keptIds = collect($rows)->pluck('id')->filter()->map(fn (mixed $id): int => (int) $id)->all();
 
-        // Delete first so a removed size/colour can be re-added in the same request without hitting the unique index.
-        $product->variants()->whereNotIn('id', $keptIds)->delete();
+        // Retire removed rows first so a removed size/colour can be re-added in the same request.
+        $removed = $product->variants()->whereNotIn('id', $keptIds)->withExists('orderItems')->get();
+        $product->variants()->whereKey($removed->where('order_items_exists', true)->modelKeys())->update(['is_active' => false]);
+        $product->variants()->whereKey($removed->where('order_items_exists', false)->modelKeys())->delete();
 
-        $existing = $product->variants()->get()->keyBy('id');
+        $existing = $product->variants()->get();
+        $byId = $existing->keyBy('id');
 
         foreach ($rows as $row) {
-            $variant = isset($row['id']) ? $existing->get((int) $row['id']) : $product->variants()->make();
             $size = trim((string) $row['size']);
             $color = trim((string) $row['color']);
+            $retired = $existing->first(fn (ProductVariant $variant): bool => ! $variant->is_active
+                && ! in_array($variant->id, $keptIds, true)
+                && mb_strtolower($variant->size) === mb_strtolower($size)
+                && mb_strtolower($variant->color) === mb_strtolower($color));
+
+            if (isset($row['id'])) {
+                $variant = $byId->get((int) $row['id']);
+
+                if ($retired !== null) {
+                    throw ValidationException::withMessages([
+                        'variants' => "Varian $size / $color pernah terjual dan sudah diarsipkan. Tambahkan sebagai baris baru untuk mengaktifkannya lagi.",
+                    ]);
+                }
+            } else {
+                $variant = $retired ?? $product->variants()->make();
+            }
 
             $variant->fill([
                 'size' => $size,
