@@ -1,18 +1,30 @@
-@props(['href' => null, 'variant' => 'primary', 'type' => 'button', 'target' => null, 'rel' => null])
+@props(['href' => null, 'variant' => 'default', 'size' => 'default', 'type' => 'button'])
+{{-- size="icon" needs an aria-label: the slot is only an icon. Legacy variant names are accepted as aliases. --}}
 @php
-    $variantClasses = match ($variant) {
-        'secondary' => 'border border-primary/20 bg-surface text-primary hover:border-primary hover:bg-primary/5 dark:border-slate-600 dark:text-blue-200 dark:hover:bg-slate-800',
-        'accent' => 'bg-accent text-slate-950 hover:brightness-95',
-        'quiet' => 'bg-transparent text-ink hover:bg-slate-100 dark:hover:bg-slate-800',
-        default => 'bg-primary text-white hover:bg-primary/90 dark:text-slate-950',
+    $variant = match ($variant) {
+        'primary', 'accent' => 'default',
+        'quiet' => 'ghost',
+        'danger' => 'destructive',
+        default => $variant,
     };
+    $variantClasses = match ($variant) {
+        'secondary' => 'bg-secondary text-secondary-foreground hover:bg-accent',
+        'outline' => 'border border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
+        'ghost' => 'bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
+        'destructive' => 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        'inverse' => 'bg-background text-foreground hover:bg-background/90',
+        default => 'bg-primary text-primary-foreground hover:bg-primary/90',
+    };
+    $sizeClasses = match ($size) {
+        'sm' => 'min-h-9 px-3 text-sm',
+        'lg' => 'min-h-12 px-7 text-base',
+        'icon' => 'h-11 w-11 shrink-0',
+        default => 'min-h-11 px-5 text-sm',
+    };
+    $classes = ['inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50', $variantClasses, $sizeClasses];
 @endphp
 @if ($href)
-    <a href="{{ $href }}" @if ($target) target="{{ $target }}" @endif @if ($rel) rel="{{ $rel }}" @endif {{ $attributes->class(['inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-sm transition duration-200 focus-visible:ring-2 focus-visible:ring-secondary', $variantClasses]) }}>
-        {{ $slot }}
-    </a>
+    <a href="{{ $href }}" {{ $attributes->class($classes) }}>{{ $slot }}</a>
 @else
-    <button type="{{ $type }}" {{ $attributes->class(['inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-sm transition duration-200 focus-visible:ring-2 focus-visible:ring-secondary', $variantClasses]) }}>
-        {{ $slot }}
-    </button>
+    <button type="{{ $type }}" {{ $attributes->class($classes) }}>{{ $slot }}</button>
 @endif

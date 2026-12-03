@@ -128,6 +128,40 @@ class CatalogFilterTest extends TestCase
     /**
      * @param  array<string, mixed>  $attributes
      */
+    public function test_catalog_shows_product_count_and_clear_link_only_when_filtered(): void
+    {
+        Category::factory()->create(['slug' => 'sneakers', 'name' => 'Sneakers']);
+        ProductVariant::factory()->for($this->product('Satu'))->create();
+        ProductVariant::factory()->for($this->product('Dua'))->create();
+
+        $this->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee(trans_choice('public.catalog.count', 2, ['count' => 2]))
+            ->assertDontSee(__('public.catalog.clear_all'));
+
+        $this->get(route('catalog.index', ['q' => 'Satu', 'size' => '42']))
+            ->assertSee(trans_choice('public.catalog.filters_active', 2, ['count' => 2]))
+            ->assertSee(__('public.catalog.clear_all'));
+    }
+
+    public function test_empty_result_offers_to_clear_filters(): void
+    {
+        $this->get(route('catalog.index', ['q' => 'tidak-ada-produk-ini']))
+            ->assertOk()
+            ->assertSee(__('public.common.no_results_title'))
+            ->assertSee('href="'.route('catalog.index').'"', false);
+    }
+
+    public function test_size_and_color_filters_are_labelled_choices(): void
+    {
+        ProductVariant::factory()->for($this->product('Court Low'))->create(['size' => '42', 'color' => 'Hitam', 'color_hex' => '#111111', 'stock' => 2]);
+
+        $this->get(route('catalog.index', ['size' => '42']))
+            ->assertSee('<fieldset', false)
+            ->assertSee('name="size" value="42" checked', false)
+            ->assertSee('<span class="sr-only">Hitam</span>', false);
+    }
+
     private function product(string $title, array $attributes = []): Product
     {
         return Product::factory()->create(['title' => $title, ...$attributes]);

@@ -30,4 +30,7 @@ return [
 
     /* Maximum quantity of one variant per cart line. */
     'max_quantity_per_item' => 20,
+
+    /* Where `media:campaign` writes the responsive campaign photos (served from public/). */
+    'campaign_image_dir' => public_path('images/campaign'),
 ];

@@ -1,11 +1,7 @@
-@props(['active'])
-
+@props(['active' => false])
 @php
-$classes = ($active ?? false)
-            ? 'block min-h-11 w-full rounded-xl bg-primary/5 px-3 py-3 text-start text-sm font-semibold text-primary dark:text-blue-200'
-            : 'block min-h-11 w-full rounded-xl px-3 py-3 text-start text-sm font-semibold text-muted transition hover:bg-primary/5 hover:text-primary focus-visible:ring-secondary dark:hover:text-blue-200';
+    $classes = 'flex min-h-11 w-full items-center rounded-md px-3 text-start text-base font-semibold transition-colors duration-150 '.($active
+        ? 'bg-accent text-accent-foreground'
+        : 'text-foreground hover:bg-accent');
 @endphp
-
-<a {{ $attributes->merge(['class' => $classes]) }}>
-    {{ $slot }}
-</a>
+<a @if ($active) aria-current="page" @endif {{ $attributes->merge(['class' => $classes]) }}>{{ $slot }}</a>

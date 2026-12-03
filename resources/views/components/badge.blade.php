@@ -1,11 +1,14 @@
-@props(['variant' => 'default'])
+@props(['variant' => 'neutral'])
+{{-- Meaning is always carried by the text; colour only supports it. --}}
 @php
     $variantClasses = match ($variant) {
-        'success' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
-        'warning' => 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-        'danger' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
-        'primary' => 'bg-primary/10 text-primary dark:bg-primary/15 dark:text-blue-200',
-        default => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+        'new' => 'bg-primary text-primary-foreground',
+        'sale' => 'bg-deep text-white dark:bg-primary dark:text-primary-foreground',
+        'soldout' => 'border border-input bg-card text-muted-foreground',
+        'success' => 'bg-success text-success-foreground',
+        'danger', 'destructive' => 'bg-destructive text-destructive-foreground',
+        'warning', 'primary' => 'bg-accent text-accent-foreground',
+        default => 'bg-secondary text-secondary-foreground',
     };
 @endphp
-<span {{ $attributes->class(['inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold', $variantClasses]) }}>{{ $slot }}</span>
+<span {{ $attributes->class(['inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold uppercase tracking-wide', $variantClasses]) }}>{{ $slot }}</span>

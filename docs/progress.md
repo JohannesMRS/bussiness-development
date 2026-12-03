@@ -5,6 +5,152 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-03 — Fase 7 (redesign URBANRA) ✅ selesai (menunggu cek visual user)
+
+Spec: [superpowers/specs/2026-12-03-fase7-redesign-design.md](superpowers/specs/2026-12-03-fase7-redesign-design.md) · Rencana: [superpowers/plans/2026-12-03-fase7-redesign.md](superpowers/plans/2026-12-03-fase7-redesign.md). Acuan visual `docs/design-system/` (URBANRA, hijau hutan, menggantikan rencana "monokrom").
+
+### Task 1 — Token, font, Tailwind ✅
+- Token warna URBANRA (terang + gelap) di `resources/css/app.css` sebagai channel RGB, dipetakan ke nama semantik (`background`, `foreground`, `card`, `primary`, `muted`, `accent`, `destructive`, `success`, `border`, `input`, `ring`, `forest/deep/sage`) di `tailwind.config.js`. Radius dari `--radius` 0.625rem.
+- Font Archivo (judul) + Manrope (UI), dimuat sekali di `app.css`; link Figtree (bunny.net) di 3 layout dihapus. Kelas `font-display` → `font-heading`.
+- Tes `DesignTokenContrastTest` (11): semua pasangan teks/latar ≥ 4.5:1 di kedua tema. Dua token design-system **gagal AA** dan diubah (dicatat di `design-system/colors.md`): muted-foreground terang `#747B76` (3,94:1) → `#666D68`; teks di tombol merah gelap putih (3,26:1) → `#17251F`. Uji mutasi: nilai lama ditolak tes.
+- daisyUI dihapus (`npm uninstall`). Efek `data-reveal` (JS + atribut) dihapus.
+- Kelas lama diganti nama secara mekanis di semua view: `text-muted`→`text-muted-foreground`, `text-ink`→`text-foreground`, `bg-page`→`bg-background`, `bg-surface`→`bg-card`, aksen biru/kuning lama → token baru, `bg-hero-glow` dan `shadow-soft/card` dihapus.
+- Tes: **186/186**, Pint bersih, `npm run build` sukses.
+
+### Task 2 — Foto kampanye responsif ✅
+- Command `media:campaign {source=public/images/hoodie.jpg} {--name=hoodie}` (PHP GD): WebP 800/1200/1600 px (kualitas 78) + JPEG 1200 px (80) di `public/images/campaign/` (config `marketplace.campaign_image_dir`). Tidak pernah memperbesar sumber kecil; sumber bukan JPEG → gagal tanpa menulis file.
+- Dijalankan pada `hoodie.jpg` (3008×4512, 1,6 MB) → WebP 24/44/64 KB, JPEG 128 KB.
+- Tes baru `BuildCampaignImagesTest` (3). Suite **189/189**.
+
+### Task 3 — Komponen dasar ✅
+- `x-button`: varian `default|secondary|outline|ghost|destructive|inverse`, ukuran `sm|default|lg|icon` (min. 44 px, icon 44×44). Nama lama (`primary`, `accent`, `quiet`, `danger`) diterima sebagai alias. `x-primary-button`, `x-secondary-button`, `x-danger-button` jadi pembungkus tipis.
+- Baru: `x-icon` (SVG Lucide stroke 1.5, `aria-hidden`; nama tak dikenal → error), `x-price` (Rp + harga coret dengan teks pembaca layar), `x-rating` (kosong bila belum ada ulasan), `x-swatch` (hex divalidasi, nama warna sebagai teks), `x-select`, `x-textarea`, `x-section-heading`.
+- Disesuaikan ke token: `x-badge` (varian new/sale/soldout + status), `x-text-input` (`:invalid` → `aria-invalid`), `x-input-label` (penanda wajib), `x-input-error` (`role="alert"`), `x-empty-state` (slot `actions`), `nav-link` (garis bawah + `aria-current`), `responsive-nav-link`, `dropdown`, `dropdown-link`, `modal`, `theme-toggle` (ikon sun/moon), `application-logo` (wordmark teks URBANRA).
+- Tes baru `UiComponentsTest` (8). Suite **197/197**.
+
+### Task 4 — Kartu produk ✅ (I-30)
+- Scope `Product::withCardData()`: relasi kartu + varian aktif + rata-rata/jumlah **ulasan yang tidak disembunyikan** (`rating_avg`, `rating_count`). Dipakai di home, katalog, produk terkait, profil penjual, dan wishlist. Jumlah query tetap walau produk bertambah (ada tesnya).
+- `Product::cardSwatches()` (warna unik varian aktif) dan `cardBadge()` (satu badge: habis → diskon → baru ≤ 14 hari).
+- `x-product-card` ditulis ulang:
+  - foto 4:5 tanpa zoom/naik saat hover
+  - brand/toko, judul (seluruh kartu bisa diklik, satu tab stop), harga + harga coret, maks. 4 swatch + "+N warna", rating
+  - tombol WhatsApp dihapus dari kartu
+- Tes baru `ProductCardTest` (5). Uji mutasi: rating tanpa filter ulasan tersembunyi → tertangkap. Suite **202/202**.
+
+### Task 5 — Header, menu HP, footer ✅
+- `App\View\Composers\StorefrontComposer` (menggantikan closure di `AppServiceProvider`): `$showCart` (hanya tamu/customer), `$cartCount`, `$navCategories`. Link Sneakers/Hoodie memakai `?category=sneakers` / `?category=hoodie` dan jatuh ke `/katalog` bila kategori itu diganti nama atau dihapus admin.
+- Header baru (`partials/site-header`):
+  - skip link ke `#main`, wordmark URBANRA
+  - nav Belanja / Sneakers / Hoodie / Tentang dengan `aria-current`
+  - pencarian (input di layar lebar, ikon di layar kecil)
+  - wishlist (customer), akun/masuk, keranjang dengan badge jumlah (disembunyikan bila 0, label "Keranjang, N item"), toggle tema, ganti bahasa
+- Menu HP: drawer dialog (`aria-modal`), fokus pindah ke tombol tutup, Tab terkunci di dalam, Esc menutup, fokus kembali ke tombol menu.
+- Footer baru (`partials/site-footer`, panel hijau tua): Belanja / Bantuan / URBANRA, pilihan bahasa.
+- Judul halaman `… — URBANRA`; akhiran "| Bussiness Development" di semua view dihapus. Teks `brand`, `nav`, `footer` ID/EN ditulis ulang.
+- Bug logika yang ditemukan (tidak diubah, dicatat **I-35**): relasi `cart` User tidak diperbarui setelah `currentOrCreate()`.
+- Tes baru `StorefrontLayoutTest` (6); `CartTest` memakai label keranjang baru. Suite **208/208**.
+
+### Task 6 — Home ✅
+- Hero opsi A:
+  - panel hijau tua (eyebrow "New drop", judul besar uppercase Archivo, copy singkat, tombol "Belanja sekarang" + link "Cara belanja")
+  - foto `hoodie` di samping (`<picture>` WebP 800/1200/1600 + JPEG, `fetchpriority="high"`)
+  - di HP foto di atas, panel di bawah
+- Urutan section: entri kategori Sneakers/Hoodie (gambar = produk terbaru kategori itu, placeholder bila kosong) → Baru masuk (8) → banner koleksi hoodie (crop foto berbeda, teks di panel hijau) → Paling dicari (8) → cerita URBANRA + ajakan buka toko.
+- `App\Services\Catalog\BestSellers::get(8)`: urut jumlah terjual dari order `paid/processing/shipped/completed` (unpaid & batal tidak dihitung), diisi produk terbaru tanpa duplikat agar grid penuh. Relasi baru `Product::orderItems()`.
+- "Pilihan BizDev", langkah pesan via WhatsApp, dan kontak admin dihapus dari home. Teks `home` ID/EN ditulis ulang.
+- Tes baru `HomePageTest` (4). Suite **212/212**.
+
+### Task 7 — Copy ID/EN dan halaman About ✅ (I-08)
+- Semua teks kampus di `lang/{id,en}/public.php` diganti: `catalog`, `seller` (direktori toko), dan `about` ditulis ulang untuk URBANRA. Key yang tidak terpakai dihapus; kedua bahasa punya key yang sama persis (ada tesnya).
+- About baru:
+  - judul besar + lead + foto (crop ketiga)
+  - **Cara belanja** (`#cara-belanja`, 4 langkah: pilih ukuran → bayar via Midtrans → lacak resi → konfirmasi & ulasan, dana ke toko setelah selesai)
+  - **Buka toko** (`#buka-toko`, panel hijau tua, 3 poin + tombol hubungi admin; peringatan nomor demo tetap)
+- Kartu toko, direktori toko, profil toko, dan 404 memakai token baru. Kartu toko menampilkan nama toko (bukan nama pemilik). Wordmark di layout guest dan dashboard → URBANRA.
+- Tes baru `LocaleCopyTest` (4): key ID = EN, tidak ada istilah kampus/BizDev/HMPS/Polmed di lang dan view storefront, locale EN, anchor About. `PublicCatalogVisibilityTest` sekarang mencari nama toko (maksud tes sama). Suite **216/216**.
+
+### Task 8 — Katalog ✅
+- Header: judul kategori aktif (atau "Semua produk"), jumlah produk (`aria-live`), urutan (auto-submit; tombol cadangan di `<noscript>`).
+- Satu form filter (`partials/catalog/filters`): sidebar di desktop, drawer layar penuh di HP (tombol "Filter (N aktif)", tutup dengan tombol atau Esc), tanpa ID ganda.
+  - kategori, ukuran, warna (swatch + nama), gender: chip radio dengan teks, ada pilihan "Semua"
+  - brand (select), rentang harga
+  - "Hapus semua filter" hanya muncul bila ada filter aktif
+- Nama field filter tidak berubah. Daftar warna sekarang membawa hex untuk swatch (query baca-saja).
+- Grid 2/3/4 kolom, hasil kosong dengan tombol hapus filter.
+- Tes baru di `CatalogFilterTest` (3). `ProductCardTest` batas swatch kini diuji di home (sidebar filter juga menampilkan nama warna). Suite **219/219**.
+
+### Task 9 — Detail produk ✅
+- `public/catalog/show` ditulis ulang. Bagiannya ada di `partials/product/{gallery,purchase-panel,reviews}`.
+- Galeri:
+  - gambar utama 4:5
+  - thumbnail berupa tombol dengan label "Tampilkan foto N" dan `aria-pressed`
+- Panel beli:
+  - warna dipilih dengan swatch + nama
+  - ukuran berupa chip radio `variant_id`. Ukuran habis dicoret, `disabled`, dan berteks "habis". Bila stok ≤ 3 tampil "sisa N".
+  - jumlah dengan tombol − dan +, maksimal sebesar stok
+  - "Tambah ke tas", wishlist (ikon + teks)
+  - `<details>` panduan ukuran dan bahan & deskripsi, kartu toko (WhatsApp hanya untuk bertanya)
+- Tanpa JS: pemilih warna disembunyikan dan semua ukuran dari setiap warna tampil, jadi form tetap bisa dipakai.
+- Seller/admin melihat teks "Pembelian hanya untuk akun pembeli" sebagai pengganti tombol beli. Bar WhatsApp mengambang di HP dihapus.
+- Tes baru: `ProductDetailPageTest` (4). Asersi lama ('42 · Hitam', 'sisa 2', 'habis', 'Panjang kaki', wishlist, ulasan) tetap lulus tanpa diubah. Suite **223/223**.
+
+### Task 10 — Keranjang & checkout (ID/EN) ✅
+- Teks keranjang dan checkout ada di `lang/{id,en}/shop.php` dengan key yang sama di kedua bahasa. Pesan validasi dari service tetap bahasa Indonesia.
+- Komponen baru:
+  - `x-order-summary`: subtotal, ongkir ("Dihitung saat checkout" bila belum diketahui), diskon (bila ada), total. Mode `live` mengikuti pilihan kurir lewat Alpine.
+  - `x-cart-item`: foto 4:5, varian, harga satuan, ubah jumlah, tombol hapus berteks + ikon.
+- Keranjang: item dikelompokkan per toko, ringkasan menempel di kanan (desktop), tombol "Lanjut ke checkout".
+- Checkout: alamat, pengiriman per toko dengan kartu kurir (radio), voucher dan ringkasan di kolom kanan.
+  - Tarif termurah tiap toko kini terpilih otomatis, jadi total lengkap tampil tanpa JS. Server tetap memvalidasi ulang.
+- `partials/destination-picker`: token dan label untuk pembaca layar, teks lewat `shop.destination.*`.
+- Tes baru: `CartCheckoutPageTest` (4). `CartTest`, `CheckoutTest`, `VoucherTest` tetap hijau. Suite **227/227**.
+
+### Task 11 — Akun customer & auth (ID/EN) ✅
+- Route tamu dan verifikasi di `routes/auth.php` kini memakai `SetLocale`. Login, daftar, dan verifikasi email ikut bahasa yang dipilih.
+- `layouts/guest`:
+  - `lang` mengikuti locale, ada tombol tema dan bahasa, tautan "Kembali ke toko"
+  - di desktop dua kolom: form kiri, panel `bg-deep` dengan foto hoodie dekoratif (`alt=""`, `aria-hidden`) di kanan. Di HP satu kolom tanpa foto.
+- Form auth:
+  - `autocomplete` email / name / current-password / new-password
+  - komponen `x-password-input` dengan tombol tampilkan/sembunyikan (`aria-pressed`, tersembunyi bila JS mati)
+  - `x-text-input` punya `error-id`, jadi error per field terhubung lewat `aria-describedby`
+- Komponen baru:
+  - `x-account-shell`: tab akun Pesanan / Alamat / Wishlist / Profil dengan `aria-current`, judul, pesan status dan error. Menggantikan `customer/partials/account-nav` (dihapus).
+  - `x-status-badge`: status pesanan/pembayaran sebagai badge berteks, label dari `shop.status.*` / `shop.payment_status.*`
+- Pesanan, detail pesanan (ringkasan memakai `x-order-summary`, form ulasan berlabel), alamat, form alamat (autocomplete tel/postal-code/street-address), dan wishlist: semua ditulis ulang dengan token dan `__('shop.account.*')`.
+- `profile/**` dan `partials/order-detail` (seller/admin) hanya diganti gayanya: token, `x-password-input`, badge status.
+- Tes baru: `AccountPagesLocaleTest` (3). Suite **230/230**.
+
+### Task 12 — Dashboard seller/admin, grafik, pembersihan gaya lama ✅
+- `partials/sales-daily` kini grafik batang SVG:
+  - `<figure>` dengan `role="img"`, `aria-labelledby` judul + `<desc>` ringkasan total
+  - `<title>` per batang. Hari tanpa penjualan tampil sebagai batang 1 px abu.
+  - label tanggal tiap 5 hari, tabel lengkap di `<details>` "Lihat sebagai tabel"
+  - daftar terlaris dirapikan
+- `layouts/navigation` ditulis ulang:
+  - wordmark URBANRA + badge peran
+  - satu baris tab berteks (bisa digulir di HP, 10 menu admin muat), item aktif dengan `aria-current="page"` + garis bawah
+  - dropdown akun, tautan "Lihat toko"
+  - customer di halaman profil mendapat tab Pesanan / Alamat / Wishlist / Profil
+- `layouts/app`: `lang` sesuai locale, skip link, judul "… — URBANRA". `<main>` ganda di view seller/admin/profil diganti `<div>`.
+- Semua view seller/admin dipetakan ke token secara mekanis:
+  - warna `slate/blue/amber/rose/emerald/gray` → `border-border`, `text-primary`, `text-destructive`, `bg-success/10`, dst.
+  - kelas `dark:` warna dihapus karena token sudah menangani mode gelap
+  - radius besar → `rounded-lg`/`rounded-md`
+- Panel "Akses cepat" admin pindah ke `bg-deep`, supaya teks putih tetap kontras di mode gelap.
+- `dashboard.blade.php` dan `welcome.blade.php` (sisa Breeze, tidak di-route) dihapus.
+- Tes baru: `SalesChartTest`, `NoLegacyStylesTest` (seluruh view + `app.css` + `tailwind.config.js` bebas kelas lama). Suite **232/232**.
+
+### Task 13 — QA akhir ✅
+- Tes **233/233**, Pint bersih, `npm run build` sukses. Grep istilah kampus di `resources` + `lang` kosong (satu sisa "mahasiswa" di admin seller diganti).
+- Smoke HTTP di pgsql (`php artisan serve` + curl, locale `id` dan `en`): tamu, customer, seller, admin.
+  - Semua halaman 200, kecuali `/akun/checkout` 302 saat keranjang kosong (perilaku benar). Tidak ada "Exception".
+  - Checkout dengan 1 item juga dirender. Item uji dihapus lagi dari keranjang.
+- Temuan smoke: dashboard ikut `APP_LOCALE=en` (error #17), sudah diperbaiki dengan `SetLocale:id` + tes.
+- Belum dilakukan: cek visual di browser oleh user (I-38).
+
+---
+
 ## 2026-12-03 — L7 selesai (Fase 8 ✅) — seluruh rencana logika selesai
 
 ### L7a — Data dashboard ✅

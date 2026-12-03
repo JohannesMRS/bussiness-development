@@ -24,11 +24,16 @@ _(kosong. Rencana logika L1–L7 selesai; menunggu user mengecek. Berikutnya: Fa
 - **I-27** Data rekening seller disimpan per pengajuan payout (snapshot), belum ada profil rekening tetap di akun seller.
 - **I-28 (sisa)** Customer belum bisa mengubah ulasannya sendiri.
 - **I-32** Laporan dashboard memakai zona `Asia/Jakarta` untuk batas hari; bila ada seller/customer di WITA/WIT, angka per hari tetap mengikuti WIB.
-- **I-33 (Fase 7)** Penjualan harian masih tabel batang polos; grafik sungguhan dan export (Excel/PDF, di luar cakupan Fase 8) menyusul bila dibutuhkan.
+- **I-36** Export penjualan (Excel/PDF) belum ada. Sisa dari I-33; dikerjakan bila dibutuhkan.
+- **I-37** Filter katalog hanya menerima satu nilai per filter (satu kategori/ukuran/warna). Multi-pilih butuh perubahan logika `CatalogController`.
+- **I-38 (Fase 7)** Cek visual oleh user belum dilakukan (tidak ada browser headless di mesin ini). Yang perlu dicek:
+  - lebar 375 / 768 / 1024 / 1440 px, tema terang dan gelap
+  - fokus keyboard, drawer menu dan filter, tanpa scroll horizontal, hero
+- **I-39** Halaman profil customer masih memakai layout dashboard (`x-app-layout`), sedangkan halaman akun lain memakai layout toko. Perlu dipindah ke layout toko bila diinginkan.
 - **I-29** Worker antrean harus berjalan (`php artisan queue:work`, di production lewat supervisor) agar email terkirim. Mailer masih `log`; untuk email sungguhan isi `MAIL_*` (SMTP/Resend/dll).
-- **I-30 (Fase 7)** Rating rata-rata belum tampil di kartu produk katalog (baru di halaman detail).
+- **I-35** `CartService::currentOrCreate()` membuat keranjang user lewat `$user->cart()->create()` tanpa mengisi relasi `cart`. Bila `current()` sudah dipanggil sebelumnya pada objek User yang sama, `count()`/`current()` berikutnya di request yang sama masih melihat `null`. Tidak terlihat di aplikasi (tiap request memuat User baru), tapi perlu `setRelation('cart', …)` saat logika disentuh lagi.
+- **I-34** Lisensi foto `public/images/hoodie.jpg` (hero & kampanye) belum dikonfirmasi. Pastikan boleh dipakai komersial sebelum rilis.
 - **I-31** Voucher tidak bisa dihapus (sengaja); voucher salah ketik cukup dinonaktifkan.
-- **I-08 (sisa)** Copy bertema kampus di landing, Tentang Kami, dan lang (eyebrow "karya kampus", "Usaha mahasiswa Polmed", dll.) diganti di Fase 7.
 
 ## ✅ Selesai
 - I-01 s.d. I-06 (L1).
@@ -40,9 +45,11 @@ _(kosong. Rencana logika L1–L7 selesai; menunggu user mengecek. Berikutnya: Fa
 - I-18 Stok pesanan yang tidak dibayar kembali lewat `orders:expire-unpaid` (L4).
 - I-20 Customer bisa membatalkan pesanan belum dibayar; seller punya halaman pesanan masuk (L4).
 - I-22 Admin bisa menandai refund manual selesai (L5).
+- I-30 Rating rata-rata tampil di kartu produk (Fase 7).
 - I-13 Admin mengelola kategori (+ size chart kategori) dan brand (L7).
 - I-28 (sebagian) Admin bisa menyembunyikan/menampilkan ulasan (L7).
-- I-08 (sebagian) Pesan WA produk tidak lagi menyebut BizDev HMPS MI (L2).
+- I-08 Seluruh copy bertema kampus diganti copy URBANRA (L2 sebagian, Fase 7 selesai).
+- I-33 Penjualan harian kini grafik batang SVG yang aksesibel (judul per batang, ringkasan `<desc>`, tabel di `<details>`) di dashboard seller & admin (Fase 7). Export dipindah ke I-36.
 
 ## ❓ Menunggu keputusan user
 

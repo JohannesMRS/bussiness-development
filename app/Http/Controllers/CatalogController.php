@@ -6,8 +6,10 @@ use App\Enums\Gender;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\ProductVariant;
-use App\Models\User;
+use App\Services\Catalog\BestSellers;
+use App\View\Composers\StorefrontComposer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -20,28 +22,47 @@ class CatalogController extends Controller
     /** Relations a product card needs. */
     private const CARD_RELATIONS = ['seller', 'category', 'brand', 'images'];
 
-    public function home(): View
+    public function home(BestSellers $bestSellers): View
     {
         $newProducts = Product::publiclyVisible()
-            ->with(self::CARD_RELATIONS)
+            ->withCardData()
             ->latest()
             ->take(8)
             ->get();
-        $featuredProducts = Product::publiclyVisible()
-            ->featured()
-            ->with(self::CARD_RELATIONS)
-            ->latest()
-            ->take(8)
-            ->get();
-        $categories = Category::query()->orderBy('name')->get();
-        $adminNumber = User::normalizeWhatsappNumber(config('bizdev.admin_whatsapp'));
-        $adminWhatsappUrl = $adminNumber === null || $adminNumber === ''
-            ? null
-            : 'https://wa.me/'.$adminNumber;
 
-        $isDemoContact = config('bizdev.is_demo_contact');
+        return view('public.home', [
+            'newProducts' => $newProducts,
+            'bestSellers' => $bestSellers->get(8),
+            'categoryEntries' => $this->categoryEntries(),
+        ]);
+    }
 
-        return view('public.home', compact('newProducts', 'featuredProducts', 'categories', 'adminWhatsappUrl', 'isDemoContact'));
+    /**
+     * The two category blocks on the home page, each pictured by its newest public product (or the placeholder).
+     *
+     * @return array<string, array{label: string, url: string, image: string}> keyed like StorefrontComposer::CATEGORY_SHORTCUTS
+     */
+    private function categoryEntries(): array
+    {
+        $categories = Category::whereIn('slug', StorefrontComposer::CATEGORY_SHORTCUTS)->get()->keyBy('slug');
+        $entries = [];
+
+        foreach (StorefrontComposer::CATEGORY_SHORTCUTS as $key => $slug) {
+            $category = $categories->get($slug);
+            $cover = $category === null ? null : Product::publiclyVisible()
+                ->where('category_id', $category->id)
+                ->with('images')
+                ->latest()
+                ->first();
+
+            $entries[$key] = [
+                'label' => __('public.nav.'.$key),
+                'url' => $category === null ? route('catalog.index') : route('catalog.index', ['category' => $slug]),
+                'image' => $cover?->cover_image_url ?? ProductImage::urlFor(null),
+            ];
+        }
+
+        return $entries;
     }
 
     public function index(Request $request): View
@@ -49,7 +70,7 @@ class CatalogController extends Controller
         $filters = $this->catalogFilters($request);
 
         $products = Product::publiclyVisible()
-            ->with(self::CARD_RELATIONS)
+            ->withCardData()
             ->when($filters['q'] !== '', function (Builder $query) use ($filters): void {
                 $term = '%'.$filters['q'].'%';
                 $query->where(function (Builder $searchQuery) use ($term): void {
@@ -81,7 +102,9 @@ class CatalogController extends Controller
             'brands' => Brand::query()->orderBy('name')->get(),
             'genders' => Gender::cases(),
             'sizes' => ProductVariant::query()->where('is_active', true)->where('stock', '>', 0)->distinct()->orderBy('size')->pluck('size'),
-            'colors' => ProductVariant::query()->where('is_active', true)->where('stock', '>', 0)->distinct()->orderBy('color')->pluck('color'),
+            // One row per colour name with a representative hex for the swatch.
+            'colors' => ProductVariant::query()->where('is_active', true)->where('stock', '>', 0)
+                ->groupBy('color')->orderBy('color')->selectRaw('color, MAX(color_hex) AS color_hex')->toBase()->get(),
             'search' => $filters['q'],
             'categorySlug' => $filters['category'],
         ]);
@@ -137,7 +160,7 @@ class CatalogController extends Controller
         $relatedProducts = Product::publiclyVisible()
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
-            ->with(self::CARD_RELATIONS)
+            ->withCardData()
             ->latest()
             ->take(4)
             ->get();

@@ -42,3 +42,14 @@ Use semantic tokens in components instead of hardcoding hex values repeatedly.
 
 ## Dark mode
 Dark mode is optional. If implemented, define a complete `.dark` token set. Avoid ad-hoc dark colors on individual components and preserve text contrast.
+
+## Implementation deviations (Fase 7, 2026-12-03)
+Measured with `tests/Unit/DesignTokenContrastTest.php` (WCAG AA 4.5:1):
+
+| Token | Spec | Used | Why |
+|---|---|---|---|
+| light `muted-foreground` | `#747B76` | `#666D68` | `#747B76` is 3.94:1 on Off White and 4.34:1 on White |
+| dark `destructive-foreground` | `#FFFFFF` | `#17251F` | white on `#E06B61` is 3.26:1 |
+| `success` / `success-foreground` | — | light `#28734D`/`#FFFFFF`, dark `#7FC29B`/`#17251F` | success feedback needed a token pair for both themes |
+
+Tokens live in `resources/css/app.css` as RGB channels and are mapped in `tailwind.config.js` (Tailwind v3; the project does not use shadcn/ui or Tailwind v4).

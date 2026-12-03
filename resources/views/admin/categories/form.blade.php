@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-primary dark:text-blue-200">Kategori</p><h1 class="mt-1 font-display text-2xl font-bold text-ink">{{ $category ? 'Ubah '.$category->name : 'Tambah kategori' }}</h1></div>
+        <div><p class="eyebrow">Kategori</p><h1 class="mt-1 font-heading text-2xl font-bold text-foreground">{{ $category ? 'Ubah '.$category->name : 'Tambah kategori' }}</h1></div>
     </x-slot>
-    <main class="page-container max-w-2xl py-8 text-sm">
+    <div class="page-container max-w-2xl py-8 text-sm">
         <form method="POST" action="{{ $category ? route('admin.categories.update', $category) : route('admin.categories.store') }}" class="dashboard-card grid gap-4">
             @csrf
             @if ($category) @method('PUT') @endif
@@ -15,5 +15,5 @@
             </div>
             <div class="flex gap-3"><x-primary-button>Simpan</x-primary-button><a href="{{ route('admin.categories.index') }}" class="underline">Batal</a></div>
         </form>
-    </main>
+    </div>
 </x-app-layout>

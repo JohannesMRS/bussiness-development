@@ -1,16 +1,16 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-end justify-between gap-4">
-            <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-primary dark:text-blue-200">Panel admin</p><h1 class="mt-1 font-display text-2xl font-bold text-ink">Manajemen produk</h1></div>
+            <div><p class="eyebrow">Panel admin</p><h1 class="mt-1 font-heading text-2xl font-bold text-foreground">Manajemen produk</h1></div>
             <x-button :href="route('admin.product.create')">+ Tambah produk</x-button>
         </div>
     </x-slot>
-    <main class="page-container space-y-6 py-8 sm:py-10">
-        @if (session('success'))<p role="status" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">{{ session('success') }}</p>@endif
+    <div class="page-container space-y-6 py-8 sm:py-10">
+        @if (session('success'))<p role="status" class="rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm font-semibold text-foreground">{{ session('success') }}</p>@endif
         <section class="dashboard-card">
             <form method="GET" action="{{ route('admin.product.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div class="w-full sm:max-w-xs">
-                    <label for="status" class="mb-2 block text-sm font-semibold text-ink">Filter status</label>
+                    <label for="status" class="mb-2 block text-sm font-semibold text-foreground">Filter status</label>
                     <select id="status" name="status" class="form-control">
                         <option value="">Semua status</option>
                         @foreach (['pending' => 'Menunggu tinjauan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'] as $item => $label)
@@ -32,13 +32,13 @@
                                 @if ($product->is_featured)<x-badge variant="primary">Rekomendasi</x-badge>@endif
                                 <x-badge>{{ $product->category->name }}</x-badge>
                             </div>
-                            <h2 class="mt-3 font-display text-xl font-bold text-ink"><a href="{{ route('admin.product.show', $product) }}" class="hover:text-primary">{{ $product->title }}</a></h2>
-                            <p class="mt-1 text-sm text-muted">{{ $product->seller->bussiness_name ?: $product->seller->name }}</p>
-                            <p class="mt-3 text-sm leading-6 text-muted">{{ $product->short_description }}</p>
+                            <h2 class="mt-3 font-heading text-xl font-bold text-foreground"><a href="{{ route('admin.product.show', $product) }}" class="hover:text-primary">{{ $product->title }}</a></h2>
+                            <p class="mt-1 text-sm text-muted-foreground">{{ $product->seller->bussiness_name ?: $product->seller->name }}</p>
+                            <p class="mt-3 text-sm leading-6 text-muted-foreground">{{ $product->short_description }}</p>
                             <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-                                <span class="rounded-lg bg-accent/25 px-3 py-2 text-slate-950">Rp {{ number_format((int) $product->price, 0, ',', '.') }}</span>
-                                <span class="rounded-lg bg-slate-100 px-3 py-2 text-slate-700 dark:bg-slate-800 dark:text-slate-200">Stok {{ $product->totalStock() }} · {{ $product->activeVariants->count() }} varian</span>
-                                <span class="rounded-lg bg-slate-100 px-3 py-2 text-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ $product->views_count }} dilihat</span>
+                                <span class="rounded-lg bg-accent px-3 py-2 text-accent-foreground">Rp {{ number_format((int) $product->price, 0, ',', '.') }}</span>
+                                <span class="rounded-lg bg-muted px-3 py-2 text-foreground">Stok {{ $product->totalStock() }} · {{ $product->activeVariants->count() }} varian</span>
+                                <span class="rounded-lg bg-muted px-3 py-2 text-foreground">{{ $product->views_count }} dilihat</span>
                             </div>
                         </div>
                         <div class="flex flex-wrap gap-2 lg:max-w-sm lg:justify-end">
@@ -56,14 +56,14 @@
                         </div>
                     </div>
 
-                    <div x-show="rejectOpen" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reject-title-{{ $product->id }}" @keydown.escape.window="rejectOpen = false">
-                        <div @click.outside="rejectOpen = false" class="w-full max-w-lg rounded-3xl bg-surface p-6 shadow-soft sm:p-8">
-                            <h3 id="reject-title-{{ $product->id }}" class="font-display text-2xl font-bold text-ink">Tolak pengajuan produk</h3>
-                            <p class="mt-2 text-sm text-muted">{{ $product->title }}</p>
+                    <div x-show="rejectOpen" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reject-title-{{ $product->id }}" @keydown.escape.window="rejectOpen = false">
+                        <div @click.outside="rejectOpen = false" class="w-full max-w-lg rounded-lg bg-card p-6 sm:p-8">
+                            <h3 id="reject-title-{{ $product->id }}" class="font-heading text-2xl font-bold text-foreground">Tolak pengajuan produk</h3>
+                            <p class="mt-2 text-sm text-muted-foreground">{{ $product->title }}</p>
                             <form method="POST" action="{{ route('admin.product.reject', $product) }}" class="mt-5 space-y-4">
                                 @csrf
                                 <div>
-                                    <label for="rejection_reason_{{ $product->id }}" class="mb-2 block text-sm font-semibold text-ink">Alasan penolakan</label>
+                                    <label for="rejection_reason_{{ $product->id }}" class="mb-2 block text-sm font-semibold text-foreground">Alasan penolakan</label>
                                     <textarea id="rejection_reason_{{ $product->id }}" name="rejection_reason" required rows="4" class="form-control" placeholder="Jelaskan hal yang perlu diperbaiki"></textarea>
                                 </div>
                                 <div class="flex flex-wrap justify-end gap-2">
@@ -79,5 +79,5 @@
             @endforelse
         </section>
         {{ $products->links() }}
-    </main>
+    </div>
 </x-app-layout>

@@ -1,0 +1,70 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\ProductVariant;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class StorefrontLayoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_header_has_skip_link_wordmark_and_category_links(): void
+    {
+        Category::factory()->create(['name' => 'Sneakers', 'slug' => 'sneakers']);
+        Category::factory()->create(['name' => 'Hoodie', 'slug' => 'hoodie']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('href="#main"', false)
+            ->assertSee('id="main"', false)
+            ->assertSee('URBANRA')
+            ->assertSee(route('catalog.index', ['category' => 'sneakers']), false)
+            ->assertSee(route('catalog.index', ['category' => 'hoodie']), false);
+    }
+
+    public function test_category_links_fall_back_to_the_catalog_when_slugs_are_missing(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('category=sneakers', false)
+            ->assertDontSee('category=hoodie', false)
+            ->assertSee(__('public.nav.sneakers'));
+    }
+
+    public function test_cart_badge_counts_guest_items_and_hides_when_empty(): void
+    {
+        $this->get(route('home'))->assertDontSee(__('public.nav.cart_count', ['count' => 0]));
+
+        $variant = ProductVariant::factory()->create(['stock' => 5]);
+        $this->post(route('cart.items.store'), ['variant_id' => $variant->id, 'quantity' => 2]);
+
+        $this->get(route('home'))->assertSee(__('public.nav.cart_count', ['count' => 2]));
+    }
+
+    public function test_cart_badge_counts_customer_items(): void
+    {
+        $customer = User::factory()->customer()->create();
+        $variant = ProductVariant::factory()->create(['stock' => 5]);
+        $this->actingAs($customer)->post(route('cart.items.store'), ['variant_id' => $variant->id, 'quantity' => 3]);
+
+        // A fresh model, as on a real next request (see docs/issue.md I-35 on the cached `cart` relation).
+        $this->actingAs($customer->fresh())->get(route('home'))->assertSee(__('public.nav.cart_count', ['count' => 3]));
+    }
+
+    public function test_sellers_do_not_see_a_cart(): void
+    {
+        $this->actingAs(User::factory()->seller()->create())->get(route('home'))->assertDontSee(route('cart.index'), false);
+    }
+
+    public function test_no_campus_branding_on_the_layout(): void
+    {
+        $this->get(route('catalog.index'))
+            ->assertDontSee('HMPS')
+            ->assertDontSee('Bussiness Development')
+            ->assertDontSee('Politeknik');
+    }
+}

@@ -1,52 +1,58 @@
 @extends('layouts.public')
 
-@section('title', 'Keranjang | Bussiness Development')
+@section('title', __('shop.cart.title'))
 
 @section('content')
-    <section class="page-container space-y-6 py-8">
-        <h1 class="font-display text-3xl font-bold text-ink">Keranjang</h1>
-        @if (session('status'))<p class="text-sm text-ink">{{ session('status') }}</p>@endif
-        @foreach ($notices as $notice)<p class="text-sm text-rose-700 dark:text-rose-300">{{ $notice }}</p>@endforeach
+    <div class="page-container py-8 sm:py-12">
+        <header class="border-b border-border pb-6">
+            <h1 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ __('shop.cart.title') }}</h1>
+            <p class="mt-2 text-sm text-muted-foreground">{{ trans_choice('shop.cart.count', $items->sum('quantity'), ['count' => $items->sum('quantity')]) }}</p>
+        </header>
+
+        @if (session('status'))
+            <p class="mt-6 rounded-md border border-border bg-card px-4 py-3 text-sm text-foreground" role="status">{{ session('status') }}</p>
+        @endif
+        @if ($notices !== [])
+            <ul class="mt-6 space-y-1 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-foreground" role="alert">
+                @foreach ($notices as $notice)<li>{{ $notice }}</li>@endforeach
+            </ul>
+        @endif
 
         @if ($items->isEmpty())
-            <x-empty-state title="Keranjang masih kosong" description="Pilih ukuran dan warna di halaman produk, lalu tambahkan ke keranjang." :action="'Lihat katalog'" :href="route('catalog.index')" />
+            <x-empty-state class="mt-10" :title="__('shop.cart.empty_title')" :description="__('shop.cart.empty_body')" :action="__('shop.cart.browse')" :href="route('catalog.index')" />
         @else
-            @foreach ($items->groupBy(fn ($item) => $item->variant->product->user_id) as $sellerItems)
-                @php($seller = $sellerItems->first()->variant->product->seller)
-                <div class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-                    <h2 class="font-bold text-ink">{{ $seller->bussiness_name ?? $seller->name }}</h2>
-                    <table class="mt-3 w-full text-left text-sm">
-                        <thead><tr class="text-muted"><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th></th></tr></thead>
-                        <tbody>
-                            @foreach ($sellerItems as $item)
-                                <tr class="border-t border-slate-200 dark:border-slate-700">
-                                    <td class="py-2"><a class="font-semibold text-ink" href="{{ route('products.show', $item->variant->product) }}">{{ $item->variant->product->title }}</a><br><span class="text-xs text-muted">{{ $item->variant->size }} · {{ $item->variant->color }} · stok {{ $item->variant->stock }}</span></td>
-                                    <td>Rp {{ number_format($item->unitPrice(), 0, ',', '.') }}</td>
-                                    <td>
-                                        <form method="POST" action="{{ route('cart.items.update', $item->id) }}" class="flex gap-1">
-                                            @csrf @method('PATCH')
-                                            <input type="number" name="quantity" value="{{ $item->quantity }}" min="0" max="{{ min($item->variant->stock, config('marketplace.max_quantity_per_item')) }}" class="form-control w-20">
-                                            <button class="text-xs underline">Ubah</button>
-                                        </form>
-                                    </td>
-                                    <td>Rp {{ number_format($item->lineTotal(), 0, ',', '.') }}</td>
-                                    <td>
-                                        <form method="POST" action="{{ route('cart.items.destroy', $item->id) }}">@csrf @method('DELETE')<button class="text-xs text-rose-700 underline">Hapus</button></form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+            <div class="mt-2 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+                <div>
+                    @foreach ($items->groupBy(fn ($item) => $item->variant->product->user_id) as $sellerItems)
+                        @php($seller = $sellerItems->first()->variant->product->seller)
+                        <section class="border-b border-border pt-6" aria-labelledby="cart-store-{{ $seller->id }}">
+                            <h2 id="cart-store-{{ $seller->id }}" class="font-sans text-sm font-semibold text-muted-foreground">{{ __('shop.cart.store', ['name' => $seller->bussiness_name ?: $seller->name]) }}</h2>
+                            <ul class="divide-y divide-border">
+                                @foreach ($sellerItems as $item)
+                                    <x-cart-item :item="$item" />
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endforeach
+                    <a href="{{ route('catalog.index') }}" class="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground underline-offset-4 hover:underline">
+                        <x-icon name="chevron-left" class="h-4 w-4" />
+                        {{ __('shop.cart.continue_shopping') }}
+                    </a>
                 </div>
-            @endforeach
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <p class="text-lg text-ink">Total produk: <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong> <span class="text-sm text-muted">(belum termasuk ongkir)</span></p>
-                @guest
-                    <x-button :href="route('login')">Masuk untuk checkout</x-button>
-                @else
-                    <x-button :href="route('checkout.show')">Lanjut ke checkout</x-button>
-                @endguest
+
+                <div class="lg:pt-6">
+                    <x-order-summary :items-total="$total" class="lg:sticky lg:top-24">
+                        @guest
+                            <x-button :href="route('login')" size="lg" class="w-full">{{ __('shop.cart.login_to_checkout') }}</x-button>
+                        @else
+                            <x-button :href="route('checkout.show')" size="lg" class="w-full">
+                                {{ __('shop.cart.checkout') }}
+                                <x-icon name="arrow-right" class="h-5 w-5" />
+                            </x-button>
+                        @endguest
+                    </x-order-summary>
+                </div>
             </div>
         @endif
-    </section>
+    </div>
 @endsection

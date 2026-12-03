@@ -1,38 +1,32 @@
-@section('title', 'Masuk | Bussiness Development')
+@section('title', __('shop.auth.login_title'))
 
 <x-guest-layout>
-    <div class="mb-8">
-        <h1 class="mt-4 font-display text-3xl font-bold tracking-tight text-ink">Selamat datang kembali</h1>
-        <p class="mt-2 text-sm leading-6 text-muted">Masuk untuk berbelanja atau mengelola toko.</p>
-    </div>
+    <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ __('shop.auth.login_title') }}</h1>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">{{ __('shop.auth.login_lead') }}</p>
 
-    <x-auth-session-status class="mb-5" :status="session('status')" />
+    <x-auth-session-status class="mt-6" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-5">
+    <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
         @csrf
         <div>
-            <x-input-label for="email" value="Email" />
-            <x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="nama@email.com" />
-            <x-input-error :messages="$errors->get('email')" />
+            <x-input-label for="email" :value="__('shop.auth.email')" />
+            <x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="email" inputmode="email" class="w-full" :invalid="$errors->has('email')" error-id="email-error" />
+            <x-input-error id="email-error" :messages="$errors->get('email')" />
         </div>
 
         <div>
-            <x-input-label for="password" value="Kata sandi" />
-            <x-text-input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" />
-            <x-input-error :messages="$errors->get('password')" />
+            <x-input-label for="password" :value="__('shop.auth.password')" />
+            <x-password-input id="password" name="password" required autocomplete="current-password" class="w-full" :invalid="$errors->has('password')" error-id="password-error" />
+            <x-input-error id="password-error" :messages="$errors->get('password')" />
         </div>
 
-        <label for="remember_me" class="flex min-h-11 items-center gap-3 text-sm text-muted">
-            <input id="remember_me" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-secondary" name="remember">
-            <span>Ingat saya</span>
+        <label for="remember_me" class="flex min-h-11 items-center gap-3 text-sm text-foreground">
+            <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-input text-primary focus:ring-ring">
+            {{ __('shop.auth.remember') }}
         </label>
 
-        <x-primary-button class="w-full justify-center py-3">Masuk</x-primary-button>
+        <x-button type="submit" size="lg" class="w-full">{{ __('shop.auth.login_submit') }}</x-button>
     </form>
 
-    <p class="mt-6 text-sm text-muted">Belum punya akun? <a href="{{ route('register') }}" class="font-semibold underline">Daftar</a></p>
-
-    {{-- <p class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-        Akun seller yang dinonaktifkan tidak dapat masuk. Hubungi admin untuk memeriksa status akun atau mereset kata sandi.
-    </p> --}}
+    <p class="mt-8 text-sm text-muted-foreground">{{ __('shop.auth.no_account') }} <a href="{{ route('register') }}" class="font-semibold text-foreground underline underline-offset-4">{{ __('shop.auth.register_link') }}</a></p>
 </x-guest-layout>

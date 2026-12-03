@@ -2,13 +2,12 @@
 
 namespace App\Providers;
 
-use App\Models\User;
-use App\Services\Cart\CartService;
 use App\Services\Payment\MidtransGateway;
 use App\Services\Payment\PaymentGateway;
 use App\Services\Shipping\FlatShippingRateProvider;
 use App\Services\Shipping\RajaOngkirShippingRateProvider;
 use App\Services\Shipping\ShippingRateProvider;
+use App\View\Composers\StorefrontComposer;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -44,15 +43,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Only guests and customers shop, so only they see the cart link.
-        View::composer('layouts.public', function (\Illuminate\View\View $view): void {
-            $user = auth()->user();
-            $showCart = $user === null || $user->role === User::ROLE_CUSTOMER;
-
-            $view->with([
-                'showCart' => $showCart,
-                'cartCount' => $showCart ? app(CartService::class)->count($user) : 0,
-            ]);
-        });
+        View::composer('layouts.public', StorefrontComposer::class);
     }
 }

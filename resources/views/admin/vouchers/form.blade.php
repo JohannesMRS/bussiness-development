@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-primary dark:text-blue-200">Voucher</p><h1 class="mt-1 font-display text-2xl font-bold text-ink">{{ $voucher ? 'Ubah '.$voucher->code : 'Buat voucher' }}</h1></div>
+        <div><p class="eyebrow">Voucher</p><h1 class="mt-1 font-heading text-2xl font-bold text-foreground">{{ $voucher ? 'Ubah '.$voucher->code : 'Buat voucher' }}</h1></div>
     </x-slot>
-    <main class="page-container max-w-2xl py-8 text-sm">
+    <div class="page-container max-w-2xl py-8 text-sm">
         <form method="POST" action="{{ $voucher ? route('admin.vouchers.update', $voucher) : route('admin.vouchers.store') }}" class="dashboard-card grid gap-4 sm:grid-cols-2">
             @csrf
             @if ($voucher) @method('PUT') @endif
@@ -22,5 +22,5 @@
             <label class="flex items-center gap-2 sm:col-span-2"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $voucher?->is_active ?? true))> Aktif</label>
             <div class="flex gap-3 sm:col-span-2"><x-primary-button>Simpan</x-primary-button><a href="{{ route('admin.vouchers.index') }}" class="underline">Batal</a></div>
         </form>
-    </main>
+    </div>
 </x-app-layout>

@@ -1,6 +1,8 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
-import daisyui from 'daisyui';
+
+/** URBANRA tokens live in resources/css/app.css; this file only maps them to Tailwind names (docs/design-system). */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -9,40 +11,44 @@ export default {
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
+        './resources/js/**/*.js',
     ],
 
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Geist', ...defaultTheme.fontFamily.sans],
-                display: ['Geist', ...defaultTheme.fontFamily.sans],
+                sans: ['Manrope', ...defaultTheme.fontFamily.sans],
+                heading: ['Archivo', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                primary: 'rgb(var(--tw-primary) / <alpha-value>)',
-                secondary: 'rgb(var(--tw-secondary) / <alpha-value>)',
-                accent: 'rgb(var(--tw-accent) / <alpha-value>)',
-                page: 'rgb(var(--tw-page) / <alpha-value>)',
-                surface: 'rgb(var(--tw-surface) / <alpha-value>)',
-                ink: 'rgb(var(--tw-ink) / <alpha-value>)',
-                muted: 'rgb(var(--tw-muted) / <alpha-value>)',
+                background: token('background'),
+                foreground: token('foreground'),
+                card: { DEFAULT: token('card'), foreground: token('card-foreground') },
+                popover: { DEFAULT: token('popover'), foreground: token('popover-foreground') },
+                primary: { DEFAULT: token('primary'), foreground: token('primary-foreground') },
+                secondary: { DEFAULT: token('secondary'), foreground: token('secondary-foreground') },
+                muted: { DEFAULT: token('muted'), foreground: token('muted-foreground') },
+                accent: { DEFAULT: token('accent'), foreground: token('accent-foreground') },
+                destructive: { DEFAULT: token('destructive'), foreground: token('destructive-foreground') },
+                success: { DEFAULT: token('success'), foreground: token('success-foreground') },
+                border: token('border'),
+                input: token('input'),
+                ring: token('ring'),
+                forest: token('brand-forest'),
+                deep: token('brand-deep'),
+                sage: token('brand-sage'),
+            },
+            borderRadius: {
+                sm: 'calc(var(--radius) * 0.6)',
+                md: 'calc(var(--radius) * 0.8)',
+                lg: 'var(--radius)',
+                xl: 'calc(var(--radius) * 1.4)',
             },
             boxShadow: {
-                soft: '0 18px 55px -28px rgb(13 59 102 / 0.26)',
-                card: '0 12px 35px -24px rgb(15 23 42 / 0.34)',
-            },
-            backgroundImage: {
-                'hero-glow': 'radial-gradient(circle at 85% 15%, rgb(var(--tw-secondary) / 0.16), transparent 35%), radial-gradient(circle at 10% 90%, rgb(var(--tw-accent) / 0.16), transparent 28%)',
+                popover: '0 8px 24px -12px rgb(32 37 34 / 0.25)',
             },
         },
     },
 
-    plugins: [forms, daisyui],
-    daisyui: {
-        themes: ['light', 'dark'],
-        darkTheme: 'dark',
-        base: true,
-        styled: true,
-        utils: true,
-        logs: false,
-    },
+    plugins: [forms],
 };

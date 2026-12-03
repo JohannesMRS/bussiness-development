@@ -1,42 +1,36 @@
 @extends('layouts.public')
 
-@section('title', ($seller->bussiness_name ?: $seller->name).' | Bussiness Development')
+@section('title', ($seller->bussiness_name ?: $seller->name).'')
 @section('meta_description', $seller->bussiness_description ?: __('public.seller.business'))
 
 @section('content')
-    <section class="bg-hero-glow">
-        <div class="page-container py-12 sm:py-16">
-            <a href="{{ route('sellers.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary hover:text-secondary dark:text-blue-200">← {{ __('public.nav.sellers') }}</a>
-            <div class="mt-7 grid items-center gap-8 rounded-[2rem] border border-slate-200 bg-surface p-6 shadow-soft sm:p-9 lg:grid-cols-[auto_1fr_auto] dark:border-slate-700">
-                @if ($seller->avatar_url)
-                    <img src="{{ $seller->avatar_url }}" alt="{{ __('public.seller.avatar_alt', ['name' => $seller->name]) }}" width="144" height="144" loading="lazy" class="h-28 w-28 rounded-3xl object-cover sm:h-36 sm:w-36">
-                @else
-                    <span class="flex h-28 w-28 items-center justify-center rounded-3xl bg-primary text-4xl font-black text-white sm:h-36 sm:w-36 dark:text-slate-950" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($seller->bussiness_name ?: $seller->name, 0, 1)) }}</span>
-                @endif
-                <div>
-                    <x-badge variant="primary">{{ __('public.seller.business') }}</x-badge>
-                    <h1 class="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">{{ $seller->bussiness_name ?: $seller->name }}</h1>
-                    <p class="mt-2 text-sm font-semibold text-primary dark:text-blue-200">{{ $seller->name }}</p>
-                    <p class="mt-4 max-w-2xl text-sm leading-7 text-muted">{{ $seller->bussiness_description }}</p>
-                </div>
-                @if ($seller->whatsapp_url)
-                    <x-button :href="$seller->whatsapp_url" target="_blank" rel="noopener" class="w-full lg:w-auto">{{ __('public.seller.contact') }}</x-button>
+    <section class="page-container pt-8 sm:pt-12">
+        <a href="{{ route('sellers.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><x-icon name="chevron-left" class="h-4 w-4" />{{ __('public.nav.sellers') }}</a>
+        <div class="mt-4 flex flex-col gap-6 border-b border-border pb-10 sm:flex-row sm:items-center">
+            @if ($seller->avatar_url)
+                <img src="{{ $seller->avatar_url }}" alt="{{ __('public.seller.avatar_alt', ['name' => $seller->bussiness_name ?: $seller->name]) }}" width="112" height="112" loading="lazy" class="h-24 w-24 shrink-0 rounded-full object-cover sm:h-28 sm:w-28">
+            @else
+                <span class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-4xl font-bold text-secondary-foreground sm:h-28 sm:w-28" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($seller->bussiness_name ?: $seller->name, 0, 1)) }}</span>
+            @endif
+            <div class="min-w-0 flex-1">
+                <p class="eyebrow">{{ __('public.seller.business') }}</p>
+                <h1 class="mt-2 break-words text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ $seller->bussiness_name ?: $seller->name }}</h1>
+                @if ($seller->bussiness_description)
+                    <p class="mt-3 max-w-2xl leading-7 text-muted-foreground">{{ $seller->bussiness_description }}</p>
                 @endif
             </div>
+            @if ($seller->whatsapp_url)
+                <x-button :href="$seller->whatsapp_url" target="_blank" rel="noopener" variant="outline" class="shrink-0">{{ __('public.seller.contact') }}</x-button>
+            @endif
         </div>
     </section>
 
     <section class="page-container py-12 sm:py-16">
-        <div class="mb-8 flex items-end justify-between gap-4">
-            <div>
-                <span class="eyebrow">{{ trans_choice('public.seller.products_count', $products->total(), ['count' => $products->total()]) }}</span>
-                <h2 class="mt-4 font-display text-3xl font-bold text-ink">{{ __('public.seller.products_heading') }}</h2>
-            </div>
-        </div>
+        <x-section-heading class="mb-6" :eyebrow="trans_choice('public.seller.products_count', $products->total(), ['count' => $products->total()])" :title="__('public.seller.products_heading')" />
         @if ($products->isEmpty())
             <x-empty-state :title="__('public.common.empty_products_title')" :description="__('public.common.empty_products_body')" />
         @else
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
                 @foreach ($products as $product)
                     <x-product-card :product="$product" />
                 @endforeach

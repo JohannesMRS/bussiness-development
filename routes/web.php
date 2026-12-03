@@ -76,7 +76,7 @@ Route::middleware([SetLocale::class, 'auth', 'verified', 'role:customer'])->pref
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', SetLocale::class.':id'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -84,7 +84,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin', SetLocale::class.':id'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/index', [AdminDashboardController::class, 'index'])->name('index');
     Route::resource('product', AdminProductController::class);
     Route::post('product/{product}/approve', [AdminProductController::class, 'approve'])->name('product.approve');
@@ -117,7 +117,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('seller/{seller}/password', [SellerController::class, 'resetPassword'])->name('seller.password');
 });
 
-Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
+Route::middleware(['auth', 'role:seller', SetLocale::class.':id'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/index', [SellerDashboardController::class, 'index'])->name('index');
     Route::resource('product', SellerProductController::class);
 

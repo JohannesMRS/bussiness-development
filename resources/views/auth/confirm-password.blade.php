@@ -1,27 +1,17 @@
+@section('title', __('shop.auth.confirm_title'))
+
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+    <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ __('shop.auth.confirm_title') }}</h1>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">{{ __('shop.auth.confirm_lead') }}</p>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <form method="POST" action="{{ route('password.confirm') }}" class="mt-8 space-y-5">
         @csrf
-
-        <!-- Password -->
         <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <x-input-label for="password" :value="__('shop.auth.password')" />
+            <x-password-input id="password" name="password" required autofocus autocomplete="current-password" class="w-full" :invalid="$errors->has('password')" error-id="password-error" />
+            <x-input-error id="password-error" :messages="$errors->get('password')" />
         </div>
 
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
+        <x-button type="submit" size="lg" class="w-full">{{ __('shop.auth.confirm_submit') }}</x-button>
     </form>
 </x-guest-layout>

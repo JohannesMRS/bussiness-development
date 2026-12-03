@@ -1,10 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
-        <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-primary dark:text-blue-200">Pesanan masuk</p><h1 class="mt-1 font-display text-2xl font-bold text-ink">{{ $order->code }}</h1></div>
+        <div><p class="eyebrow">Pesanan masuk</p><h1 class="mt-1 font-heading text-2xl font-bold text-foreground">{{ $order->code }}</h1></div>
     </x-slot>
-    <main class="page-container max-w-4xl space-y-6 py-8">
-        @if (session('status'))<p class="text-sm font-semibold text-ink">{{ session('status') }}</p>@endif
-        @foreach ($errors->all() as $error)<p class="text-sm text-rose-700 dark:text-rose-300">{{ $error }}</p>@endforeach
+    <div class="page-container max-w-4xl space-y-6 py-8">
+        @if (session('status'))<p class="text-sm font-semibold text-foreground">{{ session('status') }}</p>@endif
+        @foreach ($errors->all() as $error)<p class="text-sm text-destructive">{{ $error }}</p>@endforeach
         @include('partials.order-detail')
         @if ($order->status === \App\Enums\OrderStatus::Paid)
             <form method="POST" action="{{ route('seller.orders.process', $order->code) }}">@csrf<x-primary-button>Proses pesanan</x-primary-button></form>
@@ -19,5 +19,5 @@
             </form>
         @endif
         <a href="{{ route('seller.orders.index') }}" class="text-sm underline">← Semua pesanan</a>
-    </main>
+    </div>
 </x-app-layout>

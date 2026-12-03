@@ -1,25 +1,23 @@
 @props(['seller'])
 @php
-    $avatarInitial = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($seller->bussiness_name ?: $seller->name, 0, 1));
+    $storeName = $seller->bussiness_name ?: $seller->name;
+    $initial = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($storeName, 0, 1));
 @endphp
-<article {{ $attributes->class(['group flex h-full flex-col rounded-3xl border border-slate-200 bg-surface p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-soft dark:border-slate-700']) }}>
+<article {{ $attributes->class(['relative flex h-full flex-col rounded-lg border border-border bg-card p-5 transition-colors duration-150 hover:border-input']) }}>
     <div class="flex items-center gap-4">
         @if ($seller->avatar_url)
-            <img src="{{ $seller->avatar_url }}" alt="{{ __('public.seller.avatar_alt', ['name' => $seller->name]) }}" width="64" height="64" loading="lazy" class="h-16 w-16 rounded-2xl object-cover ring-2 ring-primary/10">
+            <img src="{{ $seller->avatar_url }}" alt="" width="56" height="56" loading="lazy" class="h-14 w-14 shrink-0 rounded-full object-cover">
         @else
-            <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-white dark:text-slate-950" aria-hidden="true">{{ $avatarInitial }}</span>
+            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-xl font-bold text-secondary-foreground" aria-hidden="true">{{ $initial }}</span>
         @endif
         <div class="min-w-0">
-            <h2 class="truncate font-display text-xl font-bold text-ink"><a class="hover:text-secondary" href="{{ route('sellers.show', $seller->id) }}">{{ $seller->bussiness_name ?: $seller->name }}</a></h2>
-            <p class="mt-1 text-sm text-muted">{{ $seller->name }}</p>
+            <h2 class="break-words font-sans text-lg font-semibold text-foreground">
+                <a href="{{ route('sellers.show', $seller->id) }}" class="underline-offset-4 after:absolute after:inset-0 hover:underline">{{ $storeName }}</a>
+            </h2>
+            <p class="text-sm text-muted-foreground">{{ trans_choice('public.seller.products_count', $seller->approved_products_count, ['count' => $seller->approved_products_count]) }}</p>
         </div>
     </div>
-    <p class="mt-5 line-clamp-3 flex-1 text-sm leading-6 text-muted">{{ $seller->bussiness_description }}</p>
-    <div class="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-700">
-        <x-badge variant="primary">{{ trans_choice('public.seller.products_count', $seller->approved_products_count, ['count' => $seller->approved_products_count]) }}</x-badge>
-        <a href="{{ route('sellers.show', $seller->id) }}" class="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-primary hover:bg-primary/5 dark:text-blue-200">
-            {{ __('public.seller.view_profile') }}
-            <span aria-hidden="true">→</span>
-        </a>
-    </div>
+    @if ($seller->bussiness_description)
+        <p class="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">{{ $seller->bussiness_description }}</p>
+    @endif
 </article>

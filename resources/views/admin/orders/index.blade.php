@@ -1,13 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
-        <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-primary dark:text-blue-200">Panel admin</p><h1 class="mt-1 font-display text-2xl font-bold text-ink">Pesanan</h1></div>
+        <div><p class="eyebrow">Panel admin</p><h1 class="mt-1 font-heading text-2xl font-bold text-foreground">Pesanan</h1></div>
     </x-slot>
-    <main class="page-container space-y-6 py-8">
-        @if (session('status'))<p class="text-sm font-semibold text-ink">{{ session('status') }}</p>@endif
+    <div class="page-container space-y-6 py-8">
+        @if (session('status'))<p class="text-sm font-semibold text-foreground">{{ session('status') }}</p>@endif
         @if ($refundsNeeded->isNotEmpty())
             <section class="dashboard-card text-sm">
-                <h2 class="font-bold text-rose-700 dark:text-rose-300">Perlu refund manual</h2>
-                <p class="text-muted">Dana masuk setelah checkout ditutup (stok sudah dikembalikan). Kembalikan dana lewat dashboard Midtrans.</p>
+                <h2 class="font-bold text-destructive">Perlu refund manual</h2>
+                <p class="text-muted-foreground">Dana masuk setelah checkout ditutup (stok sudah dikembalikan). Kembalikan dana lewat dashboard Midtrans.</p>
                 <ul class="mt-2">
                     @foreach ($refundsNeeded as $checkout)
                         <li class="mt-2">{{ $checkout->code }} · Rp {{ number_format($checkout->grand_total, 0, ',', '.') }} · {{ $checkout->payment_status->label() }} · masuk {{ $checkout->refund_required_at->format('d M Y H:i') }}
@@ -26,10 +26,10 @@
         </form>
         <section class="dashboard-card overflow-x-auto p-0">
             <table class="w-full text-left text-sm">
-                <thead><tr class="text-muted"><th class="px-4 py-2">Kode</th><th>Seller</th><th>Customer</th><th>Subtotal</th><th>Komisi</th><th>Status</th></tr></thead>
+                <thead><tr class="text-muted-foreground"><th class="px-4 py-2">Kode</th><th>Seller</th><th>Customer</th><th>Subtotal</th><th>Komisi</th><th>Status</th></tr></thead>
                 <tbody>
                     @forelse ($orders as $order)
-                        <tr class="border-t border-slate-200 dark:border-slate-700">
+                        <tr class="border-t border-border">
                             <td class="px-4 py-2"><a class="underline" href="{{ route('admin.orders.show', $order->code) }}">{{ $order->code }}</a></td>
                             <td>{{ $order->seller->bussiness_name ?? $order->seller->name }}</td>
                             <td>{{ $order->checkout->customer?->name ?? '-' }}</td>
@@ -38,11 +38,11 @@
                             <td>{{ $order->status->label() }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-4 py-6 text-muted">Belum ada pesanan.</td></tr>
+                        <tr><td colspan="6" class="px-4 py-6 text-muted-foreground">Belum ada pesanan.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </section>
         {{ $orders->links() }}
-    </main>
+    </div>
 </x-app-layout>

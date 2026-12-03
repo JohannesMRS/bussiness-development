@@ -34,9 +34,9 @@ class PublicCatalogVisibilityTest extends TestCase
     public function test_seller_directory_requires_an_active_seller_with_an_approved_product(): void
     {
         $category = Category::create(['name' => 'Fashion', 'slug' => 'fashion']);
-        $activeSeller = User::factory()->seller()->create(['name' => 'Seller Aktif']);
-        $pendingSeller = User::factory()->seller()->create(['name' => 'Seller Pending']);
-        $inactiveSeller = User::factory()->seller()->create(['name' => 'Seller Nonaktif']);
+        $activeSeller = User::factory()->seller()->create(['name' => 'Seller Aktif', 'bussiness_name' => 'Toko Aktif']);
+        $pendingSeller = User::factory()->seller()->create(['name' => 'Seller Pending', 'bussiness_name' => 'Toko Pending']);
+        $inactiveSeller = User::factory()->seller()->create(['name' => 'Seller Nonaktif', 'bussiness_name' => 'Toko Nonaktif']);
         $inactiveSeller->is_active = false;
         $inactiveSeller->save();
 
@@ -46,9 +46,9 @@ class PublicCatalogVisibilityTest extends TestCase
 
         $this->get(route('sellers.index'))
             ->assertOk()
-            ->assertSee('Seller Aktif')
-            ->assertDontSee('Seller Pending')
-            ->assertDontSee('Seller Nonaktif');
+            ->assertSee('Toko Aktif')
+            ->assertDontSee('Toko Pending')
+            ->assertDontSee('Toko Nonaktif');
     }
 
     private function createProduct(User $seller, Category $category, string $title, string $status): Product

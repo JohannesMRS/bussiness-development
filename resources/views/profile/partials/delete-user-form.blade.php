@@ -1,7 +1,7 @@
 <section class="space-y-5">
     <header>
-        <h2 class="font-display text-xl font-bold text-ink">Hapus akun</h2>
-        <p class="mt-1 text-sm leading-6 text-muted">Penghapusan akun bersifat permanen. Pastikan akun yang dikelola tidak lagi dibutuhkan.</p>
+        <h2 class="font-heading text-xl font-bold text-foreground">Hapus akun</h2>
+        <p class="mt-1 text-sm leading-6 text-muted-foreground">Penghapusan akun bersifat permanen. Pastikan akun yang dikelola tidak lagi dibutuhkan.</p>
     </header>
 
     <x-danger-button x-data="" x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')">Hapus akun</x-danger-button>
@@ -11,8 +11,8 @@
             @csrf
             @method('delete')
             <div>
-                <h3 class="font-display text-xl font-bold text-ink">Yakin ingin menghapus akun?</h3>
-                <p class="mt-2 text-sm leading-6 text-muted">Tindakan ini tidak dapat dibatalkan. Masukkan kata sandi untuk konfirmasi.</p>
+                <h3 class="font-heading text-xl font-bold text-foreground">Yakin ingin menghapus akun?</h3>
+                <p class="mt-2 text-sm leading-6 text-muted-foreground">Tindakan ini tidak dapat dibatalkan. Masukkan kata sandi untuk konfirmasi.</p>
             </div>
             <div>
                 <x-input-label for="password" value="Kata sandi" class="sr-only" />

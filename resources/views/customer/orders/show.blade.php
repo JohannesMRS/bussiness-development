@@ -1,73 +1,126 @@
 @extends('layouts.public')
 
-@section('title', 'Pesanan '.$checkout->code.' | Bussiness Development')
+@section('title', __('shop.account.order_title', ['code' => $checkout->code]))
+
+@php($rupiah = fn (int $amount): string => 'Rp '.number_format($amount, 0, ',', '.'))
 
 @section('content')
-    <section class="page-container space-y-6 py-8">
-        @include('customer.partials.account-nav')
-        @if (session('status'))<p class="text-sm text-ink">{{ session('status') }}</p>@endif
-        @foreach ($errors->all() as $error)<p class="text-sm text-rose-700 dark:text-rose-300">{{ $error }}</p>@endforeach
-        <div>
-            <h1 class="font-display text-3xl font-bold text-ink">Pesanan {{ $checkout->code }}</h1>
-            <p class="text-sm text-muted">Dibuat {{ $checkout->created_at->format('d M Y H:i') }} · Pembayaran: <strong>{{ $checkout->payment_status->label() }}</strong>
-                @if ($checkout->payment_status === \App\Enums\PaymentStatus::Pending) · bayar sebelum {{ $checkout->expires_at->format('d M Y H:i') }} @endif</p>
-            @if ($checkout->refund_required_at)
-                <p class="mt-1 text-sm text-rose-700 dark:text-rose-300">Pembayaran Anda diterima setelah pesanan ditutup. Admin akan mengembalikan dana Anda.</p>
-            @endif
-        </div>
-        @if ($checkout->isAwaitingPayment())
-            <div class="flex flex-wrap items-center gap-3">
-                @if ($paymentAvailable)
-                    <form method="POST" action="{{ route('account.orders.pay', $checkout->code) }}">@csrf<x-primary-button>Bayar sekarang (Rp {{ number_format($checkout->grand_total, 0, ',', '.') }})</x-primary-button></form>
-                    @if ($checkout->payment_token)
-                        <form method="POST" action="{{ route('account.orders.payment.refresh', $checkout->code) }}">@csrf<button class="text-sm underline">Saya sudah bayar, cek status</button></form>
+    <x-account-shell :title="__('shop.account.order_title', ['code' => $checkout->code])">
+        <x-slot:actions>
+            <x-status-badge :status="$checkout->payment_status" class="text-sm" />
+        </x-slot:actions>
+
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+            <div class="space-y-6">
+                <div class="text-sm text-muted-foreground">
+                    <p>{{ __('shop.account.placed', ['date' => $checkout->created_at->translatedFormat('d M Y H:i')]) }}
+                        @if ($checkout->payment_status === \App\Enums\PaymentStatus::Pending)
+                            · <span class="font-medium text-foreground">{{ __('shop.account.pay_before', ['date' => $checkout->expires_at->translatedFormat('d M Y H:i')]) }}</span>
+                        @endif
+                    </p>
+                    @if ($checkout->refund_required_at)
+                        <p class="mt-3 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-foreground" role="alert">{{ __('shop.account.refund_notice') }}</p>
                     @endif
-                @else
-                    <p class="text-sm text-muted">Pembayaran online belum diaktifkan di server ini.</p>
-                @endif
-                <form method="POST" action="{{ route('account.orders.cancel', $checkout->code) }}" onsubmit="return confirm('Batalkan pesanan ini?')">@csrf<button class="text-sm text-rose-700 underline">Batalkan pesanan</button></form>
-            </div>
-        @endif
-        <div class="text-sm">
-            <h2 class="font-bold text-ink">Dikirim ke</h2>
-            <p>{{ $checkout->shipping_address['recipient_name'] }} · {{ $checkout->shipping_address['phone'] }}</p>
-            <p class="text-muted">{{ $checkout->shipping_address['street'] }}, {{ $checkout->shipping_address['destination_label'] }} {{ $checkout->shipping_address['postal_code'] }}</p>
-        </div>
-        @foreach ($checkout->orders as $order)
-            <div class="rounded-2xl border border-slate-200 p-4 text-sm dark:border-slate-700">
-                <h2 class="font-bold text-ink">{{ $order->code }} · {{ $order->seller->bussiness_name ?? $order->seller->name }} · {{ $order->status->label() }}</h2>
-                <ul class="mt-2 space-y-1">
-                    @foreach ($order->items as $item)
-                        <li>{{ $item->product_title }} ({{ $item->size }}, {{ $item->color }}) × {{ $item->quantity }} — Rp {{ number_format($item->line_total, 0, ',', '.') }}
-                            @if ($item->review)
-                                <span class="text-muted">· ulasan Anda: {{ str_repeat('★', $item->review->rating) }}</span>
-                            @elseif ($order->status === \App\Enums\OrderStatus::Completed)
-                                <form method="POST" action="{{ route('account.reviews.store', $item->id) }}" class="mt-1 flex flex-wrap items-center gap-2">
+                </div>
+
+                @if ($checkout->isAwaitingPayment())
+                    <div class="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-5">
+                        @if ($paymentAvailable)
+                            <form method="POST" action="{{ route('account.orders.pay', $checkout->code) }}">
+                                @csrf
+                                <x-button type="submit" size="lg">{{ __('shop.account.pay_now', ['amount' => $rupiah($checkout->grand_total)]) }}</x-button>
+                            </form>
+                            @if ($checkout->payment_token)
+                                <form method="POST" action="{{ route('account.orders.payment.refresh', $checkout->code) }}">
                                     @csrf
-                                    <select name="rating" required class="form-control w-24"><option value="">Nilai</option>@for ($star = 5; $star >= 1; $star--)<option value="{{ $star }}">{{ $star }} ★</option>@endfor</select>
-                                    <input name="body" maxlength="{{ \App\Models\Review::MAX_BODY }}" placeholder="Ceritakan ukuran, bahan, kualitas (opsional)" class="form-control min-w-64 flex-1">
-                                    <button class="text-sm underline">Kirim ulasan</button>
+                                    <x-button type="submit" variant="outline">{{ __('shop.account.check_payment') }}</x-button>
                                 </form>
                             @endif
-                        </li>
-                    @endforeach
-                </ul>
-                <p class="mt-2 text-muted">Subtotal Rp {{ number_format($order->subtotal, 0, ',', '.') }} · {{ $order->courier_name }} {{ $order->courier_service }} Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}@if ($order->tracking_number) · resi <strong>{{ $order->tracking_number }}</strong>@endif</p>
-                @if ($order->status === \App\Enums\OrderStatus::Shipped)
-                    <form method="POST" action="{{ route('account.orders.complete', [$checkout->code, $order->code]) }}" class="mt-2">
-                        @csrf
-                        <x-primary-button>Pesanan diterima</x-primary-button>
-                        <span class="ms-2 text-xs text-muted">Otomatis selesai {{ $order->shipped_at->addDays(config('marketplace.auto_complete_days'))->format('d M Y H:i') }}</span>
-                    </form>
+                        @else
+                            <p class="text-sm text-muted-foreground">{{ __('shop.account.payment_unavailable') }}</p>
+                        @endif
+                        <form method="POST" action="{{ route('account.orders.cancel', $checkout->code) }}" x-data x-on:submit="if (! confirm(@js(__('shop.account.cancel_confirm')))) $event.preventDefault()">
+                            @csrf
+                            <x-button type="submit" variant="ghost" class="text-destructive">{{ __('shop.account.cancel') }}</x-button>
+                        </form>
+                    </div>
                 @endif
-                @if ($order->cancellation_reason)<p class="mt-2 text-rose-700 dark:text-rose-300">Dibatalkan: {{ $order->cancellation_reason }}</p>@endif
+
+                @foreach ($checkout->orders as $order)
+                    <section aria-labelledby="order-{{ $order->id }}" class="rounded-lg border border-border bg-card p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 id="order-{{ $order->id }}" class="font-sans text-base font-semibold text-foreground">{{ $order->seller->bussiness_name ?: $order->seller->name }} <span class="font-normal text-muted-foreground">· {{ $order->code }}</span></h2>
+                            <x-status-badge :status="$order->status" />
+                        </div>
+                        <ul class="mt-4 divide-y divide-border">
+                            @foreach ($order->items as $item)
+                                <li class="py-3 text-sm">
+                                    <div class="flex justify-between gap-4">
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-foreground">{{ $item->product_title }}</p>
+                                            <p class="text-muted-foreground">{{ __('shop.cart.variant', ['size' => $item->size, 'color' => $item->color]) }} × {{ $item->quantity }}</p>
+                                        </div>
+                                        <p class="shrink-0 tabular-nums text-foreground">{{ $rupiah($item->line_total) }}</p>
+                                    </div>
+                                    @if ($item->review)
+                                        <p class="mt-2 flex items-center gap-2 text-muted-foreground">
+                                            {{ __('shop.account.your_review') }}:
+                                            <span class="flex" role="img" aria-label="{{ __('public.product.review_stars', ['rating' => $item->review->rating]) }}">
+                                                @for ($star = 1; $star <= 5; $star++)<x-icon name="star" @class(['h-4 w-4', 'fill-current text-foreground' => $star <= $item->review->rating, 'text-border' => $star > $item->review->rating]) />@endfor
+                                            </span>
+                                        </p>
+                                    @elseif ($order->status === \App\Enums\OrderStatus::Completed)
+                                        <form method="POST" action="{{ route('account.reviews.store', $item->id) }}" class="mt-3 grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-end">
+                                            @csrf
+                                            <div>
+                                                <x-input-label for="rating-{{ $item->id }}" :value="__('shop.account.rating')" />
+                                                <x-select id="rating-{{ $item->id }}" name="rating" required class="mt-1 w-full">
+                                                    <option value="">—</option>
+                                                    @for ($star = 5; $star >= 1; $star--)<option value="{{ $star }}">{{ __('shop.account.rating_option', ['count' => $star]) }}</option>@endfor
+                                                </x-select>
+                                            </div>
+                                            <div>
+                                                <x-input-label for="review-{{ $item->id }}" :value="__('shop.account.review_body')" />
+                                                <x-text-input id="review-{{ $item->id }}" name="body" maxlength="{{ \App\Models\Review::MAX_BODY }}" :placeholder="__('shop.account.review_placeholder')" class="mt-1 w-full" />
+                                            </div>
+                                            <x-button type="submit" variant="outline">{{ __('shop.account.review_submit') }}</x-button>
+                                        </form>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                        <dl class="mt-3 space-y-1 border-t border-border pt-3 text-sm">
+                            <div class="flex justify-between gap-4"><dt class="text-muted-foreground">{{ __('shop.checkout.subtotal') }}</dt><dd class="tabular-nums text-foreground">{{ $rupiah($order->subtotal) }}</dd></div>
+                            <div class="flex justify-between gap-4"><dt class="text-muted-foreground">{{ __('shop.account.shipping_line', ['courier' => trim($order->courier_name.' '.$order->courier_service)]) }}</dt><dd class="tabular-nums text-foreground">{{ $rupiah($order->shipping_cost) }}</dd></div>
+                            @if ($order->tracking_number)
+                                <div class="flex justify-between gap-4"><dt class="text-muted-foreground">{{ __('shop.account.tracking') }}</dt><dd class="font-semibold text-foreground">{{ $order->tracking_number }}</dd></div>
+                            @endif
+                        </dl>
+                        @if ($order->status === \App\Enums\OrderStatus::Shipped)
+                            <form method="POST" action="{{ route('account.orders.complete', [$checkout->code, $order->code]) }}" class="mt-4 flex flex-wrap items-center gap-3">
+                                @csrf
+                                <x-button type="submit">
+                                    <x-icon name="check" class="h-4 w-4" />
+                                    {{ __('shop.account.received') }}
+                                </x-button>
+                                <span class="text-xs text-muted-foreground">{{ __('shop.account.auto_complete', ['date' => $order->shipped_at->addDays(config('marketplace.auto_complete_days'))->translatedFormat('d M Y H:i')]) }}</span>
+                            </form>
+                        @endif
+                        @if ($order->cancellation_reason)
+                            <p class="mt-3 text-sm text-destructive">{{ __('shop.account.cancelled', ['reason' => $order->cancellation_reason]) }}</p>
+                        @endif
+                    </section>
+                @endforeach
             </div>
-        @endforeach
-        <div class="space-y-1 text-ink">
-            <p>Total produk: Rp {{ number_format($checkout->items_total, 0, ',', '.') }}</p>
-            <p>Ongkir: Rp {{ number_format($checkout->shipping_total, 0, ',', '.') }}</p>
-            @if ($checkout->discount_total)<p>Diskon voucher {{ $checkout->voucher_code }}: −Rp {{ number_format($checkout->discount_total, 0, ',', '.') }}</p>@endif
-            <p class="text-lg">Total bayar: <strong>Rp {{ number_format($checkout->grand_total, 0, ',', '.') }}</strong></p>
+
+            <div class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+                <section aria-labelledby="ship-to-heading" class="rounded-lg border border-border bg-card p-5 text-sm">
+                    <h2 id="ship-to-heading" class="font-sans text-base font-semibold text-foreground">{{ __('shop.account.ship_to') }}</h2>
+                    <p class="mt-2 text-foreground">{{ $checkout->shipping_address['recipient_name'] }} · {{ $checkout->shipping_address['phone'] }}</p>
+                    <p class="mt-1 leading-6 text-muted-foreground">{{ $checkout->shipping_address['street'] }}, {{ $checkout->shipping_address['destination_label'] }} {{ $checkout->shipping_address['postal_code'] }}</p>
+                </section>
+                <x-order-summary :items-total="$checkout->items_total" :shipping-total="$checkout->shipping_total" :discount="$checkout->discount_total" :grand-total="$checkout->grand_total" />
+            </div>
         </div>
-    </section>
+    </x-account-shell>
 @endsection

@@ -1,102 +1,67 @@
 @extends('layouts.public')
 
-@section('title', __('public.catalog.title').' | Bussiness Development')
+@php
+    $activeCategory = $categories->firstWhere('slug', $filters['category']);
+    $activeFilters = collect([$filters['q'], $filters['category'], $filters['brand'], $filters['size'], $filters['color']])->filter(fn ($value) => $value !== '')->count()
+        + ($filters['gender'] !== null ? 1 : 0) + ($filters['min_price'] !== null || $filters['max_price'] !== null ? 1 : 0);
+@endphp
+
+@section('title', $activeCategory?->name ?? __('public.catalog.title'))
 @section('meta_description', __('public.catalog.lead'))
 
 @section('content')
-    <section class="bg-hero-glow">
-        <div class="page-container pb-10 pt-14 sm:pb-14 sm:pt-20">
-            <span class="eyebrow">{{ __('public.catalog.eyebrow') }}</span>
-            <h1 class="mt-4 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{{ __('public.catalog.title') }}</h1>
-            <p class="mt-3 max-w-2xl text-sm leading-7 text-muted sm:text-base">{{ __('public.catalog.lead') }}</p>
-        </div>
-    </section>
-
-    <section class="page-container pb-16 sm:pb-20">
-        <form method="GET" action="{{ route('catalog.index') }}" class="-mt-3 rounded-3xl border border-slate-200 bg-surface p-4 shadow-soft sm:p-6 dark:border-slate-700">
-            <div class="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-end">
-                <div>
-                    <label for="q" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.search_label') }}</label>
-                    <input id="q" name="q" type="search" value="{{ $search }}" placeholder="{{ __('public.catalog.search_placeholder') }}" class="form-control">
-                </div>
-                <div>
-                    <label for="category" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.category_label') }}</label>
-                    <select id="category" name="category" class="form-control">
-                        <option value="">{{ __('public.catalog.all_categories') }}</option>
-                        @foreach ($categories as $item)
-                            <option value="{{ $item->slug }}" @selected($categorySlug === $item->slug)>{{ $item->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="flex flex-wrap gap-2 lg:flex-nowrap">
-                    <x-button type="submit" class="w-full px-5 lg:w-auto">{{ __('public.catalog.filter') }}</x-button>
-                    @if (request()->hasAny(['q', 'category', 'brand', 'gender', 'size', 'color', 'min_price', 'max_price', 'sort']))
-                        <x-button :href="route('catalog.index')" variant="secondary" class="w-full px-5 lg:w-auto">{{ __('public.catalog.clear') }}</x-button>
-                    @endif
-                </div>
-            </div>
-            <div class="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-7">
-                <div>
-                    <label for="brand" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.brand_label') }}</label>
-                    <select id="brand" name="brand" class="form-control">
-                        <option value="">{{ __('public.catalog.all') }}</option>
-                        @foreach ($brands as $item)<option value="{{ $item->slug }}" @selected($filters['brand'] === $item->slug)>{{ $item->name }}</option>@endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="gender" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.gender_label') }}</label>
-                    <select id="gender" name="gender" class="form-control">
-                        <option value="">{{ __('public.catalog.all') }}</option>
-                        @foreach ($genders as $item)<option value="{{ $item->value }}" @selected($filters['gender'] === $item)>{{ $item->label() }}</option>@endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="size" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.size_label') }}</label>
-                    <select id="size" name="size" class="form-control">
-                        <option value="">{{ __('public.catalog.all') }}</option>
-                        @foreach ($sizes as $item)<option value="{{ $item }}" @selected($filters['size'] === $item)>{{ $item }}</option>@endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="color" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.color_label') }}</label>
-                    <select id="color" name="color" class="form-control">
-                        <option value="">{{ __('public.catalog.all') }}</option>
-                        @foreach ($colors as $item)<option value="{{ $item }}" @selected($filters['color'] === $item)>{{ $item }}</option>@endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="min_price" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.min_price_label') }}</label>
-                    <input id="min_price" name="min_price" type="number" min="0" value="{{ $filters['min_price'] }}" class="form-control">
-                </div>
-                <div>
-                    <label for="max_price" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.max_price_label') }}</label>
-                    <input id="max_price" name="max_price" type="number" min="0" value="{{ $filters['max_price'] }}" class="form-control">
-                </div>
-                <div>
-                    <label for="sort" class="mb-2 block text-sm font-bold text-ink">{{ __('public.catalog.sort_label') }}</label>
-                    <select id="sort" name="sort" class="form-control">
-                        @foreach (['newest', 'price_asc', 'price_desc'] as $item)<option value="{{ $item }}" @selected($filters['sort'] === $item)>{{ __('public.catalog.sort_'.$item) }}</option>@endforeach
-                    </select>
-                </div>
-            </div>
-        </form>
-
-        <div class="mb-6 mt-10 flex items-end justify-between gap-4">
+    <div class="page-container pt-8 sm:pt-12" x-data="{ filtersOpen: false }" @keydown.escape.window="filtersOpen = false">
+        <header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
             <div>
-                <h2 class="font-display text-2xl font-bold text-ink">{{ __('public.catalog.results') }}</h2>
-                <p class="mt-1 text-sm text-muted">{{ trans_choice('public.seller.products_count', $products->total(), ['count' => $products->total()]) }}</p>
+                <p class="eyebrow">{{ __('public.catalog.eyebrow') }}</p>
+                <h1 class="mt-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{{ $activeCategory?->name ?? __('public.catalog.title') }}</h1>
+                <p class="mt-2 text-sm text-muted-foreground" aria-live="polite">{{ trans_choice('public.catalog.count', $products->total(), ['count' => $products->total()]) }}</p>
             </div>
-        </div>
+            <div class="flex w-full items-center gap-2 sm:w-auto">
+                <x-button variant="outline" class="flex-1 lg:hidden" @click="filtersOpen = true" aria-controls="catalog-filter-panel" ::aria-expanded="filtersOpen.toString()">
+                    <x-icon name="filter" class="h-4 w-4" />
+                    {{ $activeFilters > 0 ? trans_choice('public.catalog.filters_active', $activeFilters, ['count' => $activeFilters]) : __('public.catalog.filters') }}
+                </x-button>
+                <label for="sort" class="sr-only">{{ __('public.catalog.sort_label') }}</label>
+                <x-select id="sort" name="sort" form="catalog-sort" class="flex-1 sm:w-48 sm:flex-none" @change="$el.form.submit()">
+                    @foreach (['newest', 'price_asc', 'price_desc'] as $item)<option value="{{ $item }}" @selected($filters['sort'] === $item)>{{ __('public.catalog.sort_'.$item) }}</option>@endforeach
+                </x-select>
+                <form id="catalog-sort" method="GET" action="{{ route('catalog.index') }}">
+                    @foreach (request()->except(['sort', 'page']) as $key => $value)
+                        @if (is_string($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+                    @endforeach
+                    <noscript><x-button type="submit" variant="outline">{{ __('public.catalog.sort_label') }}</x-button></noscript>
+                </form>
+            </div>
+        </header>
 
-        @if ($products->isEmpty())
-            <x-empty-state :title="__('public.common.no_results_title')" :description="__('public.common.no_results_body')" :action="__('public.catalog.clear')" :href="route('catalog.index')" />
-        @else
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                @foreach ($products as $product)
-                    <x-product-card :product="$product" />
-                @endforeach
-            </div>
-            <div class="mt-10">{{ $products->links() }}</div>
-        @endif
-    </section>
+        <div class="grid gap-10 pt-8 lg:grid-cols-[16rem_1fr]">
+            {{-- Sidebar on desktop; a full-height drawer on mobile. --}}
+            <aside id="catalog-filter-panel" aria-label="{{ __('public.catalog.filters') }}"
+                class="hidden lg:block" :class="filtersOpen ? '!block fixed inset-0 z-50 overflow-y-auto bg-background px-4 pt-4 lg:static lg:z-auto lg:p-0' : ''">
+                <div class="mb-4 flex items-center justify-between lg:hidden">
+                    <h2 class="text-xl font-bold">{{ __('public.catalog.filters') }}</h2>
+                    <x-button size="icon" variant="ghost" @click="filtersOpen = false" aria-label="{{ __('public.catalog.close_filters') }}"><x-icon name="close" /></x-button>
+                </div>
+                @include('partials.catalog.filters')
+            </aside>
+
+            <section aria-label="{{ __('public.catalog.results') }}">
+                @if ($products->isEmpty())
+                    <x-empty-state :title="__('public.common.no_results_title')" :description="__('public.common.no_results_body')">
+                        <x-slot:actions>
+                            <x-button :href="route('catalog.index')">{{ __('public.catalog.clear_all') }}</x-button>
+                        </x-slot:actions>
+                    </x-empty-state>
+                @else
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
+                        @foreach ($products as $product)
+                            <x-product-card :product="$product" />
+                        @endforeach
+                    </div>
+                    <div class="mt-12">{{ $products->links() }}</div>
+                @endif
+            </section>
+        </div>
+    </div>
 @endsection

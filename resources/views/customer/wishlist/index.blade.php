@@ -1,24 +1,27 @@
 @extends('layouts.public')
 
-@section('title', 'Wishlist | Bussiness Development')
+@section('title', __('shop.account.wishlist_title'))
 
 @section('content')
-    <section class="page-container space-y-6 py-8">
-        @include('customer.partials.account-nav')
-        <h1 class="font-display text-3xl font-bold text-ink">Wishlist</h1>
-        @if (session('status'))<p class="text-sm text-ink">{{ session('status') }}</p>@endif
+    <x-account-shell :title="__('shop.account.wishlist_title')">
         @if ($products->isEmpty())
-            <x-empty-state title="Wishlist masih kosong" description="Simpan produk dari halaman produk untuk dilihat lagi nanti." :action="'Lihat katalog'" :href="route('catalog.index')" />
+            <x-empty-state :title="__('shop.account.wishlist_empty_title')" :description="__('shop.account.wishlist_empty_body')" :action="__('shop.account.browse')" :href="route('catalog.index')" />
         @else
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
                 @foreach ($products as $product)
-                    <div class="space-y-2">
+                    <div class="flex flex-col gap-2">
                         <x-product-card :product="$product" />
-                        <form method="POST" action="{{ route('account.wishlist.toggle', $product) }}">@csrf<button class="text-sm underline">Hapus dari wishlist</button></form>
+                        <form method="POST" action="{{ route('account.wishlist.toggle', $product) }}">
+                            @csrf
+                            <x-button type="submit" variant="ghost" size="sm" class="min-h-11 px-0" aria-label="{{ __('shop.account.wishlist_remove') }}: {{ $product->title }}">
+                                <x-icon name="heart" class="h-4 w-4 fill-current" />
+                                {{ __('shop.account.wishlist_remove') }}
+                            </x-button>
+                        </form>
                     </div>
                 @endforeach
             </div>
-            {{ $products->links() }}
+            <div class="mt-10">{{ $products->links() }}</div>
         @endif
-    </section>
+    </x-account-shell>
 @endsection

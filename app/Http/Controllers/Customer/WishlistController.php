@@ -15,7 +15,7 @@ class WishlistController extends Controller
         return view('customer.wishlist.index', [
             'products' => $request->user()->wishlist()
                 ->publiclyVisible()
-                ->with(['seller', 'category', 'brand', 'images', 'activeVariants'])
+                ->withCardData()
                 ->latest('wishlists.created_at')
                 ->paginate(12),
         ]);

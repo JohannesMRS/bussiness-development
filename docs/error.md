@@ -93,3 +93,27 @@ Format tiap entri: tanggal, gejala, penyebab, solusi, status (🔴 terbuka / �
 - **Gejala:** tes "brand yang dipakai tidak bisa dihapus" error `Missing parameter: brand`.
 - **Penyebab:** `ProductFactory` membuat `brand_id = null` (brand opsional). Kesalahan di tes.
 - **Solusi:** tes membuat produk dengan `brand_id => Brand::factory()`.
+
+## #15 — `assertDontSee('<s')` ikut cocok dengan `<span` ✅
+- **Tanggal:** 2026-12-03 (Fase 7, Task 3)
+- **Gejala:** tes `x-price` gagal "tidak boleh ada harga coret" padahal HTML benar.
+- **Penyebab:** `<s` adalah awalan `<span`. Kesalahan di tes.
+- **Solusi:** asersi memakai `<s class`.
+
+## #16 — Session locale dari request sebelumnya terbawa dalam satu tes ✅
+- **Tanggal:** 2026-12-03 (Fase 7, Task 11)
+- **Gejala:** `AccountPagesLocaleTest` mengharapkan `lang="id"` setelah request EN, tapi halaman tetap `lang="en"`.
+- **Penyebab:** `withSession()` menyimpan session untuk request berikutnya di tes yang sama. Kesalahan di tes, bukan di aplikasi.
+- **Solusi:** request terakhir memakai `withSession(['locale' => 'id'])` secara eksplisit.
+
+## #17 — Dashboard seller/admin ikut locale default `en` ✅
+- **Tanggal:** 2026-12-03 (Fase 7, Task 13, smoke HTTP pgsql)
+- **Gejala:**
+  - `/seller/*`, `/admin/*`, `/profile` tampil dengan `<html lang="en">`
+  - badge status di detail pesanan admin/seller berbahasa Inggris
+- **Penyebab:**
+  - route dashboard tidak memakai `SetLocale`, jadi memakai `APP_LOCALE=en` dari `.env`
+  - sebelumnya `lang="id"` ditulis mati di layout, sehingga masalah ini tidak terlihat
+- **Solusi:**
+  - `SetLocale` menerima locale paksa (`SetLocale:id`) dan dipasang di grup route profile, admin, dan seller
+  - tes `test_dashboard_pages_stay_indonesian_whatever_the_storefront_locale`

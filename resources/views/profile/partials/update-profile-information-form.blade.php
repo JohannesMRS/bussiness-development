@@ -1,7 +1,7 @@
 <section>
     <header>
-        <h2 class="font-display text-xl font-bold text-ink">Informasi akun</h2>
-        <p class="mt-1 text-sm leading-6 text-muted">Perbarui nama dan email. Informasi usaha tampil pada profil publik.</p>
+        <h2 class="font-heading text-xl font-bold text-foreground">Informasi akun</h2>
+        <p class="mt-1 text-sm leading-6 text-muted-foreground">Perbarui nama dan email. Informasi usaha tampil pada profil publik.</p>
     </header>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">@csrf</form>
@@ -16,11 +16,11 @@
         </div>
         <div>
             <x-input-label for="email" value="Email" />
-            <x-text-input id="email" name="email" type="email" :value="old('email', $user->email)" required autocomplete="username" />
+            <x-text-input id="email" name="email" type="email" :value="old('email', $user->email)" required autocomplete="email" />
             <x-input-error :messages="$errors->get('email')" />
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <p class="mt-2 text-xs text-muted">Email Anda belum terverifikasi. <button form="send-verification" class="font-semibold text-primary underline dark:text-blue-200">Kirim ulang email verifikasi</button></p>
-                @if (session('status') === 'verification-link-sent')<p class="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">Tautan verifikasi baru telah dikirim.</p>@endif
+                <p class="mt-2 text-xs text-muted-foreground">Email Anda belum terverifikasi. <button form="send-verification" class="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4">Kirim ulang email verifikasi</button></p>
+                @if (session('status') === 'verification-link-sent')<p class="mt-2 text-xs font-semibold text-success">Tautan verifikasi baru telah dikirim.</p>@endif
             @endif
         </div>
 
@@ -42,7 +42,7 @@
             </div>
             <div class="sm:col-span-2">
                 <x-input-label value="Alamat asal pengiriman (kecamatan)" />
-                <p class="mb-2 text-xs text-muted">Wajib diisi agar produk Anda bisa di-checkout. Ongkir dihitung dari sini.</p>
+                <p class="mb-2 text-xs text-muted-foreground">Wajib diisi agar produk Anda bisa di-checkout. Ongkir dihitung dari sini.</p>
                 @include('partials.destination-picker', ['idName' => 'origin_destination_id', 'labelName' => 'origin_label', 'idValue' => old('origin_destination_id', $user->origin_destination_id), 'labelValue' => old('origin_label', $user->origin_label)])
                 <x-input-error :messages="$errors->get('origin_destination_id')" />
             </div>
@@ -53,10 +53,10 @@
             </div>
         @endif
 
-        <div class="flex flex-wrap items-center gap-4 border-t border-slate-200 pt-5 dark:border-slate-700 sm:col-span-2">
+        <div class="flex flex-wrap items-center gap-4 border-t border-border pt-5 sm:col-span-2">
             <x-primary-button>Simpan perubahan</x-primary-button>
             @if (session('status') === 'profile-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)" class="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Perubahan tersimpan.</p>
+                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)" class="text-sm font-semibold text-success">Perubahan tersimpan.</p>
             @endif
         </div>
     </form>

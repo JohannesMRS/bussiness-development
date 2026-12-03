@@ -1,13 +1,15 @@
-# Fase 7 — Redesign minimalis monokrom ⬜
+# Fase 7 — Redesign URBANRA ✅
+
+> Arah visual diganti dari "monokrom" ke design-system URBANRA (`docs/design-system/`, hijau hutan). Spec: [../superpowers/specs/2026-12-03-fase7-redesign-design.md](../superpowers/specs/2026-12-03-fase7-redesign-design.md).
 
 ## Tujuan
-Tampilan estetik bergaya minimalis monokrom yang cocok untuk sepatu dan hoodie casual.
+Tampilan estetik URBANRA (hijau hutan, Archivo + Manrope) yang cocok untuk sepatu dan hoodie casual, ID/EN, aksesibel (kontras AA, fokus keyboard, target 44 px).
 
 ## Batasan
 **In scope**
-- Design token baru (hitam/putih/abu + satu aksen netral) untuk tema terang dan gelap. Mode gelap/terang yang ada dipertahankan.
-- Tipografi tegas (mis. Inter / Space Grotesk).
-- Landing baru: hero foto besar, "New Drop", kategori, produk unggulan.
+- Design token URBANRA untuk tema terang dan gelap (lihat `docs/design-system/`). Mode gelap/terang yang ada dipertahankan.
+- Tipografi: Archivo (judul) + Manrope (UI).
+- Landing baru: hero foto besar (opsi A), kategori, produk baru, banner kampanye, terlaris.
 - Restyle katalog, detail produk, keranjang, checkout, akun, login/register.
 - Mengganti semua copy bertema kampus di `lang/id` dan `lang/en`, termasuk halaman Tentang Kami.
 
@@ -16,13 +18,14 @@ Tampilan estetik bergaya minimalis monokrom yang cocok untuk sepatu dan hoodie c
 - Nama brand dan logo final (menunggu Q-04), sementara pakai placeholder.
 
 ## Checklist
-- [ ] Token warna + `tailwind.config.js`.
-- [ ] Komponen: product-card, badge, button, empty-state disesuaikan.
-- [ ] Halaman publik.
-- [ ] Halaman customer dan auth.
-- [ ] Dashboard admin dan seller (gaya fungsional).
-- [ ] Copy ID/EN.
-- [ ] Cek 375px dan desktop, terang dan gelap, `npm run build`.
+- [x] Token warna + `tailwind.config.js`.
+- [x] Komponen: product-card, badge, button, empty-state disesuaikan.
+- [x] Halaman publik.
+- [x] Halaman customer dan auth.
+- [x] Dashboard admin dan seller (gaya fungsional).
+- [x] Copy ID/EN.
+- [x] `npm run build`, tes kontras token (AA) di kedua tema, smoke HTTP pgsql (ID & EN).
+- [ ] Cek visual 375px–1440px, terang dan gelap, oleh user (I-38).
 
 ## Kriteria selesai
 - Tidak ada lagi warna atau copy bertema kampus. Lolos cek responsif dan kontras di kedua tema.

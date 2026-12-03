@@ -1,69 +1,56 @@
 @extends('layouts.public')
 
-@section('title', __('public.nav.about').' | Bussiness Development')
+@section('title', __('public.nav.about'))
 @section('meta_description', __('public.about.lead'))
 
 @section('content')
-    <section class="relative overflow-hidden bg-primary text-white dark:text-slate-950">
-        <div class="absolute -right-20 -top-24 h-80 w-80 rounded-full bg-accent/35 blur-3xl" aria-hidden="true"></div>
-        <div class="page-container relative py-16 sm:py-24">
-            <span class="inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white dark:border-slate-900/20 dark:bg-white/30 dark:text-slate-950">{{ __('public.about.eyebrow') }}</span>
-            <h1 class="mt-5 max-w-4xl font-display text-4xl font-bold leading-tight sm:text-6xl">{{ __('public.about.title') }}</h1>
-            <p class="mt-5 max-w-2xl text-base leading-8 text-white/80 dark:text-slate-900/80">{{ __('public.about.lead') }}</p>
+    <section class="page-container grid gap-10 pt-12 sm:pt-16 lg:grid-cols-[1.2fr_1fr] lg:items-end" aria-labelledby="about-title">
+        <div>
+            <p class="eyebrow">{{ __('public.about.eyebrow') }}</p>
+            <h1 id="about-title" class="mt-4 font-heading text-[clamp(2.5rem,6vw,5rem)] font-extrabold uppercase leading-[0.95] tracking-tight text-foreground">{{ __('public.about.title') }}</h1>
+            <p class="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">{{ __('public.about.lead') }}</p>
+        </div>
+        <div class="aspect-[4/5] overflow-hidden rounded-md bg-muted lg:aspect-[3/4]">
+            @include('partials.home.campaign-picture', ['position' => '50% 60%', 'alt' => __('public.about.photo_alt'), 'sizes' => '(min-width: 1024px) 40vw, 100vw'])
         </div>
     </section>
 
-    <section class="page-container grid gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_1fr] lg:items-center">
-        <div class="overflow-hidden rounded-[2rem] border border-slate-200 shadow-soft dark:border-slate-700" data-reveal>
-            <img src="{{ url('/images/about/team-placeholder.svg') }}" alt="{{ __('public.about.team_alt') }}" width="1200" height="760" loading="lazy" class="aspect-[1.5] w-full object-cover">
-        </div>
-        <div data-reveal>
-            <span class="eyebrow">{{ __('public.about.team_title') }}</span>
-            <h2 class="mt-4 font-display text-3xl font-bold text-ink">{{ __('public.about.team_title') }}</h2>
-            <p class="mt-3 text-sm leading-7 text-muted">{{ __('public.about.team_note') }}</p>
-            <div class="mt-7 grid gap-4 sm:grid-cols-2">
-                <article class="rounded-2xl border border-slate-200 bg-surface p-5 dark:border-slate-700">
-                    <span class="text-xs font-bold uppercase tracking-wider text-primary dark:text-blue-200">{{ __('public.about.vision_title') }}</span>
-                    <p class="mt-2 text-sm leading-6 text-muted">{{ __('public.about.vision_demo') }}</p>
-                </article>
-                <article class="rounded-2xl border border-slate-200 bg-surface p-5 dark:border-slate-700">
-                    <span class="text-xs font-bold uppercase tracking-wider text-primary dark:text-blue-200">{{ __('public.about.mission_title') }}</span>
-                    <p class="mt-2 text-sm leading-6 text-muted">{{ __('public.about.mission_demo') }}</p>
-                </article>
-            </div>
-        </div>
+    <section id="cara-belanja" class="page-container scroll-mt-24 pt-20 sm:pt-28" aria-labelledby="how-title">
+        <h2 id="how-title" class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ __('public.about.how_title') }}</h2>
+        <ol class="mt-8 grid gap-x-8 gap-y-10 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ([1, 2, 3, 4] as $step)
+                <li>
+                    <span class="font-heading text-sm font-bold tabular-nums text-muted-foreground" aria-hidden="true">0{{ $step }}</span>
+                    <h3 class="mt-2 font-sans text-lg font-semibold text-foreground">{{ __('public.about.how_'.$step.'_title') }}</h3>
+                    <p class="mt-2 leading-7 text-muted-foreground">{{ __('public.about.how_'.$step.'_body') }}</p>
+                </li>
+            @endforeach
+        </ol>
     </section>
 
-    <section class="bg-surface py-14 dark:bg-slate-900/40 sm:py-20" data-reveal>
-        <div class="page-container">
-            <div class="max-w-2xl">
-                <span class="eyebrow">{{ __('public.about.workflow_title') }}</span>
-                <h2 class="mt-4 font-display text-3xl font-bold text-ink sm:text-4xl">{{ __('public.about.workflow_title') }}</h2>
-            </div>
-            <ol class="mt-8 grid gap-4 md:grid-cols-3">
-                @foreach ([1, 2, 3] as $step)
-                    <li class="rounded-3xl border border-slate-200 bg-page p-6 dark:border-slate-700">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/30 font-black text-slate-950">0{{ $step }}</span>
-                        <p class="mt-4 text-sm leading-7 text-muted">{{ __('public.about.workflow_'.$step) }}</p>
-                    </li>
-                @endforeach
-            </ol>
-            <p class="mt-6 rounded-2xl border border-primary/15 bg-primary/5 p-5 text-sm font-medium leading-7 text-ink">{{ __('public.about.fee_note') }}</p>
-        </div>
-    </section>
-
-    <section class="page-container py-14 sm:py-20" data-reveal>
-        <div class="flex flex-col gap-6 rounded-[2rem] border border-slate-200 bg-surface p-6 shadow-card sm:p-9 lg:flex-row lg:items-center lg:justify-between dark:border-slate-700">
+    <section id="buka-toko" class="page-container scroll-mt-24 pt-20 sm:pt-28" aria-labelledby="store-title">
+        <div class="grid gap-8 rounded-md bg-deep px-6 py-10 text-white sm:px-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-14 lg:py-14">
             <div>
-                <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">{{ __('public.about.contact_title') }}</h2>
-                <p class="mt-2 max-w-2xl text-sm leading-7 text-muted">{{ __('public.about.contact_body') }}</p>
-                @if ($isDemoContact)
-                    <p class="mt-3 text-xs font-semibold text-amber-700 dark:text-amber-300">{{ __('public.common.demo_warning') }}</p>
-                @endif
+                <h2 id="store-title" class="font-heading text-[clamp(2rem,4vw,3.25rem)] font-extrabold uppercase leading-[0.95] tracking-tight">{{ __('public.about.store_title') }}</h2>
+                <p class="mt-4 max-w-md leading-7 text-white/85">{{ __('public.about.store_body') }}</p>
             </div>
-            @if ($adminWhatsappUrl)
-                <x-button :href="$adminWhatsappUrl" target="_blank" rel="noopener" variant="accent" class="shrink-0">{{ __('public.about.contact_button') }}</x-button>
-            @endif
+            <div>
+                <ul class="grid gap-3">
+                    @foreach ([1, 2, 3] as $point)
+                        <li class="flex gap-3 leading-7 text-white/90"><x-icon name="check" class="mt-1 h-5 w-5 text-sage" />{{ __('public.about.store_point_'.$point) }}</li>
+                    @endforeach
+                </ul>
+                <div class="mt-7">
+                    @if ($adminWhatsappUrl)
+                        <x-button :href="$adminWhatsappUrl" target="_blank" rel="noopener" variant="inverse">{{ __('public.about.contact_button') }}</x-button>
+                        @if ($isDemoContact)
+                            <p class="mt-3 text-sm text-white/80">{{ __('public.common.demo_warning') }}</p>
+                        @endif
+                    @else
+                        <p class="text-sm text-white/80">{{ __('public.about.contact_missing') }}</p>
+                    @endif
+                </div>
+            </div>
         </div>
     </section>
 @endsection

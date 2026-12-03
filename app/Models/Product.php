@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -96,6 +97,11 @@ class Product extends Model
         return $this->hasMany(Review::class);
     }
 
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     public function activeVariants(): HasMany
     {
         return $this->variants()->where('is_active', true);
@@ -141,6 +147,18 @@ class Product extends Model
     /**
      * Products with at least one active variant in stock, optionally narrowed to a size and/or colour.
      */
+    /**
+     * Everything a product card renders, in a fixed number of queries: relations, active variants (stock, swatches)
+     * and the visible-review rating as `rating_avg` / `rating_count`.
+     */
+    public function scopeWithCardData(Builder $query): Builder
+    {
+        return $query
+            ->with(['seller', 'category', 'brand', 'images', 'activeVariants'])
+            ->withAvg(['reviews as rating_avg' => fn (Builder $reviews) => $reviews->visible()], 'rating')
+            ->withCount(['reviews as rating_count' => fn (Builder $reviews) => $reviews->visible()]);
+    }
+
     public function scopeInStock(Builder $query, ?string $size = null, ?string $color = null): Builder
     {
         return $query->whereHas('variants', function (Builder $variantQuery) use ($size, $color): void {
@@ -182,6 +200,32 @@ class Product extends Model
     public function isOnSale(): bool
     {
         return $this->compare_at_price !== null && $this->compare_at_price > $this->price;
+    }
+
+    /**
+     * Distinct colours of the active variants, in order of appearance.
+     *
+     * @return Collection<int, array{label: string, hex: string|null}>
+     */
+    public function cardSwatches(): Collection
+    {
+        return $this->activeVariants
+            ->unique(fn (ProductVariant $variant): string => mb_strtolower($variant->color))
+            ->map(fn (ProductVariant $variant): array => ['label' => $variant->color, 'hex' => $variant->color_hex])
+            ->values();
+    }
+
+    /**
+     * The one badge a card shows: sold out, then sale, then new (created in the last 14 days).
+     */
+    public function cardBadge(): ?string
+    {
+        return match (true) {
+            $this->totalStock() === 0 => 'soldout',
+            $this->isOnSale() => 'sale',
+            $this->created_at !== null && $this->created_at->gte(now()->subDays(14)) => 'new',
+            default => null,
+        };
     }
 
     public function totalStock(): int

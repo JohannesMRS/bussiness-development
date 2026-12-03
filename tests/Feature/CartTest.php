@@ -25,7 +25,7 @@ class CartTest extends TestCase
         $item = CartItem::sole();
         $this->assertSame(3, $item->quantity);
         $this->assertNull($item->cart->user_id);
-        $this->get(route('cart.index'))->assertOk()->assertSee($variant->product->title)->assertSee('Keranjang (3)');
+        $this->get(route('cart.index'))->assertOk()->assertSee($variant->product->title)->assertSee(__('public.nav.cart_count', ['count' => 3]));
     }
 
     public function test_unavailable_variants_cannot_be_added(): void

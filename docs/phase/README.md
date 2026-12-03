@@ -1,6 +1,6 @@
 # Fase Pengerjaan
 
-Pivot: marketplace kampus → marketplace multi-seller **sepatu & hoodie casual**, gaya minimalis monokrom.
+Pivot: marketplace kampus → marketplace multi-seller **sepatu & hoodie casual**, gaya URBANRA (Modern Fashion Editorial × Minimalist Streetwear, hijau hutan; lihat `docs/design-system/`).
 
 Status: ⬜ belum · 🟡 berjalan · ✅ selesai
 
@@ -13,11 +13,11 @@ Status: ⬜ belum · 🟡 berjalan · ✅ selesai
 | 4 | Pembayaran (Midtrans sandbox) | ✅ | [phase-4-pembayaran.md](phase-4-pembayaran.md) |
 | 5 | Komisi, saldo, payout | ✅ | [phase-5-komisi-payout.md](phase-5-komisi-payout.md) |
 | 6 | Fitur belanja | ✅ | [phase-6-fitur-belanja.md](phase-6-fitur-belanja.md) |
-| 7 | Redesign minimalis monokrom | ⬜ | [phase-7-redesign.md](phase-7-redesign.md) |
+| 7 | Redesign URBANRA | ✅ (cek visual user: I-38) | [phase-7-redesign.md](phase-7-redesign.md) |
 | 8 | Dashboard | ✅ | [phase-8-dashboard.md](phase-8-dashboard.md) |
 
 ## Urutan kerja saat ini: logika dulu
-Rencana rinci: [logic-plan.md](logic-plan.md). Fase 7 (redesign) ditunda, dan Blade hanya dibuat fungsional.
+Rencana rinci: [logic-plan.md](logic-plan.md). Fase 7 (redesign URBANRA) dikerjakan setelah L1–L7 selesai.
 
 | Langkah logika | Mencakup fase | Status |
 |---|---|---|
@@ -40,7 +40,7 @@ Rencana rinci: [logic-plan.md](logic-plan.md). Fase 7 (redesign) ditunda, dan Bl
 | Fee seller | Fee listing dihapus, diganti komisi % per transaksi |
 | Order & ongkir | Satu pesanan per seller, ongkir via API (RajaOngkir) |
 | Produk | Varian ukuran + warna + stok, multi-gambar, size chart, diskon & voucher |
-| Gaya visual | Minimalis monokrom |
+| Gaya visual | URBANRA: editorial streetwear, hijau hutan + off-white (`docs/design-system/`) |
 | Komisi | 5% dari subtotal produk (tanpa ongkir), bisa diubah admin, disnapshot per order |
 | Batas bayar | 24 jam, lalu checkout expired dan stok kembali |
 | Auto selesai | 3 hari setelah `shipped` |
