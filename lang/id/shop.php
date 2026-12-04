@@ -64,6 +64,8 @@ return [
         'name' => 'Nama',
         'password_confirmation' => 'Ulangi kata sandi',
         'show_password' => 'Tampilkan kata sandi',
+        'stage_login' => 'Masuk.',
+        'stage_register' => 'Gabung.',
         'login_title' => 'Masuk',
         'login_lead' => 'Masuk untuk berbelanja, melacak pesanan, atau mengelola toko.',
         'remember' => 'Ingat saya',

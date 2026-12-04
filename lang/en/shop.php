@@ -64,6 +64,8 @@ return [
         'name' => 'Name',
         'password_confirmation' => 'Confirm password',
         'show_password' => 'Show password',
+        'stage_login' => 'Sign in.',
+        'stage_register' => 'Join.',
         'login_title' => 'Sign in',
         'login_lead' => 'Sign in to shop, track your orders or manage your store.',
         'remember' => 'Remember me',

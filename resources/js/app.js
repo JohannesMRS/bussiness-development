@@ -2,6 +2,7 @@
 
 import Alpine from 'alpinejs';
 import './motion';
+import './carousel';
 
 window.Alpine = Alpine;
 

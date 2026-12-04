@@ -1,8 +1,8 @@
 @section('title', __('shop.auth.register_title'))
+@section('stage_word', __('shop.auth.stage_register'))
 
 <x-guest-layout>
-    <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ __('shop.auth.register_title') }}</h1>
-    <p class="mt-2 text-sm leading-6 text-muted-foreground">{{ __('shop.auth.register_lead') }}</p>
+    <x-auth-heading :title="__('shop.auth.register_title')" :lead="__('shop.auth.register_lead')" />
 
     <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5">
         @csrf
@@ -33,5 +33,8 @@
         <x-button type="submit" size="lg" class="w-full">{{ __('shop.auth.register_submit') }}</x-button>
     </form>
 
-    <p class="mt-8 text-sm text-muted-foreground">{{ __('shop.auth.has_account') }} <a href="{{ route('login') }}" class="font-semibold text-foreground underline underline-offset-4">{{ __('shop.auth.login_link') }}</a></p>
+    <div class="mt-8 border-t border-border pt-6">
+        <p class="text-sm text-muted-foreground">{{ __('shop.auth.has_account') }}</p>
+        <x-button :href="route('login')" variant="outline" size="lg" class="mt-3 w-full border-2 border-foreground">{{ __('shop.auth.login_link') }}</x-button>
+    </div>
 </x-guest-layout>

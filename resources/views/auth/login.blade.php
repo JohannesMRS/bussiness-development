@@ -1,8 +1,8 @@
 @section('title', __('shop.auth.login_title'))
+@section('stage_word', __('shop.auth.stage_login'))
 
 <x-guest-layout>
-    <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ __('shop.auth.login_title') }}</h1>
-    <p class="mt-2 text-sm leading-6 text-muted-foreground">{{ __('shop.auth.login_lead') }}</p>
+    <x-auth-heading :title="__('shop.auth.login_title')" :lead="__('shop.auth.login_lead')" />
 
     <x-auth-session-status class="mt-6" :status="session('status')" />
 
@@ -28,5 +28,8 @@
         <x-button type="submit" size="lg" class="w-full">{{ __('shop.auth.login_submit') }}</x-button>
     </form>
 
-    <p class="mt-8 text-sm text-muted-foreground">{{ __('shop.auth.no_account') }} <a href="{{ route('register') }}" class="font-semibold text-foreground underline underline-offset-4">{{ __('shop.auth.register_link') }}</a></p>
+    <div class="mt-8 border-t border-border pt-6">
+        <p class="text-sm text-muted-foreground">{{ __('shop.auth.no_account') }}</p>
+        <x-button :href="route('register')" variant="outline" size="lg" class="mt-3 w-full border-2 border-foreground">{{ __('shop.auth.register_link') }}</x-button>
+    </div>
 </x-guest-layout>

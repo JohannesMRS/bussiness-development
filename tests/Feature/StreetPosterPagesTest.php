@@ -70,7 +70,7 @@ class StreetPosterPagesTest extends TestCase
     {
         $html = $this->get(route('login'))->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<div[^>]*class="[^"]*bg-lime[^"]*"[^>]*aria-hidden="true"/', $html);
+        $this->assertMatchesRegularExpression('/<aside[^>]*data-auth-stage[^>]*class="[^"]*bg-lime/', $html);
         $this->assertStringContainsString('images/campaign/model-960', $html);
     }
 }

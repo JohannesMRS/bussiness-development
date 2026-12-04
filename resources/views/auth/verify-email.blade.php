@@ -1,8 +1,7 @@
 @section('title', __('shop.auth.verify_title'))
 
 <x-guest-layout>
-    <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ __('shop.auth.verify_title') }}</h1>
-    <p class="mt-2 text-sm leading-6 text-muted-foreground">{{ __('shop.auth.verify_lead') }}</p>
+    <x-auth-heading :title="__('shop.auth.verify_title')" :lead="__('shop.auth.verify_lead')" />
 
     @if (session('status') == 'verification-link-sent')
         <x-auth-session-status class="mt-6" :status="__('shop.auth.verify_sent')" />

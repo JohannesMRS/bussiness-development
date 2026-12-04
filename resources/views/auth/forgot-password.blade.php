@@ -2,8 +2,7 @@
 @section('title', __('shop.auth.forgot_title'))
 
 <x-guest-layout>
-    <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ __('shop.auth.forgot_title') }}</h1>
-    <p class="mt-2 text-sm leading-6 text-muted-foreground">{{ __('shop.auth.forgot_lead') }}</p>
+    <x-auth-heading :title="__('shop.auth.forgot_title')" :lead="__('shop.auth.forgot_lead')" />
 
     <x-auth-session-status class="mt-6" :status="session('status')" />
 

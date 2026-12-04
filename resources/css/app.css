@@ -149,6 +149,21 @@
 	}
 }
 
+/* Hero carousel: slides are stacked; JS adds .is-ready and positions them with --offset. Without JS only the first shows. */
+[data-carousel]:not(.is-ready) [data-slide]:not(:first-child) {
+	display: none;
+}
+
+[data-carousel].is-ready [data-slide] {
+	transform: translateX(calc(var(--offset, 0) * 100%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-carousel].is-ready [data-slide] {
+		transition: transform 700ms var(--ease-out);
+	}
+}
+
 /* Scroll reveal: hidden only when scripts run (`js` class) and motion is allowed; resources/js/motion.js reveals. */
 @media (prefers-reduced-motion: no-preference) {
 	.js [data-reveal] > * {
@@ -168,6 +183,10 @@
 	html {
 		scroll-behavior: smooth;
 		-webkit-tap-highlight-color: transparent;
+	}
+
+	[hidden] {
+		display: none !important;
 	}
 
 	[x-cloak] {
@@ -244,6 +263,12 @@
 
 	.form-control {
 		@apply min-h-11 w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-base text-foreground transition-colors duration-150 placeholder:text-muted-foreground focus:border-ring focus:ring-ring sm:text-sm;
+	}
+
+	/* Auth forms: hard 2px frames so the fields match the poster pages. */
+	.auth-form .form-control {
+		border-width: 2px;
+		border-color: rgb(var(--foreground));
 	}
 
 	.dashboard-card {

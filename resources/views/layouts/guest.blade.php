@@ -39,7 +39,11 @@
                         </form>
                     </div>
                 </header>
-                <main id="main" class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+                {{-- Small screens keep the poster character with a Lime banner (the full stage is desktop only). --}}
+                <div data-auth-banner aria-hidden="true" class="relative -mx-4 mt-6 overflow-hidden bg-lime text-asphalt sm:-mx-10 lg:hidden">
+                    <p class="font-display px-4 py-3 text-[clamp(4rem,24vw,7rem)] sm:px-10">@yield('stage_word', __('public.brand.name'))</p>
+                </div>
+                <main id="main" class="auth-form mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
                     {{ $slot }}
                 </main>
                 <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center gap-2 self-start text-sm text-muted-foreground hover:text-foreground">
@@ -47,17 +51,25 @@
                     {{ __('shop.auth.back_home') }}
                 </a>
             </div>
-            {{-- Decorative panel, desktop only. --}}
-            <div class="hidden flex-col justify-between overflow-hidden bg-lime text-asphalt lg:flex" aria-hidden="true">
-                <div class="p-12">
-                    <p class="max-w-md font-heading text-4xl font-bold leading-tight">{{ __('shop.auth.side_title') }}</p>
-                    <p class="mt-4 max-w-md text-base leading-7">{{ __('shop.auth.side_body') }}</p>
-                </div>
-                <picture class="block h-[28rem] px-8">
-                    <source type="image/webp" srcset="{{ asset('images/campaign/model-640.webp') }} 640w, {{ asset('images/campaign/model-960.webp') }} 960w" sizes="40vw">
+            {{-- Poster stage, desktop only and purely decorative: giant word, outline echo, Warm White block, model on an Asphalt strip. --}}
+            <aside data-auth-stage aria-hidden="true" class="relative isolate hidden overflow-hidden bg-lime text-asphalt lg:block">
+                <p class="font-display absolute -start-[1vw] top-8 z-0 whitespace-nowrap text-[clamp(7rem,15vw,15rem)]">@yield('stage_word', __('public.brand.name'))</p>
+                <span class="font-display text-outline absolute -end-[2vw] bottom-[22%] z-0 whitespace-nowrap text-[clamp(5rem,11vw,10rem)]">{{ __('public.brand.name') }}</span>
+                <div data-auth-block class="absolute bottom-0 start-[28%] top-[36%] z-[5] w-[36%] bg-warm-white"></div>
+                <picture class="absolute bottom-[4.5rem] start-[20%] top-[24%] z-10 w-[52%]">
+                    <source type="image/webp" srcset="{{ asset('images/campaign/model-640.webp') }} 640w, {{ asset('images/campaign/model-960.webp') }} 960w" sizes="30vw">
                     <img src="{{ asset('images/campaign/model-960.png') }}" alt="" width="960" height="1553" loading="lazy" decoding="async" class="h-full w-full object-contain object-bottom">
                 </picture>
-            </div>
+                <div class="absolute bottom-24 start-10 z-20 max-w-[15rem]">
+                    <p class="text-base font-bold leading-6">{{ __('shop.auth.side_title') }}</p>
+                    <p class="mt-2 text-sm leading-6">{{ __('shop.auth.side_body') }}</p>
+                </div>
+                <ul class="frame absolute inset-x-0 bottom-0 z-20 grid grid-cols-3 gap-4 bg-background px-8 py-4 text-foreground">
+                    @foreach (['payment' => 'shield-check', 'shipping' => 'truck', 'tracking' => 'package'] as $key => $icon)
+                        <li class="flex items-center gap-2 text-xs font-semibold"><x-icon :name="$icon" class="h-5 w-5 shrink-0 text-primary" />{{ __('public.home.trust_'.$key.'_title') }}</li>
+                    @endforeach
+                </ul>
+            </aside>
         </div>
     </body>
 </html>
