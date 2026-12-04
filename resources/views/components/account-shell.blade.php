@@ -10,18 +10,18 @@
 @endphp
 <div class="page-container py-8 sm:py-12">
     <nav aria-label="{{ __('shop.account.nav_label') }}" class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <ul class="flex min-w-max gap-6 border-b border-border text-sm">
+        <ul class="flex min-w-max gap-1 border-b-2 border-foreground text-sm">
             @foreach ($tabs as $tab)
                 @php($active = request()->routeIs($tab['match']))
                 <li>
                     <a href="{{ route($tab['route']) }}" @if ($active) aria-current="page" @endif
-                        @class(['inline-flex min-h-11 items-center border-b-2 font-medium transition-colors', 'border-foreground text-foreground' => $active, 'border-transparent text-muted-foreground hover:text-foreground' => ! $active])>{{ $tab['label'] }}</a>
+                        @class(['inline-flex min-h-11 items-center px-4 font-semibold transition-colors', 'bg-lime text-asphalt' => $active, 'text-muted-foreground hover:bg-secondary hover:text-foreground' => ! $active])>{{ $tab['label'] }}</a>
                 </li>
             @endforeach
         </ul>
     </nav>
     <header class="mt-8 flex flex-wrap items-end justify-between gap-4">
-        <h1 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ $title }}</h1>
+        <h1 class="font-display text-[clamp(2.5rem,6vw,4.5rem)]">{{ $title }}</h1>
         {{ $actions }}
     </header>
     @if (session('status'))

@@ -4,12 +4,7 @@
 @section('meta_description', __('public.seller.directory_lead'))
 
 @section('content')
-    <section>
-        <div class="page-container pb-8 pt-12 sm:pt-16">
-            <h1 class="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ __('public.seller.directory_title') }}</h1>
-            <p class="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">{{ __('public.seller.directory_lead') }}</p>
-        </div>
-    </section>
+    <x-page-banner variant="asphalt" :title="__('public.seller.directory_title')">{{ __('public.seller.directory_lead') }}</x-page-banner>
     <section class="page-container pb-16 sm:pb-20">
         @if ($sellers->isEmpty())
             <x-empty-state :title="__('public.seller.empty_title')" :description="__('public.seller.empty_body')" />

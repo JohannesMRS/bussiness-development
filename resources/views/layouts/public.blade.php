@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@hasSection('title')@yield('title') — URBANRA @else URBANRA — {{ __('public.brand.description') }}@endif</title>
+    <title>@hasSection('title')@yield('title') — KLASO @else KLASO — {{ __('public.brand.description') }}@endif</title>
     <meta name="description" content="@yield('meta_description', __('public.brand.description'))">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ __('public.brand.name') }}">

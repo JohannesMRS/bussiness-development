@@ -135,3 +135,9 @@ Format tiap entri: tanggal, gejala, penyebab, solusi, status (🔴 terbuka / �
   - 4 baris itu dihapus persis lewat id, dalam satu transaksi, setelah dicek `created_at` dan tidak ada yang merujuknya
   - tes memakai frasa terlihat (`Retur`, `Pengembalian`, `returns`, `refund`)
 - **Pencegahan:** jangan memakai factory di tinker. Untuk memeriksa halaman, tulis tes (`RefreshDatabase`) atau `curl` ke `artisan serve`.
+
+
+## Hero homepage runtuh di layar lebar (2026-12-04)
+- **Gejala:** di ≥1024 px hero Lime tidak tampil; setelah header langsung strip nilai (tangkapan layar user).
+- **Penyebab:** di `lg` panggung dan blok CTA sama-sama `absolute`, sedangkan `<section data-hero>` tidak punya tinggi minimum, jadi tingginya 0. Terlewat sejak Fase 3 karena tes hanya memeriksa keberadaan elemen dan saya belum melihat halaman di browser (I-49).
+- **Perbaikan:** `lg:min-h-[min(calc(100svh-8.5rem),52rem)]` pada section; tes `test_hero_keeps_a_height_when_its_layers_are_absolutely_positioned` (RED dulu). Suite 294/294.

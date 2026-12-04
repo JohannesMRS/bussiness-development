@@ -23,7 +23,7 @@ class StorefrontLayoutTest extends TestCase
             ->assertOk()
             ->assertSee('href="#main"', false)
             ->assertSee('id="main"', false)
-            ->assertSee('URBANRA')
+            ->assertSee('KLASO')
             ->assertSee(route('catalog.index', ['category' => 'sneakers']), false)
             ->assertSee(route('catalog.index', ['category' => 'hoodie']), false);
     }

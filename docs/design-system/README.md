@@ -1,4 +1,4 @@
-# URBANRA Design System
+# KLASO Design System
 
 Design direction: **Experimental Streetwear × Fashion Editorial × Oversized Typography** ("Street Poster"): a Lime stage, an Asphalt frame, a Warm White shop floor.
 

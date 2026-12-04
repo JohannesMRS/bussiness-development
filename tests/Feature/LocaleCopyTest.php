@@ -44,7 +44,7 @@ class LocaleCopyTest extends TestCase
     public function test_english_locale_shows_english_copy(): void
     {
         $this->withSession(['locale' => 'en'])->get(route('home'))->assertOk()->assertSee('Shop Now')->assertSee('lang="en"', false);
-        $this->withSession(['locale' => 'en'])->get(route('about'))->assertOk()->assertSee('How shopping on URBANRA works');
+        $this->withSession(['locale' => 'en'])->get(route('about'))->assertOk()->assertSee('How shopping on KLASO works');
     }
 
     public function test_about_page_explains_how_to_shop_and_how_to_open_a_store(): void

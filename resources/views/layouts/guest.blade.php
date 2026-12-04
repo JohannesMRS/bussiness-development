@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex">
 
-        <title>@hasSection('title')@yield('title') — URBANRA @else URBANRA @endif</title>
+        <title>@hasSection('title')@yield('title') — KLASO @else KLASO @endif</title>
 
         <script>
             (() => {

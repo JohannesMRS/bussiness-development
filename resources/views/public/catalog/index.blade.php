@@ -10,12 +10,12 @@
 @section('meta_description', __('public.catalog.lead'))
 
 @section('content')
+    <x-page-banner variant="lime" :title="$activeCategory?->name ?? __('public.catalog.title')" :echo="__('public.brand.name')">
+        <span aria-live="polite">{{ trans_choice('public.catalog.count', $products->total(), ['count' => $products->total()]) }}</span>
+    </x-page-banner>
+
     <div class="page-container pt-8 sm:pt-12" x-data="{ filtersOpen: false }" @keydown.escape.window="filtersOpen = false">
-        <header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-            <div>
-                <h1 class="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ $activeCategory?->name ?? __('public.catalog.title') }}</h1>
-                <p class="mt-2 text-sm text-muted-foreground" aria-live="polite">{{ trans_choice('public.catalog.count', $products->total(), ['count' => $products->total()]) }}</p>
-            </div>
+        <header class="flex flex-wrap items-end justify-end gap-4 border-b border-border pb-6">
             <div class="flex w-full items-center gap-2 sm:w-auto">
                 <x-button variant="outline" class="flex-1 lg:hidden" @click="filtersOpen = true" aria-controls="catalog-filter-panel" ::aria-expanded="filtersOpen.toString()">
                     <x-icon name="filter" class="h-4 w-4" />

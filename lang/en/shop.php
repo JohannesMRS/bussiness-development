@@ -68,7 +68,7 @@ return [
         'login_lead' => 'Sign in to shop, track your orders or manage your store.',
         'remember' => 'Remember me',
         'login_submit' => 'Sign in',
-        'no_account' => 'New to URBANRA?',
+        'no_account' => 'New to KLASO?',
         'register_link' => 'Create an account',
         'register_title' => 'Create account',
         'register_lead' => 'Sign up to keep your bag, check out and track your orders.',

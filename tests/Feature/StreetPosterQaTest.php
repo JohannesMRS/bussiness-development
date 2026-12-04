@@ -67,9 +67,54 @@ class StreetPosterQaTest extends TestCase
         $html = $this->get(route('home'))->assertOk()->getContent();
         preg_match('/<section data-hero.*?<\/section>/s', $html, $hero);
 
-        // Only the outline echo is a hidden text layer (icons are hidden SVGs); CTA and lead stay outside it.
-        $this->assertSame(1, preg_match_all('/<(?!svg)[a-z]+[^>]*aria-hidden="true"/', $hero[0]));
-        $this->assertStringContainsString(__('public.home.cta'), $hero[0]);
+        // Decorative layers (outline echoes, colour block) are aria-hidden and hold no links, buttons or images.
+        preg_match_all('/<(?!svg)([a-z]+)[^>]*aria-hidden="true"[^>]*>(.*?)<\/\1>/s', $hero[0], $hidden, PREG_SET_ORDER);
+        $this->assertGreaterThanOrEqual(3, count($hidden));
+
+        foreach ($hidden as $layer) {
+            $this->assertDoesNotMatchRegularExpression('/<(a|button|img|input)\b/', $layer[2], 'Essential content sits inside a hidden decorative layer.');
+        }
+
+        $this->assertStringContainsString(__('public.home.cta'), preg_replace('/<([a-z]+)[^>]*aria-hidden="true"[^>]*>.*?<\/\1>/s', '', $hero[0]));
         $this->assertStringNotContainsString('group-hover', $hero[0]);
+    }
+
+    public function test_hero_keeps_a_height_when_its_layers_are_absolutely_positioned(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        preg_match('/<section data-hero[^>]*class="([^"]*)"/', $html, $section);
+
+        // On lg the stage and the CTA block are both absolute, so only the section itself can give the hero a height.
+        $this->assertMatchesRegularExpression('/lg:min-h-\[min\(calc\(100svh/', $section[1]);
+    }
+
+    public function test_hero_depth_comes_from_a_flat_block_and_repeated_outline_words(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        preg_match('/<section data-hero.*?<\/section>/s', $html, $hero);
+
+        // The model measured fine on light colours only (docs/design-system/photography.md): the block behind it is Warm White, never Asphalt.
+        $this->assertMatchesRegularExpression('/<div[^>]*data-hero-block[^>]*class="[^"]*bg-warm-white|<div[^>]*class="[^"]*bg-warm-white[^"]*"[^>]*data-hero-block/', $hero[0]);
+        $this->assertStringNotContainsString('bg-asphalt', substr($hero[0], 0, (int) strpos($hero[0], 'data-hero-model')));
+        $this->assertGreaterThanOrEqual(2, substr_count($hero[0], 'text-outline'));
+        $this->assertLessThan(strpos($hero[0], 'data-hero-model'), strpos($hero[0], 'data-hero-block'), 'The block sits behind the model.');
+        $this->assertStringNotContainsString('gradient', $hero[0]);
+    }
+
+    public function test_the_brand_is_called_klaso_everywhere_users_can_see_it(): void
+    {
+        $hits = [];
+        $paths = [resource_path('views'), base_path('lang'), resource_path('css'), resource_path('js')];
+
+        foreach ($paths as $path) {
+            foreach (File::allFiles($path) as $file) {
+                if (stripos(File::get($file->getPathname()), 'urbanra') !== false) {
+                    $hits[] = str_replace(base_path().'/', '', $file->getPathname());
+                }
+            }
+        }
+
+        $this->assertSame([], $hits, 'The brand name is KLASO.');
+        $this->get(route('home'))->assertOk()->assertSee('KLASO')->assertDontSee('URBANRA');
     }
 }

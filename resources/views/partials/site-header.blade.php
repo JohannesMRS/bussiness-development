@@ -40,7 +40,7 @@
             <x-icon name="menu" />
         </x-button>
 
-        <a href="{{ route('home') }}" class="font-display text-2xl text-foreground lg:text-3xl">URBANRA</a>
+        <a href="{{ route('home') }}" class="font-display text-2xl text-foreground lg:text-3xl">KLASO</a>
 
         <nav aria-label="{{ __('public.nav.main') }}" class="ms-6 hidden h-full items-center gap-6 lg:flex">
             @foreach ($navItems as $item)
@@ -88,7 +88,7 @@
         <div x-ref="drawer" @keydown.tab="trap($event)" x-show="open" x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full"
             class="relative flex h-full w-[min(22rem,88vw)] flex-col overflow-y-auto bg-background px-4 pb-6">
             <div class="flex h-16 items-center justify-between">
-                <span class="font-display text-2xl">URBANRA</span>
+                <span class="font-display text-2xl">KLASO</span>
                 <x-button size="icon" variant="ghost" x-ref="closeMenu" @click="toggle(false)" aria-label="{{ __('public.nav.close_menu') }}"><x-icon name="close" /></x-button>
             </div>
             <form method="GET" action="{{ route('catalog.index') }}" role="search" class="relative mt-2">

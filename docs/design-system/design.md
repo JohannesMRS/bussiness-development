@@ -1,7 +1,7 @@
 # Design Direction
 
 ## Brand experience
-URBANRA is a multi-seller marketplace for sneakers and hoodies. It should feel like a contemporary streetwear label's campaign poster that happens to sell things: loud at the front door, calm where money changes hands.
+KLASO is a multi-seller marketplace for sneakers and hoodies. It should feel like a contemporary streetwear label's campaign poster that happens to sell things: loud at the front door, calm where money changes hands.
 
 ## Main style
 **Experimental Streetwear × Fashion Editorial × Oversized Typography**, named **"Street Poster"**.
@@ -27,6 +27,7 @@ This evolves the previous "Modern Fashion Editorial × Minimalist Streetwear" di
 - Lime hero stage with two giant condensed words (ID "SIAP KE" + "JALAN.", EN "STREET" + "READY.").
 - One cut-out model planted on the Asphalt value strip below.
 - CTA lower-left (Asphalt button, Lime label), honest proof line from real data.
+- Depth without decoration: a repeated outline word (brand name, top-right) and one flat Warm White block behind the model (never Asphalt: the model disappears on it). No gradients, stickers or noise.
 - Asphalt value strip, asymmetric category doors, product grids on Warm White, campaign interlude, Asphalt footer with giant wordmark.
 
 See `layout.md` for the full order and `photography.md` for the asset rules.
@@ -42,6 +43,23 @@ See `layout.md` for the full order and `photography.md` for the asset rules.
 | Product detail | Low | Hover/focus only |
 | Cart | Minimal | None |
 | Checkout | Minimal | None; no announcement bar; no animation |
+
+## Page identities
+Every storefront page has its own character, built from the same parts (display type, Lime blocks, Asphalt frame) but never the same composition. Layered type and parallax stay on Homepage/About; the others use static composition only (no motion).
+
+| Page | Identity |
+|---|---|
+| Homepage | Lime stage, layered words, model on Asphalt strip |
+| About | Display title on Warm White, model in a framed 4:5 box |
+| Catalog | Lime banner (`x-page-banner lime`) with title, count and outline brand echo |
+| Store directory | Asphalt banner (`x-page-banner asphalt`), Lime title, flat Lime side bar |
+| Store page | Store name highlighted by a Lime marker (`data-page-banner="marker"`) |
+| Product detail | Gallery on a hard Lime offset block (desktop only) |
+| Cart | Display title with a Lime item-count badge |
+| Checkout | Minimal chrome, no decoration, no motion |
+| Account | Display title, "locker" tabs: active tab is a Lime block under a heavy rule |
+| Login / Register | Lime side stage with the cut-out |
+| 404 | Lime banner with outline "404" echo |
 
 ## Avoid
 - Stickers, badges stuck on photos, marquee/ticker tape, noise or grain overlays.

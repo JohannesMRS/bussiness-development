@@ -1,7 +1,7 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
-/** URBANRA tokens live in resources/css/app.css; this file only maps them to Tailwind names (docs/design-system). */
+/** KLASO tokens live in resources/css/app.css; this file only maps them to Tailwind names (docs/design-system). */
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */

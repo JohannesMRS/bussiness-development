@@ -1,7 +1,7 @@
 <footer class="frame mt-24 bg-background text-foreground">
     <div class="page-container grid gap-10 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
-            <a href="{{ route('home') }}" class="font-display text-4xl">URBANRA</a>
+            <a href="{{ route('home') }}" class="font-display text-4xl">KLASO</a>
             <p class="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">{{ __('public.footer.tagline') }}</p>
         </div>
         @foreach ([
@@ -44,6 +44,6 @@
         </div>
     </div>
     <div data-footer-wordmark aria-hidden="true" class="select-none overflow-hidden border-t border-border">
-        <p class="font-display -mb-[0.16em] whitespace-nowrap text-center text-[clamp(4rem,22vw,20rem)] text-card">URBANRA</p>
+        <p class="font-display -mb-[0.16em] whitespace-nowrap text-center text-[clamp(5rem,32vw,28rem)] text-card">KLASO</p>
     </div>
 </footer>

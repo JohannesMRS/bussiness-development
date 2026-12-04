@@ -49,7 +49,7 @@ Large asymmetric panel (7/5 columns) for Sneakers / Hoodies with the newest prod
 Asphalt strip with four honest facts (secure payment, automatic shipping, trackable order, local stores). Static, no marquee. Doubles as the floor the model stands on.
 
 ### FooterWordmark
-Giant URBANRA wordmark cropped at the bottom of the Asphalt footer. Decorative (`aria-hidden`); real links sit above it.
+Giant KLASO wordmark cropped at the bottom of the Asphalt footer. Decorative (`aria-hidden`); real links sit above it.
 
 ## Commerce components
 

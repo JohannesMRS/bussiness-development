@@ -8,7 +8,7 @@
 @section('content')
     {{-- Street Poster hero (docs/design-system/design.md, layout.md): Lime stage, two giant condensed words behind one cut-out model, CTA lower-left.
          The h1 reads in full; the outline word is a decorative echo. The model stands on the Asphalt value strip below. --}}
-    <section data-hero class="relative isolate overflow-hidden bg-lime text-asphalt" aria-labelledby="hero-title">
+    <section data-hero class="relative isolate overflow-hidden bg-lime text-asphalt lg:min-h-[min(calc(100svh-8.5rem),52rem)]" aria-labelledby="hero-title">
         <div class="relative h-[30rem] sm:h-[38rem] lg:absolute lg:inset-0 lg:h-auto" data-hero-stage>
             <div class="absolute inset-0 z-0" data-parallax data-parallax-x="-5">
                 <h1 id="hero-title" class="hero-rise font-display absolute -start-[1.5vw] top-4 whitespace-nowrap text-[clamp(6rem,22vw,22rem)] lg:top-6">{{ __('public.home.title_a') }}<span class="sr-only"> {{ __('public.home.title_b') }}</span></h1>
@@ -16,6 +16,10 @@
             <span aria-hidden="true" data-parallax data-parallax-x="5" style="--hero-delay: 120ms" class="hero-rise font-display text-outline absolute -end-[1.5vw] top-[9.5rem] z-0 whitespace-nowrap text-[clamp(5rem,18vw,18rem)] sm:top-[12rem] lg:top-auto lg:bottom-[22%]">
                 {{ __('public.home.title_b') }}
             </span>
+            {{-- Decorative depth (aria-hidden, no content): a repeated outline word and a flat Warm White block behind the model.
+                 The block is light on purpose: the model measured fine on light colours only (docs/design-system/photography.md). --}}
+            <span aria-hidden="true" class="font-display text-outline absolute -end-[2vw] top-3 z-0 hidden select-none whitespace-nowrap text-[clamp(3rem,9vw,9rem)] sm:block lg:top-5">{{ __('public.brand.name') }}</span>
+            <div aria-hidden="true" data-hero-block class="absolute bottom-0 end-[10%] start-[26%] top-[10rem] z-[5] bg-warm-white lg:end-auto lg:start-[50%] lg:top-[14%] lg:w-[24%]"></div>
             <div class="absolute inset-x-0 bottom-0 top-[7rem] z-10 start-[8%] lg:start-[44%] lg:top-10 lg:w-[34%] lg:max-w-[34rem]" data-hero-model data-parallax data-parallax-y="-3">
                 <div class="hero-fade h-full" style="--hero-delay: 240ms">
                 @include('partials.home.campaign-picture', ['name' => 'model', 'widths' => [640, 960, 1280, 1600], 'fallback' => 960, 'ratio' => [960, 1553], 'fit' => 'object-contain', 'position' => '50% 100%', 'alt' => __('public.home.hero_alt'), 'sizes' => '(min-width: 1024px) 34vw, 70vw', 'priority' => true])
@@ -61,13 +65,18 @@
         <x-section-heading id="categories-title" :title="__('public.home.categories_heading')" />
         <div data-reveal class="mt-6 grid gap-4 md:grid-cols-12 md:items-end">
             @foreach ($categoryEntries as $entry)
-                <a href="{{ $entry['url'] }}" class="group relative block bg-muted {{ $loop->first ? 'md:col-span-7' : 'md:col-span-5' }}">
+                <div class="relative isolate {{ $loop->first ? 'md:col-span-7' : 'md:col-span-5' }}">
+                    @if ($loop->first)
+                        <div aria-hidden="true" data-door-block class="absolute inset-0 -z-10 hidden translate-x-3 translate-y-3 bg-lime md:block"></div>
+                    @endif
+                <a href="{{ $entry['url'] }}" class="group relative block bg-muted">
                     <img src="{{ $entry['image'] }}" alt="" width="800" height="1000" loading="lazy" decoding="async" class="w-full object-cover {{ $loop->first ? 'aspect-[4/5] md:aspect-[5/6]' : 'aspect-[4/5] md:aspect-[4/5]' }}">
                     <span class="absolute bottom-0 start-0 flex max-w-full flex-col gap-1 bg-background px-5 py-4 text-foreground">
                         <span class="font-display text-[clamp(2.5rem,6vw,5rem)]">{{ $entry['label'] }}</span>
                         <span class="inline-flex items-center gap-1 text-sm font-semibold group-hover:underline">{{ __('public.home.category_cta', ['name' => $entry['label']]) }}<x-icon name="arrow-right" class="h-4 w-4" /></span>
                     </span>
                 </a>
+                </div>
             @endforeach
         </div>
     </section>
@@ -105,27 +114,31 @@
                     <div class="mt-8"><x-button :href="$invite === 'register' ? route('register') : route('sellers.index')">{{ __('public.home.'.$invite.'_cta') }}</x-button></div>
                 @endif
             </div>
-            <div class="aspect-[3/2] md:min-h-[24rem]">
+            <div class="relative isolate aspect-[3/2] md:min-h-[24rem]">
+                <div aria-hidden="true" data-interlude-block class="absolute inset-x-[12%] bottom-0 top-[18%] -z-10 bg-lime"></div>
                 @include('partials.home.campaign-picture', ['fit' => 'object-contain', 'position' => '50% 100%', 'alt' => __('public.home.interlude_alt'), 'sizes' => '(min-width: 768px) 50vw, 100vw'])
             </div>
         </div>
     </section>
 
-    <section class="page-container pt-16 sm:pt-24" aria-labelledby="best-title">
-        <x-section-heading id="best-title" :title="__('public.home.best_heading')" :href="route('catalog.index')" :link-label="__('public.common.view_all')" />
-        @include('partials.home.product-grid', ['products' => $bestSellers->take(4)])
+    {{-- Asphalt band: the same frame as header and footer, so the page alternates Lime / cream / Asphalt. --}}
+    <section data-band="asphalt" class="frame mt-16 bg-background pb-16 pt-12 text-foreground sm:mt-24 sm:pb-24 sm:pt-16" aria-labelledby="best-title">
+        <div class="page-container">
+            <x-section-heading id="best-title" class="[&_h2]:text-primary" :title="__('public.home.best_heading')" :href="route('catalog.index')" :link-label="__('public.common.view_all')" />
+            @include('partials.home.product-grid', ['products' => $bestSellers->take(4)])
+        </div>
     </section>
 
     <section class="page-container pt-16 sm:pt-24" aria-labelledby="story-title">
-        <div class="grid gap-10 border-t border-border pt-12 md:grid-cols-2">
+        <div class="grid gap-10 border-t-[6px] border-foreground pt-12 md:grid-cols-2">
             <div>
-                <h2 id="story-title" class="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ __('public.home.story_heading') }}</h2>
+                <h2 id="story-title" class="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1.05]"><span class="bg-lime px-2 text-asphalt [box-decoration-break:clone]">{{ __('public.home.story_heading') }}</span></h2>
                 <p class="mt-4 max-w-prose leading-7 text-muted-foreground">{{ __('public.home.story_body') }}</p>
             </div>
-            <div class="rounded-lg bg-secondary p-6 sm:p-8">
-                <h2 class="font-heading text-2xl font-bold text-secondary-foreground">{{ __('public.home.seller_heading') }}</h2>
-                <p class="mt-3 leading-7 text-secondary-foreground">{{ __('public.home.seller_body') }}</p>
-                <div class="mt-6"><x-button :href="route('about').'#buka-toko'" variant="outline">{{ __('public.home.seller_cta') }}</x-button></div>
+            <div data-seller-block class="bg-lime p-6 text-asphalt sm:p-8">
+                <h2 class="font-display text-[clamp(2rem,4vw,3rem)]">{{ __('public.home.seller_heading') }}</h2>
+                <p class="mt-3 leading-7">{{ __('public.home.seller_body') }}</p>
+                <div class="mt-6"><x-button :href="route('about').'#buka-toko'" variant="stage">{{ __('public.home.seller_cta') }}</x-button></div>
             </div>
         </div>
     </section>

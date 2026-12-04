@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="page-container py-8 sm:py-12">
-        <header class="border-b border-border pb-6">
-            <h1 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ __('shop.cart.title') }}</h1>
+        <header data-page-banner="count" class="border-b border-border pb-6">
+            <h1 class="font-display flex items-center gap-4 text-[clamp(2.75rem,7vw,5rem)]">{{ __('shop.cart.title') }}<span data-cart-count aria-hidden="true" class="bg-lime px-3 py-1 text-[0.5em] leading-none text-asphalt">{{ $items->sum('quantity') }}</span></h1>
             <p class="mt-2 text-sm text-muted-foreground">{{ trans_choice('shop.cart.count', $items->sum('quantity'), ['count' => $items->sum('quantity')]) }}</p>
         </header>
 

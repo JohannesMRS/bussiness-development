@@ -12,7 +12,7 @@ Treat this folder as the source of truth for the store's visual design and UI be
 ## During implementation
 - Follow `design.md`, `colors.md`, `typography.md`, `photography.md`, `motion.md`, `components.md`, `layout.md`, `ux-guidelines.md`.
 - Use semantic tokens; palette primitives (`asphalt`, `warm-white`, `lime`, `graphite`, `signal`) only for hero, header, footer.
-- **Experiments (layered/oversized type, parallax) only on Homepage and About.** Shop, product, cart and checkout stay calm; checkout has no motion and no announcement bar.
+- **Layered type and parallax only on Homepage and About.** Other pages get their own static identity (see `design.md` "Page identities"); never reuse the same composition on two pages. Checkout has no decoration, no motion and no announcement bar.
 - **Never put essential information (names, prices, sizes, buttons, voucher codes) in a decorative, cropped, outlined or `aria-hidden` layer.**
 - Lime is never text, icon or line on a light surface.
 - Radius: 0.25rem for controls, 0 for photo frames. No pills.

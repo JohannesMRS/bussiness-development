@@ -5,6 +5,34 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-04 — Identitas per halaman (Street Poster di semua halaman)
+
+Atas permintaan user: gaya diterapkan ke semua halaman toko, masing-masing dengan ciri sendiri. Komponen baru `x-page-banner` (varian `lime` dan `asphalt`) plus komposisi khusus: katalog (banner Lime + gema outline), direktori toko (banner Asphalt + bilah Lime), halaman toko (penanda Lime pada nama), detail produk (galeri di atas blok Lime offset), keranjang (badge jumlah Lime), akun (judul display + tab "locker"), 404 (panggung Lime). Checkout tetap minimal. Tanpa gerak baru di halaman belanja. Tes dulu (RED 8), **303/303 hijau**, Pint bersih, build OK, smoke 200. Belum dilihat di browser. Tabel identitas ada di `docs/design-system/design.md`.
+
+**File berubah:** `components/page-banner` (baru), `public/catalog/index`, `public/sellers/index|show`, `public/cart/index`, `partials/product/gallery`, `components/account-shell`, `errors/404`, `StreetPosterPageIdentityTest`, `docs/design-system/design.md`, `claude-instructions.md`
+
+## 2026-12-04 — Perbaikan: hero tidak muncul di layar lebar
+
+Lihat `docs/error.md`. Section hero diberi tinggi minimum di `lg`; tes regresi ditambah. 294/294 hijau, build OK. Perlu dikonfirmasi user di browser.
+
+**File berubah:** `public/home.blade.php`, `StreetPosterQaTest`, `docs/error.md`
+
+## 2026-12-04 — Hero: kedalaman latar (blok datar + kata outline ulang)
+
+Atas permintaan user (latar terasa polos): ditambah satu blok datar **Warm White** di belakang model dan satu kata outline "KLASO" di kanan-atas, keduanya `aria-hidden` dan tanpa konten. Blok sengaja terang karena model hilang di atas Asphalt (terukur di Fase 0). Dites dulu (RED 2), **293/293 hijau**, Pint bersih, build OK. Posisi belum dilihat di browser; cek di 768–1100 px (I-49).
+
+**File berubah:** `public/home.blade.php`, `StreetPosterQaTest`, `docs/design-system/design.md`
+
+## 2026-12-04 — Branch dan nama brand: URBANRA → KLASO
+
+- Working tree ternyata berada di branch `redesign` tanpa pekerjaan Fase 9 (commit `aa70550` ada di `main`). Atas pilihan user, `main` di-merge ke `redesign` (fast-forward); pekerjaan lanjutan di `redesign`.
+- Nama brand diganti jadi **KLASO** di views, lang (ID/EN), CSS, config Tailwind, tes, dan `docs/design-system/`. Dites lebih dulu (RED 2 + tes baru `test_the_brand_is_called_klaso_everywhere_users_can_see_it`), **292/292 hijau**, Pint bersih, build OK. Wordmark footer diperbesar (`clamp(5rem,32vw,28rem)`) karena kata kini 5 huruf.
+- Catatan riwayat (`progress.md`, `issue.md`, `phase/*`, `docs/superpowers/*`) sengaja **tidak** ditulis ulang: istilah "URBANRA" di sana adalah catatan masa lalu. `.env` (`APP_NAME=Laravel`) tidak disentuh.
+
+**File berubah:** views, `lang/{id,en}`, `resources/css/app.css`, `tailwind.config.js`, `docs/design-system/*`, `LocaleCopyTest`, `StorefrontLayoutTest`, `StreetPosterQaTest`
+
+---
+
 ## 2026-12-04 — About: foto hero diganti ke model.png
 
 Atas permintaan user (tangkapan layar halaman Tentang). Tes diperbarui lebih dulu; suite hijau, build OK.

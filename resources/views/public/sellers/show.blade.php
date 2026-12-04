@@ -6,7 +6,7 @@
 @section('content')
     <section class="page-container pt-8 sm:pt-12">
         <a href="{{ route('sellers.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><x-icon name="chevron-left" class="h-4 w-4" />{{ __('public.nav.sellers') }}</a>
-        <div class="mt-4 flex flex-col gap-6 border-b border-border pb-10 sm:flex-row sm:items-center">
+        <div data-page-banner="marker" class="mt-4 flex flex-col gap-6 border-b border-border pb-10 sm:flex-row sm:items-center">
             @if ($seller->avatar_url)
                 <img src="{{ $seller->avatar_url }}" alt="{{ __('public.seller.avatar_alt', ['name' => $seller->bussiness_name ?: $seller->name]) }}" width="112" height="112" loading="lazy" class="h-24 w-24 shrink-0 rounded-full object-cover sm:h-28 sm:w-28">
             @else
@@ -14,7 +14,7 @@
             @endif
             <div class="min-w-0 flex-1">
                 <p class="eyebrow">{{ __('public.seller.business') }}</p>
-                <h1 class="mt-2 break-words text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ $seller->bussiness_name ?: $seller->name }}</h1>
+                <h1 class="font-display mt-3 break-words text-[clamp(2.75rem,8vw,6rem)] leading-[1.05]"><span class="bg-lime px-2 text-asphalt [box-decoration-break:clone]">{{ $seller->bussiness_name ?: $seller->name }}</span></h1>
                 @if ($seller->bussiness_description)
                     <p class="mt-3 max-w-2xl leading-7 text-muted-foreground">{{ $seller->bussiness_description }}</p>
                 @endif

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * URBANRA "Street Poster" tokens (docs/design-system/colors.md). Values are RGB channels so Tailwind can apply /alpha.
+ * KLASO "Street Poster" tokens (docs/design-system/colors.md). Values are RGB channels so Tailwind can apply /alpha.
  * Contrast of every pair is enforced by tests/Unit/DesignTokenContrastTest.php.
  * Lime lives on dark; black lives on light: never use --lime as text or line on a light surface.
  */
