@@ -5,7 +5,94 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
-## 2026-12-04 — Revisi landing dengan skill ui-ux-pro-max (feedback "AI slop") 🟡 (menunggu cek visual)
+## 2026-12-04 — About: foto hero diganti ke model.png
+
+Atas permintaan user (tangkapan layar halaman Tentang). Tes diperbarui lebih dulu; suite hijau, build OK.
+
+**File berubah:** `public/about.blade.php`, `StreetPosterPagesTest`, `LocaleCopyTest`
+
+---
+
+## 2026-12-04 — Fase 9 / Fase 6: QA ✅ otomatis, 🟡 manual menunggu user
+
+Ditambah tes kontras bingkai Asphalt dan `StreetPosterQaTest` (gambar punya ukuran + alt, tanpa `vh`/`h-screen`, tanpa teks Lime di permukaan terang, hero tidak menyembunyikan CTA). Temuan: `min-h-screen` dan `65vh` diganti `dvh`/`svh`. **291/291 hijau**, Pint bersih, build OK. Daftar cek manual: [phase/phase-9-qa.md](phase/phase-9-qa.md) (I-51).
+
+**File berubah:** `tests/Feature/StreetPosterQaTest.php`, `tests/Unit/DesignTokenContrastTest.php`, `layouts/app|guest`, `errors/404`, `docs/phase/phase-9-qa.md`
+
+## 2026-12-04 — Fase 9 / Fase 5: halaman belanja ✅ (berhenti di akhir fase)
+
+Bingkai foto radius 0, checkout dengan header sederhana (tanpa announcement bar, navigasi, footer, gerak), kode voucher Lime di announcement bar, About dengan judul display, panel auth Lime dengan cut-out. TDD: RED lalu **279/279 hijau**, Pint bersih, build OK, smoke 200. Belum dilihat di browser. Detail: [phase/phase-9-street-poster.md](phase/phase-9-street-poster.md).
+
+**File berubah:** `components/product-card`, `partials/product/gallery`, `partials/site-header`, `partials/checkout-header` (baru), `layouts/public|guest`, `customer/checkout/show`, `public/about`, `StorefrontComposer`, `lang/{id,en}/shop.php`, `StreetPosterPagesTest`, `StorefrontLayoutTest`
+
+## 2026-12-04 — Fase 9 / Fase 4: motion native ✅ (berhenti di akhir fase)
+
+Modul `motion.js` (reveal + parallax, tanpa library) dan CSS entrance hero; semuanya hanya aktif saat gerak diizinkan, final-state tanpa JS/reduced-motion, tidak ada hook di katalog/keranjang/checkout. TDD: RED lalu **274/274 hijau**, Pint bersih, build OK, smoke 200. Gerak belum dilihat di browser (I-50). Detail: [phase/phase-9-street-poster.md](phase/phase-9-street-poster.md).
+
+**File berubah:** `resources/js/motion.js`, `resources/js/app.js`, `resources/css/app.css`, `layouts/public`, `public/home`, `partials/home/product-grid`, `MotionFoundationTest`
+
+## 2026-12-04 — Fase 9 / Fase 3: hero Lime dan homepage statis ✅ (berhenti di akhir fase)
+
+`media:campaign` mendapat `--trim`/`--widths`/`--fallback-width` (TDD), `model.png` diproses jadi WebP responsif (1280 px = 131 KB). Homepage dibangun ulang: hero Lime dengan dua kata raksasa dan model cut-out, strip nilai Asphalt, pintu kategori asimetris, interlude Warm White dengan foto trio, wordmark raksasa di footer. **268/268 hijau**, Pint bersih, build OK, smoke 200. Komposisi belum dilihat di browser (I-49). Detail: [phase/phase-9-street-poster.md](phase/phase-9-street-poster.md).
+
+**File berubah:** `app/Console/Commands/BuildCampaignImages.php`, `public/images/campaign/model-*`, `resources/views/public/home.blade.php`, `partials/home/campaign-picture`, `partials/site-footer`, `resources/css/app.css`, `lang/{id,en}/public.php`, `HomePageTest`, `BuildCampaignImagesTest`
+
+## 2026-12-04 — Fase 9 / Fase 2: token, font, bingkai Asphalt ✅ (berhenti di akhir fase)
+
+Palet Street Poster kini aktif di seluruh situs (terang dan gelap); header, announcement bar, dan footer jadi bingkai Asphalt yang sama di dua tema. Font Archivo (condensed lewat sumbu lebar) dan Manrope di-host sendiri. TDD: 8 tes RED, lalu **262/262 hijau**, Pint bersih, `npm run build` OK, smoke `/`, `/tentang-kami`, `/login`, `/register`, `/keranjang` 200. Detail: [phase/phase-9-street-poster.md](phase/phase-9-street-poster.md). Catatan terbuka: I-48.
+
+**File berubah:** `resources/css/app.css`, `tailwind.config.js`, `package.json`/`package-lock.json`, `public/fonts/*`, komponen `button`/`badge`, `partials/site-header|site-footer`, `layouts/public|guest`, `public/home|about`, `admin/index`, tes `StreetPosterFoundationTest`, `NoLegacyStylesTest`
+
+## 2026-12-04 — Fase 9 / Fase 1: dokumen design-system Street Poster ✅ (berhenti di akhir fase)
+
+User memilih **Archivo condensed** dan **latar Lime**. Hanya dokumen dan satu tes yang berubah; **tidak ada kode situs**. Detail: [phase/phase-9-street-poster.md](phase/phase-9-street-poster.md).
+
+- Direvisi 9 file di `docs/design-system/`; baru `photography.md` dan `motion.md`.
+- `DesignTokenContrastTest` ditulis dulu: RED (10 gagal karena token belum ada di `app.css`), hijau di Fase 2.
+- Asumsi bawaan (belum dijawab user): hex Lime, kata hero, radius.
+
+**File berubah:** `docs/design-system/*`, `tests/Unit/DesignTokenContrastTest.php`, `docs/phase/*`, `docs/issue.md`, `docs/progress.md`
+
+## 2026-12-04 — Fase 9 / Fase 0: validasi arah "Street Poster" ✅ (menunggu keputusan user)
+
+Rencana disetujui user (analisis arah baru: Experimental Streetwear × Fashion Editorial × Oversized Typography). Fase 0 hanya validasi; **tidak ada kode situs yang berubah**. Detail: [phase/phase-9-street-poster.md](phase/phase-9-street-poster.md).
+
+- Aset baru `public/images/model.png` diukur (seluruh piksel subjek terhadap 6 kandidat latar). Hero Asphalt gugur karena jaket hitam menghilang (49% piksel <1,5:1); latar Lime dan Warm White 0%.
+- Koreksi atas rencana: foto trio `casualmodel.png` juga lebih cocok di Warm White (6%) daripada Asphalt (32%), jadi interlude trio tidak boleh di Asphalt.
+- Archivo berhasil diverifikasi punya sumbu lebar (wdth 62–125); Tailwind 3 yang aktif (plugin v4 di `package.json` tak terpakai).
+- Foto hero dipangkas 3079×4982, WebP 960 px = 95 KB (anggaran 180 KB aman).
+- Maket statis di scratchpad (`/tmp/claude-1000/s/311193402182/scratchpad/mock/index.html`): 3 font, 3 latar, mobile, tabel kontras. Belum dilihat di browser oleh saya (tidak ada pratinjau otomatis).
+- Satu insiden kecil: pengukuran 4 titik awal pada trio meleset (titik jatuh di area gelap); diganti pengukuran seluruh piksel.
+
+**File berubah:** `docs/phase/phase-9-street-poster.md` (baru), `docs/phase/README.md`, `docs/progress.md`, `docs/issue.md`
+
+## 2026-12-04 — Revisi UI mengikuti design-system + ui-ux-pro-max (toko profesional) 🟡 (menunggu cek visual)
+
+Rencana: `~/.claude/plans/…` (disetujui user). Acuan: `docs/design-system/` (sumber kebenaran) + skill `.claude/skills/ui-ux-pro-max` (pola Hero-Centric, Exaggerated Minimalism untuk hero, Minimalism & Swiss untuk halaman belanja). Keputusan user: **sudut kembali ke design-system** (`--radius: 0.625rem`, tanpa pill), beranda mengikuti `layout.md` dengan elemen konversi ringkas, cakupan seluruh halaman toko. Menggantikan entri bento di bawahnya.
+
+- **Sudut:** `--radius: 0.625rem`; mapping `DEFAULT: 'var(--radius)'` dihapus dari `tailwind.config.js`. `rounded-full` dikembalikan hanya untuk avatar toko/inisial dan titik kecil. Tes baru `NoLegacyStylesTest::test_radius_follows_the_design_system_and_no_pills` (tombol dan badge tidak boleh pill).
+- **Announcement bar** (semua halaman toko, `bg-deep`, satu baris): voucher yang benar-benar bisa dipakai (`Voucher::usableNow()`, scope `running()`), selain itu "Ongkir dihitung otomatis · Pembayaran aman via Midtrans". Data dari `StorefrontComposer::announcement()`.
+- **Beranda** (urutan `layout.md`):
+  - hero editorial `bg-deep` dengan satu judul kapital "Siap ke jalan.", baris diskon jujur, satu CTA utama, dan foto `casualmodel` menempel di tepi bawah
+  - strip nilai 4 item (teks polos, tanpa kotak)
+  - pintu kategori
+  - Baru masuk
+  - banner kampanye editorial (voucher aktif → ajakan daftar untuk guest → jelajahi toko)
+  - Terlaris (4 produk)
+  - cerita brand dan ajakan buka toko
+  - bukti "N produk dari M toko lokal" hanya tampil bila ada produk
+- **Kartu produk:** tanpa border, foto 4:5 `rounded-lg`, badge di kiri atas, hati wishlist kanan atas, nama `font-medium`, harga `tabular-nums`; kapital pada brand dan badge dihapus.
+- **Sapuan halaman lain:**
+  - kelas `.eyebrow` jadi label kecil sentence case
+  - eyebrow dibuang di Katalog, Tentang, dan Daftar toko
+  - judul Tentang tidak lagi kapital
+  - judul kolom footer dan legenda filter sentence case
+  - sidebar filter katalog `sticky`
+  - detail produk mendapat 3 baris info (pembayaran aman, ongkir, resi) di bawah tombol; tidak ada klaim retur
+- Tes baru: announcement bar (StorefrontLayoutTest), garis bukti beranda (HomePageTest), info detail produk (ProductDetailPageTest), radius (NoLegacyStylesTest).
+- Hasil: suite **245/245**, Pint bersih, build sukses, smoke pgsql `/`, `/katalog`, detail produk, `/keranjang`, `/tentang-kami`, `/penjual`, `/login`, `/register` semua 200.
+
+## 2026-12-04 — (digantikan) Revisi landing dengan skill ui-ux-pro-max (feedback "AI slop") 🟡 (menunggu cek visual)
 
 Acuan: skill `.claude/skills/ui-ux-pro-max`. Hasil `--design-system` dan `--domain style/landing/ux`, plus `--stack html-tailwind`, dipakai sebagai daftar periksa. Arah yang dipilih: **Minimalism & Swiss Style × Bento Grid Showcase**: radius 0, tanpa bayangan/gradien, satu aksen, satu CTA utama, hierarki lewat ukuran dan jarak. Palet/font usulan skill (oranye, Rubik) **tidak** dipakai karena bertentangan dengan design-system URBANRA.
 

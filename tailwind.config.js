@@ -34,9 +34,11 @@ export default {
                 border: token('border'),
                 input: token('input'),
                 ring: token('ring'),
-                forest: token('brand-forest'),
-                deep: token('brand-deep'),
-                sage: token('brand-sage'),
+                asphalt: token('asphalt'),
+                'warm-white': token('warm-white'),
+                lime: token('lime'),
+                graphite: token('graphite'),
+                signal: token('signal'),
             },
             borderRadius: {
                 sm: 'calc(var(--radius) * 0.6)',
@@ -45,7 +47,7 @@ export default {
                 xl: 'calc(var(--radius) * 1.4)',
             },
             boxShadow: {
-                popover: '0 8px 24px -12px rgb(32 37 34 / 0.25)',
+                popover: '0 8px 24px -12px rgb(15 17 16 / 0.25)',
             },
         },
     },

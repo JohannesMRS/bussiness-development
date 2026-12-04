@@ -12,11 +12,18 @@
 @endphp
 <a href="#main" class="sr-only z-50 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ __('public.nav.skip') }}</a>
 
-<aside data-announcement aria-label="{{ __('public.announcement.label') }}" class="bg-deep text-white">
-    <p class="page-container py-2 text-center text-sm">{{ implode(' · ', $announcement) }}</p>
+<aside data-announcement aria-label="{{ __('public.announcement.label') }}" class="frame bg-background text-foreground">
+    @php
+        // Both sides are escaped first, so the voucher code can be highlighted (Lime on Asphalt) without opening an injection path.
+        $announcementHtml = e(implode(' · ', $announcement));
+        if ($announcementCode) {
+            $announcementHtml = str_replace(e($announcementCode), '<strong data-announcement-code class="font-bold text-primary">'.e($announcementCode).'</strong>', $announcementHtml);
+        }
+    @endphp
+    <p class="page-container py-2 text-center text-sm">{!! $announcementHtml !!}</p>
 </aside>
 
-<header class="sticky top-0 z-40 border-b border-border bg-background"
+<header class="frame sticky top-0 z-40 border-b border-border bg-background text-foreground"
     x-data="{
         open: false,
         toggle(value) { this.open = value; document.body.classList.toggle('overflow-hidden', value); if (value) { this.$nextTick(() => this.$refs.closeMenu.focus()); } else { this.$refs.openMenu.focus(); } },
@@ -33,7 +40,7 @@
             <x-icon name="menu" />
         </x-button>
 
-        <a href="{{ route('home') }}" class="font-heading text-xl font-extrabold uppercase tracking-tight text-foreground lg:text-2xl">URBANRA</a>
+        <a href="{{ route('home') }}" class="font-display text-2xl text-foreground lg:text-3xl">URBANRA</a>
 
         <nav aria-label="{{ __('public.nav.main') }}" class="ms-6 hidden h-full items-center gap-6 lg:flex">
             @foreach ($navItems as $item)
@@ -77,11 +84,11 @@
 
     {{-- Mobile drawer --}}
     <div x-show="open" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="{{ __('public.nav.main') }}" id="mobile-menu">
-        <div class="absolute inset-0 bg-foreground/50" x-show="open" x-transition.opacity.duration.200ms @click="toggle(false)" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-asphalt/60" x-show="open" x-transition.opacity.duration.200ms @click="toggle(false)" aria-hidden="true"></div>
         <div x-ref="drawer" @keydown.tab="trap($event)" x-show="open" x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full"
             class="relative flex h-full w-[min(22rem,88vw)] flex-col overflow-y-auto bg-background px-4 pb-6">
             <div class="flex h-16 items-center justify-between">
-                <span class="font-heading text-xl font-extrabold uppercase tracking-tight">URBANRA</span>
+                <span class="font-display text-2xl">URBANRA</span>
                 <x-button size="icon" variant="ghost" x-ref="closeMenu" @click="toggle(false)" aria-label="{{ __('public.nav.close_menu') }}"><x-icon name="close" /></x-button>
             </div>
             <form method="GET" action="{{ route('catalog.index') }}" role="search" class="relative mt-2">

@@ -6,8 +6,7 @@
 @section('content')
     <section>
         <div class="page-container pb-8 pt-12 sm:pt-16">
-            <p class="eyebrow">{{ __('public.seller.directory_eyebrow') }}</p>
-            <h1 class="mt-3 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{{ __('public.seller.directory_title') }}</h1>
+            <h1 class="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{{ __('public.seller.directory_title') }}</h1>
             <p class="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">{{ __('public.seller.directory_lead') }}</p>
         </div>
     </section>

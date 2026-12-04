@@ -120,6 +120,15 @@
         </form>
     @endif
 
+    <ul class="grid gap-3 text-sm">
+        @foreach (['payment' => 'shield-check', 'shipping' => 'truck', 'tracking' => 'package'] as $key => $icon)
+            <li class="flex items-center gap-3 text-muted-foreground">
+                <x-icon :name="$icon" class="h-5 w-5 text-primary" />
+                <span><span class="font-medium text-foreground">{{ __('public.home.trust_'.$key.'_title') }}</span> · {{ __('public.home.trust_'.$key.'_body') }}</span>
+            </li>
+        @endforeach
+    </ul>
+
     <div class="divide-y divide-border border-y border-border">
         @if ($sizeChart = $product->resolvedSizeChart())
             <details class="group py-4">

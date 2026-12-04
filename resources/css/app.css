@@ -1,66 +1,167 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
- * URBANRA tokens (docs/design-system). Values are RGB channels so Tailwind can apply /alpha.
- * Deviations from docs/design-system/theme.css, required for WCAG AA (tests/Unit/DesignTokenContrastTest.php):
- * light muted-foreground #747B76 -> #666D68; dark destructive-foreground #FFFFFF -> #17251F; success tokens added.
+ * URBANRA "Street Poster" tokens (docs/design-system/colors.md). Values are RGB channels so Tailwind can apply /alpha.
+ * Contrast of every pair is enforced by tests/Unit/DesignTokenContrastTest.php.
+ * Lime lives on dark; black lives on light: never use --lime as text or line on a light surface.
  */
+@font-face {
+	font-family: 'Archivo';
+	font-style: normal;
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+	src: url('/fonts/archivo-latin-var.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Manrope';
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url('/fonts/manrope-latin-var.woff2') format('woff2');
+}
+
 :root {
 	color-scheme: light;
-	--radius: 0.625rem;
-	--background: 245 244 239; /* #F5F4EF */
-	--foreground: 32 37 34; /* #202522 */
+	--radius: 0.25rem;
+	--asphalt: 15 17 16; /* #0F1110 */
+	--warm-white: 244 242 236; /* #F4F2EC */
+	--lime: 200 240 60; /* #C8F03C */
+	--graphite: 43 47 44; /* #2B2F2C */
+	--signal: 47 91 255; /* #2F5BFF, functional only: ring, links, info */
+	--background: 244 242 236; /* warm-white */
+	--foreground: 15 17 16; /* asphalt */
 	--card: 255 255 255; /* #FFFFFF */
-	--card-foreground: 32 37 34; /* #202522 */
-	--popover: 255 255 255; /* #FFFFFF */
-	--popover-foreground: 32 37 34; /* #202522 */
-	--primary: 36 76 61; /* #244C3D */
-	--primary-foreground: 255 255 255; /* #FFFFFF */
-	--secondary: 232 238 232; /* #E8EEE8 */
-	--secondary-foreground: 24 56 46; /* #18382E */
-	--muted: 239 240 235; /* #EFF0EB */
-	--muted-foreground: 102 109 104; /* #666D68 */
-	--accent: 228 236 229; /* #E4ECE5 */
-	--accent-foreground: 24 56 46; /* #18382E */
+	--card-foreground: 15 17 16;
+	--popover: 255 255 255;
+	--popover-foreground: 15 17 16;
+	--primary: 15 17 16; /* asphalt */
+	--primary-foreground: 244 242 236; /* warm-white */
+	--secondary: 233 231 223; /* #E9E7DF */
+	--secondary-foreground: 15 17 16;
+	--muted: 239 237 229; /* #EFEDE5 */
+	--muted-foreground: 95 100 95; /* #5F645F */
+	--accent: 200 240 60; /* lime */
+	--accent-foreground: 15 17 16;
 	--destructive: 180 35 24; /* #B42318 */
-	--destructive-foreground: 255 255 255; /* #FFFFFF */
+	--destructive-foreground: 255 255 255;
 	--success: 40 115 77; /* #28734D */
-	--success-foreground: 255 255 255; /* #FFFFFF */
-	--border: 228 231 226; /* #E4E7E2 */
-	--input: 215 221 215; /* #D7DDD7 */
-	--ring: 85 124 103; /* #557C67 */
-	--brand-forest: 36 76 61; /* #244C3D */
-	--brand-deep: 24 56 46; /* #18382E */
-	--brand-sage: 142 173 150; /* #8EAD96 */
+	--success-foreground: 255 255 255;
+	--border: 217 214 203; /* #D9D6CB */
+	--input: 207 203 190; /* #CFCBBE */
+	--ring: 47 91 255; /* signal */
 }
 
 .dark {
 	color-scheme: dark;
-	--background: 23 37 31; /* #17251F */
-	--foreground: 245 244 239; /* #F5F4EF */
-	--card: 32 53 43; /* #20352B */
-	--card-foreground: 245 244 239; /* #F5F4EF */
-	--popover: 32 53 43; /* #20352B */
-	--popover-foreground: 245 244 239; /* #F5F4EF */
-	--primary: 169 196 174; /* #A9C4AE */
-	--primary-foreground: 24 56 46; /* #18382E */
-	--secondary: 44 67 55; /* #2C4337 */
-	--secondary-foreground: 245 244 239; /* #F5F4EF */
-	--muted: 38 58 48; /* #263A30 */
-	--muted-foreground: 178 189 180; /* #B2BDB4 */
-	--accent: 48 72 58; /* #30483A */
-	--accent-foreground: 245 244 239; /* #F5F4EF */
+	--signal: 127 163 255; /* #7FA3FF */
+	--background: 15 17 16; /* asphalt */
+	--foreground: 244 242 236; /* warm-white */
+	--card: 43 47 44; /* graphite */
+	--card-foreground: 244 242 236;
+	--popover: 43 47 44;
+	--popover-foreground: 244 242 236;
+	--primary: 200 240 60; /* lime */
+	--primary-foreground: 15 17 16;
+	--secondary: 28 32 29; /* #1C201D */
+	--secondary-foreground: 244 242 236;
+	--muted: 28 32 29;
+	--muted-foreground: 169 175 169; /* #A9AFA9 */
+	--accent: 200 240 60;
+	--accent-foreground: 15 17 16;
 	--destructive: 224 107 97; /* #E06B61 */
-	--destructive-foreground: 23 37 31; /* #17251F */
+	--destructive-foreground: 23 37 31;
 	--success: 127 194 155; /* #7FC29B */
-	--success-foreground: 23 37 31; /* #17251F */
-	--border: 58 80 68; /* #3A5044 */
-	--input: 58 80 68; /* #3A5044 */
-	--ring: 169 196 174; /* #A9C4AE */
+	--success-foreground: 23 37 31;
+	--border: 58 63 59; /* #3A3F3B */
+	--input: 58 63 59;
+	--ring: 127 163 255; /* signal (dark) */
+}
+
+/* The Asphalt frame (announcement bar, header, footer) looks the same in both themes: it re-maps the semantic tokens. */
+.frame {
+	color-scheme: dark;
+	--signal: 127 163 255;
+	--background: 15 17 16;
+	--foreground: 244 242 236;
+	--card: 43 47 44;
+	--card-foreground: 244 242 236;
+	--primary: 200 240 60;
+	--primary-foreground: 15 17 16;
+	--secondary: 43 47 44;
+	--secondary-foreground: 244 242 236;
+	--muted: 28 32 29;
+	--muted-foreground: 169 175 169;
+	--accent: 43 47 44;
+	--accent-foreground: 244 242 236;
+	--border: 58 63 59;
+	--input: 58 63 59;
+	--ring: 127 163 255;
+}
+
+/* Motion tokens (docs/design-system/motion.md). */
+:root {
+	--motion-fast: 150ms;
+	--motion-base: 200ms;
+	--motion-reveal: 560ms;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in: cubic-bezier(0.4, 0, 1, 1);
+	--stagger: 40ms;
+}
+
+@keyframes hero-rise {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+		clip-path: inset(0 0 100% 0);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+		clip-path: inset(-10% -10% -10% -10%);
+	}
+}
+
+@keyframes hero-fade {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Hero entrance: CSS only, so the headline never waits for a script. Final state is the default. */
+@media (prefers-reduced-motion: no-preference) {
+	.hero-rise {
+		animation: hero-rise var(--motion-reveal) var(--ease-out) var(--hero-delay, 0ms) both;
+	}
+
+	.hero-fade {
+		animation: hero-fade var(--motion-reveal) var(--ease-out) var(--hero-delay, 0ms) both;
+	}
+}
+
+/* Scroll reveal: hidden only when scripts run (`js` class) and motion is allowed; resources/js/motion.js reveals. */
+@media (prefers-reduced-motion: no-preference) {
+	.js [data-reveal] > * {
+		opacity: 0;
+		transform: translateY(16px);
+		transition: opacity var(--motion-reveal) var(--ease-out), transform var(--motion-reveal) var(--ease-out);
+		transition-delay: calc(var(--i, 0) * var(--stagger));
+	}
+
+	.js [data-reveal].is-revealed > * {
+		opacity: 1;
+		transform: none;
+	}
 }
 
 @layer base {
@@ -113,6 +214,28 @@
 @layer components {
 	.page-container {
 		@apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+	}
+
+	/* Campaign display type (docs/design-system/typography.md): only for Homepage/About stage moments and the wordmark. */
+	.font-display {
+		font-family: 'Archivo', theme('fontFamily.sans');
+		font-stretch: 68%;
+		font-weight: 900;
+		text-transform: uppercase;
+		letter-spacing: -0.01em;
+		line-height: 0.88;
+	}
+
+	/* Hollow display word: decorative echo only, always aria-hidden (docs/design-system/typography.md). */
+	.text-outline {
+		color: transparent;
+		-webkit-text-stroke: 2px rgb(var(--asphalt));
+	}
+
+	@media (min-width: 1024px) {
+		.text-outline {
+			-webkit-text-stroke-width: 3px;
+		}
 	}
 
 	.eyebrow {

@@ -1,76 +1,90 @@
 /*
- * URBANRA theme reference for Tailwind CSS v4 + shadcn/ui.
- * Merge into the existing global stylesheet after checking project setup.
- * If the project uses Tailwind v3, adapt the token mapping for that version.
+ * URBANRA "Street Poster" token reference.
+ *
+ * REFERENCE ONLY: written for Tailwind CSS v4 + shadcn/ui naming. This project runs Tailwind 3.4
+ * with RGB-channel variables in resources/css/app.css, mapped in tailwind.config.js, and no shadcn/ui.
+ * Copy the VALUES into app.css (as "R G B" channels); do not import this file.
+ * Neutrals marked (verify) must pass tests/Unit/DesignTokenContrastTest.php before shipping.
  */
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;            /* controls; photo frames use 0 */
 
-  --background: #F5F4EF;
-  --foreground: #202522;
+  /* Palette primitives */
+  --asphalt: #0F1110;
+  --warm-white: #F4F2EC;
+  --lime: #C8F03C;              /* lives on dark; never text/line on warm-white */
+  --graphite: #2B2F2C;
+  --signal: #2F5BFF;            /* functional only: ring, links, info */
+
+  /* Semantic tokens: light */
+  --background: var(--warm-white);
+  --foreground: var(--asphalt);
   --card: #FFFFFF;
-  --card-foreground: #202522;
+  --card-foreground: var(--asphalt);
   --popover: #FFFFFF;
-  --popover-foreground: #202522;
+  --popover-foreground: var(--asphalt);
 
-  --primary: #244C3D;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E8EEE8;
-  --secondary-foreground: #18382E;
-  --muted: #EFF0EB;
-  --muted-foreground: #747B76;
-  --accent: #E4ECE5;
-  --accent-foreground: #18382E;
+  --primary: var(--asphalt);
+  --primary-foreground: var(--warm-white);
+  --secondary: #E9E7DF;         /* (verify) */
+  --secondary-foreground: var(--asphalt);
+  --muted: #EFEDE5;             /* (verify) */
+  --muted-foreground: #5F645F;  /* (verify) >= 4.5:1 on background, card, muted */
+  --accent: var(--lime);
+  --accent-foreground: var(--asphalt);
 
   --destructive: #B42318;
   --destructive-foreground: #FFFFFF;
-  --border: #E4E7E2;
-  --input: #D7DDD7;
-  --ring: #557C67;
+  --success: #28734D;
+  --success-foreground: #FFFFFF;
+  --border: #D9D6CB;
+  --input: #CFCBBE;
+  --ring: var(--signal);
 
-  /* Brand-specific tokens */
-  --brand-forest: #244C3D;
-  --brand-deep: #18382E;
-  --brand-sage: #8EAD96;
-  --brand-off-white: #F5F4EF;
-  --brand-charcoal: #202522;
-  --brand-muted: #747B76;
-
-  --font-heading: "Archivo", sans-serif;
+  --font-heading: "Archivo", sans-serif;   /* display uses the condensed instance (wdth ~62-75, wght 800-900) */
   --font-body: "Manrope", sans-serif;
 }
 
 .dark {
-  --background: #17251F;
-  --foreground: #F5F4EF;
-  --card: #20352B;
-  --card-foreground: #F5F4EF;
-  --popover: #20352B;
-  --popover-foreground: #F5F4EF;
+  --signal: #7FA3FF;
 
-  --primary: #A9C4AE;
-  --primary-foreground: #18382E;
-  --secondary: #2C4337;
-  --secondary-foreground: #F5F4EF;
-  --muted: #263A30;
-  --muted-foreground: #B2BDB4;
-  --accent: #30483A;
-  --accent-foreground: #F5F4EF;
+  --background: var(--asphalt);
+  --foreground: var(--warm-white);
+  --card: var(--graphite);
+  --card-foreground: var(--warm-white);
+  --popover: var(--graphite);
+  --popover-foreground: var(--warm-white);
+
+  --primary: var(--lime);
+  --primary-foreground: var(--asphalt);
+  --secondary: #1C201D;         /* (verify) */
+  --secondary-foreground: var(--warm-white);
+  --muted: #1C201D;             /* (verify) */
+  --muted-foreground: #A9AFA9;  /* (verify) */
+  --accent: var(--lime);
+  --accent-foreground: var(--asphalt);
 
   --destructive: #E06B61;
-  --destructive-foreground: #FFFFFF;
-  --border: #3A5044;
-  --input: #3A5044;
-  --ring: #A9C4AE;
+  --destructive-foreground: #17251F;
+  --success: #7FC29B;
+  --success-foreground: #17251F;
+  --border: #3A3F3B;
+  --input: #3A3F3B;
+  --ring: var(--signal);
 }
 
+/* Tailwind v4 mapping (reference). In this project the same mapping lives in tailwind.config.js via token('name'). */
 @theme inline {
+  --color-asphalt: var(--asphalt);
+  --color-warm-white: var(--warm-white);
+  --color-lime: var(--lime);
+  --color-graphite: var(--graphite);
+  --color-signal: var(--signal);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -87,6 +101,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -94,11 +110,9 @@
   --font-heading: var(--font-heading);
   --font-sans: var(--font-body);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: 0;
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
 @layer base {

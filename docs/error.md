@@ -122,3 +122,16 @@ Format tiap entri: tanggal, gejala, penyebab, solusi, status (🔴 terbuka / �
 - **Gejala:** tes `BuildCampaignImagesTest` mengharapkan piksel transparan penuh (alpha 127), tapi WebP hasil skala memberi 126.
 - **Penyebab:** interpolasi `imagescale` dan kompresi WebP lossy membulatkan alpha di tepi.
 - **Perbaikan:** tes memakai ambang ≥120 (praktis transparan) dengan komentar. Kode tidak diubah, karena hasil visualnya tetap transparan.
+
+## #19 — `tinker --execute` memakai database dev, dan `assertDontSee('retur')` ikut cocok dengan `return` ✅
+- **Tanggal:** 2026-12-04
+- **Gejala:**
+  - saat mencari kata di HTML halaman lewat `php artisan tinker`, `Product::factory()->create()` menyisipkan 4 baris uji di database dev `bd`: 1 produk, 1 varian, 1 kategori, 1 penjual faker
+  - tes "tanpa klaim retur" gagal padahal halaman tidak menyebut retur
+- **Penyebab:**
+  - tinker memakai koneksi default (`pgsql`), bukan database tes
+  - `retur` adalah substring dari `return` di skrip Alpine halaman
+- **Solusi:**
+  - 4 baris itu dihapus persis lewat id, dalam satu transaksi, setelah dicek `created_at` dan tidak ada yang merujuknya
+  - tes memakai frasa terlihat (`Retur`, `Pengembalian`, `returns`, `refund`)
+- **Pencegahan:** jangan memakai factory di tinker. Untuk memeriksa halaman, tulis tes (`RefreshDatabase`) atau `curl` ke `artisan serve`.

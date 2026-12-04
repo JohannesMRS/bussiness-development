@@ -3,7 +3,7 @@
 @php
     $variantClasses = match ($variant) {
         'new' => 'bg-primary text-primary-foreground',
-        'sale' => 'bg-deep text-white dark:bg-primary dark:text-primary-foreground',
+        'sale' => 'bg-lime text-asphalt',
         'soldout' => 'border border-input bg-card text-muted-foreground',
         'success' => 'bg-success text-success-foreground',
         'danger', 'destructive' => 'bg-destructive text-destructive-foreground',

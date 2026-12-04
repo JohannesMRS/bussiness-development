@@ -17,6 +17,7 @@
         <link rel="canonical" href="@yield('canonical')">
     @endif
     <script>
+        document.documentElement.classList.add('js');
         (() => {
             try {
                 const savedTheme = localStorage.getItem('theme');
@@ -27,16 +28,23 @@
             }
         })();
     </script>
+    <link rel="preload" href="{{ asset('fonts/archivo-latin-var.woff2') }}" as="font" type="font/woff2" crossorigin>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
 <body class="min-h-dvh bg-background font-sans text-foreground antialiased">
-    @include('partials.site-header')
+    @hasSection('minimal_chrome')
+        @include('partials.checkout-header')
+    @else
+        @include('partials.site-header')
+    @endif
 
     <main id="main" tabindex="-1" class="focus:outline-none">
         @yield('content')
     </main>
 
-    @include('partials.site-footer')
+    @sectionMissing('minimal_chrome')
+        @include('partials.site-footer')
+    @endif
 </body>
 </html>

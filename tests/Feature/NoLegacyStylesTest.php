@@ -27,7 +27,7 @@ class NoLegacyStylesTest extends TestCase
     public function test_radius_follows_the_design_system_and_no_pills(): void
     {
         $css = File::get(resource_path('css/app.css'));
-        $this->assertMatchesRegularExpression('/--radius:\s*0\.625rem\s*;/', $css, 'Radius comes from docs/design-system/theme.css.');
+        $this->assertMatchesRegularExpression('/--radius:\s*0\.25rem\s*;/', $css, 'Radius comes from docs/design-system/theme.css.');
         $this->assertStringNotContainsString("DEFAULT: 'var(--radius)'", File::get(base_path('tailwind.config.js')));
 
         // rounded-full is only for circles: colour swatches, avatars/initials and tiny count/status dots. Never pill-shaped buttons or chips.

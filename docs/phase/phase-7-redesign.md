@@ -25,7 +25,7 @@ Tampilan estetik URBANRA (hijau hutan, Archivo + Manrope) yang cocok untuk sepat
 - [x] Dashboard admin dan seller (gaya fungsional).
 - [x] Copy ID/EN.
 - [x] `npm run build`, tes kontras token (AA) di kedua tema, smoke HTTP pgsql (ID & EN).
-- [x] Lanjutan 2026-12-04: landing conversion-focused bento, radius 0, foto `casualmodel`.
+- [x] Lanjutan 2026-12-04: revisi mengikuti design-system + ui-ux-pro-max (radius kembali 0.625rem, hero editorial, announcement bar, kartu tanpa border, foto `casualmodel`).
 - [ ] Cek visual 375px–1440px, terang dan gelap, oleh user (I-38, I-43).
 
 ## Kriteria selesai

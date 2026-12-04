@@ -22,8 +22,8 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-background font-sans text-foreground antialiased">
-        <div class="grid min-h-screen lg:grid-cols-2">
+    <body class="min-h-dvh bg-background font-sans text-foreground antialiased">
+        <div class="grid min-h-dvh lg:grid-cols-2">
             <div class="flex flex-col px-4 py-6 sm:px-10">
                 <header class="flex items-center justify-between gap-4">
                     <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center" aria-label="{{ __('shop.auth.back_home') }}">
@@ -48,14 +48,14 @@
                 </a>
             </div>
             {{-- Decorative panel, desktop only. --}}
-            <div class="hidden flex-col justify-between overflow-hidden bg-forest text-white lg:flex" aria-hidden="true">
+            <div class="hidden flex-col justify-between overflow-hidden bg-lime text-asphalt lg:flex" aria-hidden="true">
                 <div class="p-12">
                     <p class="max-w-md font-heading text-4xl font-bold leading-tight">{{ __('shop.auth.side_title') }}</p>
-                    <p class="mt-4 max-w-md text-base leading-7 text-white/85">{{ __('shop.auth.side_body') }}</p>
+                    <p class="mt-4 max-w-md text-base leading-7">{{ __('shop.auth.side_body') }}</p>
                 </div>
-                <picture class="block px-8">
-                    <source type="image/webp" srcset="{{ asset('images/campaign/casualmodel-800.webp') }} 800w, {{ asset('images/campaign/casualmodel-1200.webp') }} 1200w" sizes="50vw">
-                    <img src="{{ asset('images/campaign/casualmodel-1200.png') }}" alt="" width="1200" height="800" loading="lazy" decoding="async" class="h-auto w-full">
+                <picture class="block h-[28rem] px-8">
+                    <source type="image/webp" srcset="{{ asset('images/campaign/model-640.webp') }} 640w, {{ asset('images/campaign/model-960.webp') }} 960w" sizes="40vw">
+                    <img src="{{ asset('images/campaign/model-960.png') }}" alt="" width="960" height="1553" loading="lazy" decoding="async" class="h-full w-full object-contain object-bottom">
                 </picture>
             </div>
         </div>

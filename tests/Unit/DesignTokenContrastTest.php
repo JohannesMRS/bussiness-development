@@ -42,10 +42,86 @@ class DesignTokenContrastTest extends TestCase
         }
     }
 
-    public function test_white_text_on_deep_green_meets_aa(): void
+    /**
+     * Street Poster palette (docs/design-system/colors.md): [foreground, background] pairs that must hold in both themes.
+     *
+     * @return list<array{string, string}>
+     */
+    public static function posterPairs(): array
     {
-        // Hero and footer panels put white text on the deep brand green in both themes.
-        $this->assertGreaterThanOrEqual(4.5, $this->ratio([255, 255, 255], $this->token('root', 'brand-deep')));
+        return [
+            ['asphalt', 'warm-white'], // body text and primary button on the shop floor
+            ['warm-white', 'asphalt'], // header, announcement bar, footer
+            ['asphalt', 'lime'],       // hero copy and discount badge on the Lime stage
+            ['lime', 'asphalt'],       // hero button label and Lime button on Asphalt surfaces
+            ['lime', 'graphite'],      // Lime accent on dark cards
+            ['warm-white', 'graphite'],
+            ['signal', 'warm-white'],  // links on light pages
+            ['signal', 'asphalt'],     // links on dark pages
+        ];
+    }
+
+    #[DataProvider('posterPairs')]
+    public function test_street_poster_pairs_meet_aa(string $foreground, string $background): void
+    {
+        // Palette primitives are theme-independent, except `signal`, which lightens on dark pages.
+        $theme = $foreground === 'signal' && $background === 'asphalt' ? 'dark' : 'root';
+        $ratio = $this->ratio($this->token($theme, $foreground), $this->token($theme, $background));
+
+        $this->assertGreaterThanOrEqual(4.5, $ratio, sprintf('%s on %s is %.2f:1', $foreground, $background, $ratio));
+    }
+
+    /**
+     * The Asphalt frame re-maps tokens (`.frame` in app.css) so header, announcement bar and footer match in both themes.
+     *
+     * @return list<array{string, string, float}>
+     */
+    public static function framePairs(): array
+    {
+        return [
+            ['foreground', 'background', 4.5],
+            ['muted-foreground', 'background', 4.5],
+            ['muted-foreground', 'muted', 4.5],
+            ['muted-foreground', 'card', 4.5],
+            ['primary-foreground', 'primary', 4.5],
+            ['accent-foreground', 'accent', 4.5],
+            ['primary', 'background', 4.5], // Lime accents (cart badge, icons, voucher code) on Asphalt
+            ['ring', 'background', 3.0],
+        ];
+    }
+
+    #[DataProvider('framePairs')]
+    public function test_asphalt_frame_pairs_meet_contrast(string $foreground, string $background, float $minimum): void
+    {
+        $themes = self::$themes ??= $this->parseThemes();
+        $frame = array_merge($themes['root'], $themes['frame'] ?? []);
+        $this->assertNotEmpty($themes['frame'] ?? [], '.frame block is missing from app.css.');
+
+        $ratio = $this->ratio($frame[$foreground], $frame[$background]);
+
+        $this->assertGreaterThanOrEqual($minimum, $ratio, sprintf('frame: %s on %s is %.2f:1', $foreground, $background, $ratio));
+    }
+
+    public function test_lime_is_never_usable_as_text_or_line_on_warm_white(): void
+    {
+        // "Lime lives on dark; black lives on light": on the shop floor Lime may only be a filled block with Asphalt text.
+        $ratio = $this->ratio($this->token('root', 'lime'), $this->token('root', 'warm-white'));
+
+        $this->assertLessThan(3.0, $ratio, 'Lime on Warm White must stay a forbidden text/line pair (documented in colors.md).');
+    }
+
+    public function test_focus_ring_meets_non_text_contrast_in_both_themes(): void
+    {
+        foreach (['root', 'dark'] as $theme) {
+            $ratio = $this->ratio($this->token($theme, 'ring'), $this->token($theme, 'background'));
+
+            $this->assertGreaterThanOrEqual(3.0, $ratio, sprintf('%s: ring on background is %.2f:1', $theme, $ratio));
+        }
+    }
+
+    public function test_dark_signal_is_lighter_than_light_signal(): void
+    {
+        $this->assertNotSame($this->token('root', 'signal'), $this->token('dark', 'signal'), 'signal must be overridden in .dark.');
     }
 
     /**
@@ -67,7 +143,7 @@ class DesignTokenContrastTest extends TestCase
         $css = (string) file_get_contents(dirname(__DIR__, 2).'/resources/css/app.css');
         $themes = [];
 
-        foreach (['root' => '/:root\s*\{(.*?)\}/s', 'dark' => '/\.dark\s*\{(.*?)\}/s'] as $theme => $pattern) {
+        foreach (['root' => '/:root\s*\{(.*?)\}/s', 'dark' => '/\.dark\s*\{(.*?)\}/s', 'frame' => '/\.frame\s*\{(.*?)\}/s'] as $theme => $pattern) {
             preg_match($pattern, $css, $block);
             preg_match_all('/--([a-z-]+):\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s*;/', $block[1] ?? '', $matches, PREG_SET_ORDER);
 

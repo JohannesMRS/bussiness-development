@@ -49,7 +49,7 @@
                 </div>
             </div>
 
-            <aside class="rounded-lg bg-deep p-6 text-white">
+            <aside class="rounded-lg bg-asphalt p-6 text-white">
                 <span class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><x-icon name="plus" class="h-5 w-5" /></span>
                 <h2 class="mt-5 font-heading text-2xl font-bold">Akses cepat</h2>
                 <p class="mt-2 text-sm leading-6 text-white/80">Kelola listing dan akun seller dari satu tempat.</p>

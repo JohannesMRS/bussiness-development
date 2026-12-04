@@ -1,27 +1,42 @@
 # Typography
 
 ## Font pairing
-- **Display and headings:** Archivo
-- **Body and interface:** Manrope
+- **Display:** Archivo, **condensed instance** (width axis `wdth` ≈ 62–75, weight 800–900). Hero, campaign banners, About hero, wordmark.
+- **Headings on shop pages:** Archivo normal width, weight 700, sentence/normal case.
+- **Body and interface:** Manrope (navigation, product names, prices, labels, forms).
 
-Use project-approved font loading and provide sans-serif fallbacks.
+Fallbacks: `sans-serif`. Alternatives considered and not chosen: Barlow Condensed, Anton (single weight, most clichéd for posters).
+
+## Loading
+- Self-host a Latin subset (Fase 2); replace the Google Fonts `@import`.
+- Preload **one** display file only. `font-display: swap` with `size-adjust` on the fallback so layout shift is ~0.
+- Display font is on the LCP path: no extra weights, no italic.
 
 ## Type scale
 
-| Role | Suggested desktop size | Weight | Usage |
+| Role | Size | Weight | Usage |
 |---|---:|---:|---|
-| Display XL | `clamp(4rem, 10vw, 9rem)` | 700–800 | Hero campaign headline |
-| Display L | `clamp(3rem, 7vw, 6rem)` | 700–800 | Editorial section headline |
-| H1 | 48–64px | 700 | Page title |
-| H2 | 32–40px | 600–700 | Section title |
-| H3 | 22–28px | 600 | Card/section heading |
-| Body Large | 18px | 400–500 | Introductory copy |
+| Display XXL | `clamp(6rem, 22vw, 22rem)` | 800–900 condensed | Homepage hero words only |
+| Display XL | `clamp(4rem, 12vw, 9rem)` | 800–900 condensed | Banner, About hero, footer wordmark |
+| Display L | `clamp(3rem, 7vw, 6rem)` | 800 condensed | Category door names |
+| H1 (shop pages) | 36–48px | 700 | Page title |
+| H2 | 28–36px | 700 | Section title |
+| H3 | 22–28px | 600–700 | Card/section heading |
+| Body Large | 18px | 400–500 | Lead copy |
 | Body | 14–16px | 400 | Interface copy |
-| Caption | 12–13px | 400–500 | Metadata and labels |
+| Caption | 12–13px | 500 | Metadata and labels |
 
-## Rules
-- Use uppercase display typography for campaign moments, not every heading.
-- Use Manrope for navigation, product names, prices, labels, forms, and body copy.
-- Keep body text readable with comfortable line height.
-- Product names and prices must remain easy to scan.
-- Adjust sizes responsively; the values above are starting points.
+Display leading 0.82–0.9, `text-wrap: balance`, uppercase. Letter-spacing slightly negative.
+
+## Experimental type rules
+- Only on Homepage hero, Homepage interlude/footer wordmark, About hero.
+- The `<h1>` always holds the full readable text. A decorative echo (e.g. the outline word) is `aria-hidden="true"` and never the only copy of anything.
+- Each word shows at least ~60% of its width inside the viewport; whatever bleeds off-screen or sits behind the model is decorative only.
+- Outline words use a 2–3px Asphalt stroke; never outline on a photo-busy area.
+- No prices, sizes, buttons or voucher codes inside layered/cropped type.
+- Never use display type in forms, cart, checkout, filters or product cards.
+
+## General rules
+- Product names and prices stay in Manrope and easy to scan.
+- Body text keeps comfortable line height (≥1.5).
+- Sizes are responsive starting points; verify at 375 / 768 / 1024 / 1440.

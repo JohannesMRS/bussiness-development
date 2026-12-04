@@ -15,6 +15,7 @@ Status: ⬜ belum · 🟡 berjalan · ✅ selesai
 | 6 | Fitur belanja | ✅ | [phase-6-fitur-belanja.md](phase-6-fitur-belanja.md) |
 | 7 | Redesign URBANRA | ✅ (cek visual user: I-38) | [phase-7-redesign.md](phase-7-redesign.md) |
 | 8 | Dashboard | ✅ | [phase-8-dashboard.md](phase-8-dashboard.md) |
+| 9 | Eksplorasi "Street Poster" | 🟡 Fase 0–6 selesai (QA manual) | [phase-9-street-poster.md](phase-9-street-poster.md) |
 
 ## Urutan kerja saat ini: logika dulu
 Rencana rinci: [logic-plan.md](logic-plan.md). Fase 7 (redesign URBANRA) dikerjakan setelah L1–L7 selesai.

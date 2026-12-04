@@ -44,17 +44,51 @@ class HomePageTest extends TestCase
         $this->assertSame([$sold->id, $newest->id], $ranked->pluck('id')->all());
     }
 
-    public function test_home_renders_the_hero_picture_with_webp_srcset(): void
+    public function test_home_renders_the_model_cutout_on_a_lime_stage(): void
     {
         $this->get(route('home'))
             ->assertOk()
+            ->assertSee('data-hero', false)
+            ->assertSee('bg-lime', false)
             ->assertSee('type="image/webp"', false)
-            ->assertSee('images/campaign/casualmodel-1600.webp 1600w', false)
-            ->assertSee('images/campaign/casualmodel-1200.png', false)
+            ->assertSee('images/campaign/model-1600.webp 1600w', false)
+            ->assertSee('images/campaign/model-960.png', false)
             ->assertSee('fetchpriority="high"', false)
             ->assertSee('alt="'.e(__('public.home.hero_alt')).'"', false)
             ->assertSee(__('public.home.cta'))
             ->assertDontSee('images/campaign/hoodie', false);
+    }
+
+    public function test_hero_heading_reads_in_full_and_the_outline_echo_is_decorative(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+
+        preg_match('/<h1[^>]*>(.*?)<\/h1>/s', $html, $heading);
+        // Display type is uppercased by CSS, so the words are compared without case.
+        $this->assertSame(mb_strtolower(__('public.home.title')), mb_strtolower(trim(preg_replace('/\s+/', ' ', strip_tags($heading[1])))));
+        $this->assertMatchesRegularExpression('/<span[^>]*aria-hidden="true"[^>]*>\s*'.preg_quote(__('public.home.title_b'), '/').'\s*<\/span>/', $html);
+    }
+
+    public function test_value_strip_and_category_doors_follow_the_stage(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-value-strip', $html);
+        $this->assertGreaterThan(strpos($html, 'data-hero'), strpos($html, 'data-value-strip'));
+        $this->assertGreaterThan(strpos($html, 'data-value-strip'), strpos($html, 'data-category-doors'));
+    }
+
+    public function test_interlude_uses_the_group_photo_on_the_warm_floor(): void
+    {
+        $this->get(route('home'))->assertOk()
+            ->assertSee('data-interlude', false)
+            ->assertSee('images/campaign/casualmodel-1200.png', false)
+            ->assertSee('alt="'.e(__('public.home.interlude_alt')).'"', false);
+    }
+
+    public function test_footer_closes_with_a_decorative_wordmark(): void
+    {
+        $this->get(route('home'))->assertOk()->assertSee('data-footer-wordmark', false);
     }
 
     public function test_hero_headline_uses_the_real_biggest_discount_or_the_new_collection_line(): void

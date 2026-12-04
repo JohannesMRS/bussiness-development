@@ -76,6 +76,32 @@ class BuildCampaignImagesTest extends TestCase
         $this->assertFileDoesNotExist($this->dir.'/out/cut-1200.jpg');
     }
 
+    public function test_trim_crops_transparent_margins_before_resizing(): void
+    {
+        $source = $this->cutout(2000, 1200);
+
+        $this->artisan('media:campaign', ['source' => $source, '--name' => 'trim', '--trim' => true])->assertSuccessful();
+
+        // The opaque box is 801x900: 800 px wide must come out ~899 px tall, not 480.
+        [$width, $height] = getimagesize($this->dir.'/out/trim-800.webp');
+        $this->assertSame(800, $width);
+        $this->assertEqualsWithDelta(899, $height, 2);
+        // The fallback is never upscaled past the trimmed box (801 px wide).
+        $this->assertSame([801, 900], array_slice(getimagesize($this->dir.'/out/trim-1200.png'), 0, 2));
+    }
+
+    public function test_widths_and_fallback_width_can_be_chosen(): void
+    {
+        $source = $this->cutout(2000, 1200);
+
+        $this->artisan('media:campaign', ['source' => $source, '--name' => 'opt', '--widths' => '640,960', '--fallback-width' => 960])->assertSuccessful();
+
+        $this->assertFileExists($this->dir.'/out/opt-640.webp');
+        $this->assertFileExists($this->dir.'/out/opt-960.webp');
+        $this->assertFileDoesNotExist($this->dir.'/out/opt-800.webp');
+        $this->assertSame(960, getimagesize($this->dir.'/out/opt-960.png')[0]);
+    }
+
     public function test_it_fails_on_a_source_that_is_not_an_image(): void
     {
         $source = $this->dir.'/not-an-image.jpg';
@@ -83,6 +109,19 @@ class BuildCampaignImagesTest extends TestCase
 
         $this->artisan('media:campaign', ['source' => $source, '--name' => 'bad'])->assertFailed();
         $this->assertSame([], glob($this->dir.'/out/bad-*'));
+    }
+
+    private function cutout(int $width, int $height): string
+    {
+        $image = imagecreatetruecolor($width, $height);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagefilledrectangle($image, 600, 300, 1400, 1199, imagecolorallocate($image, 30, 80, 60));
+        $path = $this->dir.'/cutout-'.uniqid().'.png';
+        imagepng($image, $path);
+
+        return $path;
     }
 
     private function jpeg(int $width, int $height): string

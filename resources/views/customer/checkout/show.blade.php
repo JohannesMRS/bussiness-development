@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', __('shop.checkout.title'))
+@section('minimal_chrome', '1')
 
 @php
     $rupiah = fn (int $amount): string => 'Rp '.number_format($amount, 0, ',', '.');

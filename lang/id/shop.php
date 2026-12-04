@@ -30,6 +30,8 @@ return [
         'total' => 'Total bayar',
     ],
     'checkout' => [
+        'secure' => 'Checkout aman',
+        'back_to_cart' => 'Kembali ke keranjang',
         'title' => 'Checkout',
         'address' => 'Alamat pengiriman',
         'choose_address' => 'Kirim ke',

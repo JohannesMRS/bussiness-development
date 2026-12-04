@@ -30,6 +30,8 @@ return [
         'total' => 'Total',
     ],
     'checkout' => [
+        'secure' => 'Secure checkout',
+        'back_to_cart' => 'Back to bag',
         'title' => 'Checkout',
         'address' => 'Shipping address',
         'choose_address' => 'Ship to',

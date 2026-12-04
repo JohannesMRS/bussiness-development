@@ -2,10 +2,10 @@
 
 namespace App\View\Composers;
 
+use App\Enums\VoucherType;
 use App\Models\Category;
 use App\Models\User;
 use App\Models\Voucher;
-use App\Enums\VoucherType;
 use App\Services\Cart\CartService;
 use Illuminate\View\View;
 
@@ -36,6 +36,7 @@ class StorefrontComposer
             'cartCount' => $showCart ? $this->carts->count($user) : 0,
             'navCategories' => $this->categoryUrls(),
             'announcement' => $this->announcement(),
+            'announcementCode' => Voucher::usableNow()?->code,
         ]);
     }
 

@@ -29,6 +29,23 @@ class ProductDetailPageTest extends TestCase
         $this->assertMatchesRegularExpression('/<label[^>]*for="variant-'.$soldOut->id.'"[^>]*>.*?'.preg_quote(__('public.product.sold_out'), '/').'.*?<\/label>/s', $html);
     }
 
+    public function test_purchase_panel_states_what_every_order_gets_without_promising_returns(): void
+    {
+        $product = Product::factory()->create();
+        ProductVariant::factory()->for($product)->create(['stock' => 3]);
+
+        $response = $this->get(route('products.show', $product))->assertOk();
+
+        foreach (['payment', 'shipping', 'tracking'] as $key) {
+            $response->assertSee(__('public.home.trust_'.$key.'_title'));
+        }
+        // Returns are not a feature yet (docs/issue.md Q-03): the page must not claim them.
+        // Match visible wording only: a bare 'retur' also matches `return` in the page's Alpine scripts.
+        foreach (['Retur', 'Pengembalian', 'returns', 'refund'] as $claim) {
+            $response->assertDontSee($claim, false);
+        }
+    }
+
     public function test_colour_choices_form_one_radio_group(): void
     {
         $product = Product::factory()->create();

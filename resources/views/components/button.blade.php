@@ -12,7 +12,8 @@
         'outline' => 'border border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
         'ghost' => 'bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
         'destructive' => 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        'inverse' => 'bg-background text-foreground hover:bg-background/90',
+        'inverse' => 'bg-warm-white text-asphalt hover:bg-warm-white/90',
+        'stage' => 'bg-asphalt text-lime hover:bg-graphite',
         default => 'bg-primary text-primary-foreground hover:bg-primary/90',
     };
     $sizeClasses = match ($size) {
