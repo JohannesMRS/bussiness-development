@@ -2,10 +2,8 @@
 
 namespace App\View\Composers;
 
-use App\Enums\VoucherType;
 use App\Models\Category;
 use App\Models\User;
-use App\Models\Voucher;
 use App\Services\Cart\CartService;
 use Illuminate\View\View;
 
@@ -20,9 +18,6 @@ class StorefrontComposer
     /** @var array<string, string>|null */
     private ?array $categoryUrls = null;
 
-    /** @var list<string>|null */
-    private ?array $announcement = null;
-
     public function __construct(private CartService $carts) {}
 
     public function compose(View $view): void
@@ -35,38 +30,7 @@ class StorefrontComposer
             'showCart' => $showCart,
             'cartCount' => $showCart ? $this->carts->count($user) : 0,
             'navCategories' => $this->categoryUrls(),
-            'announcement' => $this->announcement(),
-            'announcementCode' => Voucher::usableNow()?->code,
         ]);
-    }
-
-    /**
-     * The announcement bar: a voucher shoppers can really use, otherwise what every order gets.
-     *
-     * @return list<string> sentence parts, joined with a separator in the view
-     */
-    private function announcement(): array
-    {
-        if ($this->announcement !== null) {
-            return $this->announcement;
-        }
-
-        $voucher = Voucher::usableNow();
-
-        if ($voucher === null) {
-            return $this->announcement = [__('public.announcement.default')];
-        }
-
-        $rupiah = fn (int $amount): string => 'Rp '.number_format($amount, 0, ',', '.');
-        $parts = [$voucher->type === VoucherType::Percent
-            ? __('public.announcement.voucher_percent', ['code' => $voucher->code, 'value' => $voucher->value])
-            : __('public.announcement.voucher_fixed', ['code' => $voucher->code, 'amount' => $rupiah($voucher->value)])];
-
-        if ($voucher->min_spend > 0) {
-            $parts[] = __('public.announcement.min_spend', ['amount' => $rupiah($voucher->min_spend)]);
-        }
-
-        return $this->announcement = $parts;
     }
 
     /**

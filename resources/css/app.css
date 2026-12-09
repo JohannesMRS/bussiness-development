@@ -81,7 +81,7 @@
 	--ring: 127 163 255; /* signal (dark) */
 }
 
-/* The Asphalt frame (announcement bar, header, footer) looks the same in both themes: it re-maps the semantic tokens. */
+/* The Asphalt footer stays consistent across themes by remapping the semantic tokens. */
 .frame {
 	color-scheme: dark;
 	--signal: 127 163 255;

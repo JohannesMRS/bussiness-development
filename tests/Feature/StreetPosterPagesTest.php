@@ -27,14 +27,13 @@ class StreetPosterPagesTest extends TestCase
         }
     }
 
-    public function test_announcement_voucher_code_is_lime_on_asphalt_and_escaped(): void
+    public function test_homepage_does_not_render_the_announcement_bar_when_a_voucher_is_available(): void
     {
-        $this->get(route('home'))->assertOk()->assertDontSee('data-announcement-code', false);
-
         Voucher::factory()->create(['code' => 'HEMAT20']);
 
         $this->get(route('home'))->assertOk()
-            ->assertSee('<strong data-announcement-code class="font-bold text-primary">HEMAT20</strong>', false);
+            ->assertDontSee('data-announcement', false)
+            ->assertSee('HEMAT20');
     }
 
     public function test_checkout_drops_the_announcement_bar_and_uses_a_simple_header(): void

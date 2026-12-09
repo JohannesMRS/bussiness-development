@@ -6,7 +6,7 @@
 @endphp
 
 @section('content')
-    {{-- Street Poster hero (docs/design-system/design.md, layout.md): Lime stage, two giant condensed words behind one cut-out model, CTA lower-left.
+    {{-- Street Poster hero (docs/design-system/design.md, layout.md): Lime stage, giant condensed lettering behind one cut-out model, CTA lower-left.
          The h1 reads in full; the outline word is a decorative echo. The model stands on the Asphalt value strip below. --}}
     <section data-hero class="relative isolate overflow-hidden bg-lime text-asphalt lg:min-h-[min(calc(100svh-8.5rem),52rem)]" aria-labelledby="hero-title">
         <div class="relative h-[30rem] sm:h-[38rem] lg:absolute lg:inset-0 lg:h-auto" data-hero-stage>
@@ -14,27 +14,21 @@
                 <h1 id="hero-title" class="hero-rise font-display absolute -start-[1.5vw] top-4 whitespace-nowrap text-[clamp(6rem,22vw,22rem)] lg:top-6">{{ __('public.home.title_a') }}<span class="sr-only"> {{ __('public.home.title_b') }}</span></h1>
             </div>
             <span aria-hidden="true" data-parallax data-parallax-x="5" style="--hero-delay: 120ms" class="hero-rise font-display text-outline absolute -end-[1.5vw] top-[9.5rem] z-0 whitespace-nowrap text-[clamp(5rem,18vw,18rem)] sm:top-[12rem] lg:top-auto lg:bottom-[22%]">
-                {{ __('public.home.title_b') }}
+                {{ __('public.brand.name') }}
             </span>
-            {{-- Decorative depth (aria-hidden, no content): a repeated outline word and a flat Warm White block behind the model.
-                 The block is light on purpose: the model measured fine on light colours only (docs/design-system/photography.md). --}}
-            <span aria-hidden="true" class="font-display text-outline absolute -end-[2vw] top-3 z-0 hidden select-none whitespace-nowrap text-[clamp(3rem,9vw,9rem)] sm:block lg:top-5">{{ __('public.brand.name') }}</span>
             {{-- Auto-rotating cut-outs (docs/design-system/motion.md "Hero carousel"): slides move sideways, pause on hover/focus/tab-hidden,
                  a pause button is always available, and reduced-motion users get manual controls only. Without JS the first slide simply shows. --}}
             @php
                 $slides = [
                     ['name' => 'model', 'widths' => [640, 960, 1280, 1600], 'fallback' => 960, 'ratio' => [960, 1553], 'alt' => __('public.home.hero_alt'), 'sizes' => '(min-width: 1024px) 34vw, 70vw',
-                        'block' => 'bottom-0 end-[10%] start-[26%] top-[10rem] lg:end-auto lg:start-[50%] lg:top-[14%] lg:w-[24%]',
                         'frame' => 'inset-x-0 bottom-0 top-[7rem] start-[8%] lg:start-[44%] lg:top-10 lg:w-[34%] lg:max-w-[34rem]'],
                     ['name' => 'casualmodel', 'widths' => [800, 1200, 1600], 'fallback' => 1200, 'ratio' => [1200, 800], 'alt' => __('public.home.interlude_alt'), 'sizes' => '(min-width: 1024px) 52vw, 92vw',
-                        'block' => 'bottom-0 end-[4%] start-[12%] top-[14rem] lg:end-auto lg:start-[42%] lg:top-[30%] lg:w-[40%]',
                         'frame' => 'inset-x-0 bottom-0 top-[9rem] start-[6%] lg:start-[36%] lg:top-[22%] lg:w-[52%] lg:max-w-[52rem]'],
                 ];
             @endphp
             <div data-carousel role="group" aria-roledescription="carousel" aria-label="{{ __('public.home.carousel_label') }}" class="absolute inset-0 z-10 overflow-hidden">
                 @foreach ($slides as $slide)
                     <div data-slide role="group" aria-roledescription="slide" aria-label="{{ __('public.home.slide_of', ['n' => $loop->iteration, 'total' => count($slides)]) }}" class="absolute inset-0" style="--offset: {{ $loop->index }}">
-                        <div aria-hidden="true" data-hero-block class="absolute z-[5] bg-warm-white {{ $slide['block'] }}"></div>
                         <div class="absolute z-10 {{ $slide['frame'] }}" data-hero-model data-parallax data-parallax-y="-3">
                             <div class="hero-fade h-full" style="--hero-delay: 240ms">
                                 @include('partials.home.campaign-picture', ['name' => $slide['name'], 'widths' => $slide['widths'], 'fallback' => $slide['fallback'], 'ratio' => $slide['ratio'], 'fit' => 'object-contain', 'position' => '50% 100%', 'alt' => $slide['alt'], 'sizes' => $slide['sizes'], 'priority' => $loop->first])
