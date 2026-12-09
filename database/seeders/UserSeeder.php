@@ -9,10 +9,32 @@ use Illuminate\Database\Seeder;
 class UserSeeder extends Seeder
 {
     /**
-     * Seller shipping origins and the demo address use FlatShippingRateProvider ids. With a real RajaOngkir key
-     * these ids mean other places, so sellers must pick their origin again from the profile page.
+     * Seller shipping origins and the demo address are written as FlatShippingRateProvider ids (1-8). When a
+     * RajaOngkir key is configured those ids mean other places, so they are swapped for the real district ids
+     * below (looked up on 2026-12-10). Running the seeder again repairs accounts that still hold the flat ids.
      */
     private const SELLER_ORIGINS = [1, 3, 5, 6, 7, 8];
+
+    /** Flat id => [RajaOngkir district id, label as returned by the API]. */
+    private const REAL_DISTRICTS = [
+        1 => [41055, 'BABURA, MEDAN BARU, MEDAN, SUMATERA UTARA, 20154'],
+        2 => [41085, 'KOTA MATSUM III, MEDAN KOTA, MEDAN, SUMATERA UTARA, 20215'],
+        3 => [17601, 'GAMBIR, GAMBIR, JAKARTA PUSAT, DKI JAKARTA, 10110'],
+        5 => [4916, 'CIPAGANTI, COBLONG, BANDUNG, JAWA BARAT, 40131'],
+        6 => [69243, 'GUBENG, GUBENG, SURABAYA, JAWA TIMUR, 60281'],
+        7 => [31409, 'BACIRO, GONDOKUSUMAN, YOGYAKARTA, DI YOGYAKARTA, 55225'],
+        8 => [26027, 'DAUH PURI, DENPASAR BARAT, DENPASAR, BALI, 80113'],
+    ];
+
+    /** @return array{0: int, 1: string} destination id and label for a flat id, real when a RajaOngkir key is set. */
+    private function destination(int $flatId): array
+    {
+        if (config('services.rajaongkir.key') && isset(self::REAL_DISTRICTS[$flatId])) {
+            return self::REAL_DISTRICTS[$flatId];
+        }
+
+        return [$flatId, FlatShippingRateProvider::DESTINATIONS[$flatId]];
+    }
 
     /** Password default semua akun dummy: "password" (ganti sebelum production). */
     public function run(): void
@@ -39,6 +61,8 @@ class UserSeeder extends Seeder
             $user = User::firstOrNew(['email' => $email]);
 
             if ($user->exists) {
+                $this->repairDestinations($user, $origin);
+
                 continue;
             }
 
@@ -55,8 +79,7 @@ class UserSeeder extends Seeder
             $user->email_verified_at = now();
 
             if ($origin !== null) {
-                $user->origin_destination_id = $origin;
-                $user->origin_label = FlatShippingRateProvider::DESTINATIONS[$origin];
+                [$user->origin_destination_id, $user->origin_label] = $this->destination($origin);
             }
 
             $user->save();
@@ -66,8 +89,8 @@ class UserSeeder extends Seeder
                     'label' => 'Rumah',
                     'recipient_name' => $name,
                     'phone' => '6281234567999',
-                    'destination_id' => 2,
-                    'destination_label' => FlatShippingRateProvider::DESTINATIONS[2],
+                    'destination_id' => $this->destination(2)[0],
+                    'destination_label' => $this->destination(2)[1],
                     'street' => 'Jl. Contoh No. 1',
                     'postal_code' => '20212',
                 ]);
@@ -75,5 +98,21 @@ class UserSeeder extends Seeder
                 $address->save();
             }
         }
+    }
+
+    /** Replace flat ids that an earlier run left on a demo account (only when RajaOngkir is configured). */
+    private function repairDestinations(User $user, ?int $origin): void
+    {
+        if (! config('services.rajaongkir.key')) {
+            return;
+        }
+
+        if ($origin !== null && (int) $user->origin_destination_id === $origin) {
+            [$user->origin_destination_id, $user->origin_label] = $this->destination($origin);
+            $user->save();
+        }
+
+        $user->addresses()->where('destination_id', 2)->where('destination_label', FlatShippingRateProvider::DESTINATIONS[2])
+            ->update(['destination_id' => $this->destination(2)[0], 'destination_label' => $this->destination(2)[1]]);
     }
 }

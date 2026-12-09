@@ -5,6 +5,12 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — I-17: ID wilayah demo diganti ID RajaOngkir asli
+
+Seed lama menaruh ID flat (1–8) di asal seller dan alamat customer demo, sehingga ongkir dihitung dari tempat yang salah saat key asli dipakai. `UserSeeder` kini memetakan ke ID kecamatan asli (Medan Baru 41055, Gambir 17601, Coblong 4916, Gubeng 69243, Gondokusuman 31409, Denpasar Barat 26027, alamat customer Medan Kota 41085) bila key terisi; tanpa key tetap ID flat. Seeder juga memperbaiki akun yang sudah ada. Tes baru `UserSeederShippingIdsTest` (2 RED lalu GREEN). 336/336 hijau. **Untuk DB dev:** jalankan `php artisan db:seed --class=UserSeeder`.
+
+---
+
 ## 2026-12-10 — I-23 selesai: Midtrans sandbox end-to-end
 
 User menjalankan alur penuh (checkout, Snap, simulator, webhook lewat `cloudflared`) dan melaporkan webhook berhasil. Endpoint `/payment/midtrans/notification` terbukti menerima notifikasi bertanda tangan sah dan menolak yang palsu (403). Tidak ada perubahan kode.
