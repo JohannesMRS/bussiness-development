@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -19,6 +20,11 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next, ?string $forced = null): Response
     {
+        // `staff` = shared pages (profile): sellers/admins get Indonesian, customers follow their own choice.
+        if ($forced === 'staff') {
+            $forced = $request->user()?->role === User::ROLE_CUSTOMER ? null : 'id';
+        }
+
         $locale = $forced ?? $request->session()->get('locale', 'id');
 
         App::setLocale(in_array($locale, ['id', 'en'], true) ? $locale : 'id');

@@ -51,6 +51,17 @@ class CustomerAccessTest extends TestCase
             ->assertDontSee('data-dashboard-shell', false);
     }
 
+    public function test_customer_profile_copy_follows_the_locale(): void
+    {
+        $customer = User::factory()->customer()->create();
+
+        $this->actingAs($customer)->withSession(['locale' => 'en'])->get(route('profile.edit'))->assertOk()
+            ->assertSee('Change password')->assertSee('Delete account')->assertSee('Save changes')
+            ->assertDontSee('Ganti kata sandi')->assertDontSee('Simpan perubahan');
+        $this->actingAs($customer)->withSession(['locale' => 'id'])->get(route('profile.edit'))->assertOk()
+            ->assertSee('Ganti kata sandi')->assertSee('Hapus akun');
+    }
+
     public function test_sellers_keep_the_dashboard_layout_on_the_profile_page(): void
     {
         $seller = User::factory()->seller()->create();
