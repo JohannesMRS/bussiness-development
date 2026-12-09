@@ -40,6 +40,26 @@ class CustomerAccessTest extends TestCase
         $this->actingAs($customer)->get(route('profile.edit'))->assertOk();
     }
 
+    public function test_customer_profile_uses_the_storefront_layout_with_account_tabs(): void
+    {
+        $customer = User::factory()->customer()->create();
+
+        $this->actingAs($customer)->get(route('profile.edit'))->assertOk()
+            ->assertSee(__('shop.account.nav_label'), false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee(route('account.orders.index'), false)
+            ->assertDontSee('data-dashboard-shell', false);
+    }
+
+    public function test_sellers_keep_the_dashboard_layout_on_the_profile_page(): void
+    {
+        $seller = User::factory()->seller()->create();
+
+        $this->actingAs($seller)->get(route('profile.edit'))->assertOk()
+            ->assertSee('data-dashboard-shell', false)
+            ->assertDontSee(__('shop.account.nav_label'), false);
+    }
+
     public function test_customers_can_delete_their_own_account(): void
     {
         $customer = User::factory()->customer()->create();

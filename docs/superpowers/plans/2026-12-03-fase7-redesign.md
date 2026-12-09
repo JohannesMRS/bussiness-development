@@ -1,6 +1,6 @@
 # Fase 7 — Redesign URBANRA Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Mengganti seluruh tampilan katalog kampus dengan identitas URBANRA (*Modern Fashion Editorial × Minimalist Streetwear*) tanpa mengubah logika bisnis.
 
@@ -64,7 +64,7 @@
   - `.dashboard-card`, `.form-control`, `.page-container` tetap ada, dengan isi memakai token baru
 - Produces: variable CSS berformat `--background: 245 244 239;` (channel RGB tanpa koma), dipakai `rgb(var(--x) / <alpha-value>)`
 
-- [ ] **Step 1: Tulis tes kontras yang gagal**
+- [x] **Step 1: Tulis tes kontras yang gagal**
 
 `tests/Unit/DesignTokenContrastTest.php` membaca `resources/css/app.css`, mengambil blok `:root` dan `.dark`, mengubah channel RGB menjadi luminans relatif (rumus WCAG 2.x), lalu menguji:
 
@@ -92,12 +92,12 @@ public function test_white_text_on_deep_green_meets_aa(): void // hero & footer 
 }
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `php artisan test --compact tests/Unit/DesignTokenContrastTest.php`
 Expected: FAIL (token `--foreground` belum ada).
 
-- [ ] **Step 3: Tulis token di `app.css` dan peta di `tailwind.config.js`**
+- [x] **Step 3: Tulis token di `app.css` dan peta di `tailwind.config.js`**
 
 - `@import` Google Fonts Archivo + Manrope di baris pertama.
 - `--radius: 0.625rem`.
@@ -113,12 +113,12 @@ Expected: FAIL (token `--foreground` belum ada).
   - Catat kedua penyimpangan di `docs/design-system/colors.md` (aturan `claude-instructions.md`: "Update this documentation when an approved design decision changes"). Nilai akhir harus dibuktikan oleh tes.
 - Hapus logika `data-reveal` (IntersectionObserver) di `resources/js/app.js` dan atribut `data-reveal` di view; pertahankan logika toggle tema.
 
-- [ ] **Step 4: Jalankan tes dan build**
+- [x] **Step 4: Jalankan tes dan build**
 
 Run: `php artisan test --compact tests/Unit/DesignTokenContrastTest.php && npm install && npm run build`
 Expected: PASS; build sukses tanpa peringatan daisyUI.
 
-- [ ] **Step 5: Seluruh suite + catat**
+- [x] **Step 5: Seluruh suite + catat**
 
 Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 
@@ -135,15 +135,15 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 - Produces: command `media:campaign {source=public/images/hoodie.jpg} {--name=hoodie}` dengan atribut `#[Signature]`/`#[Description]` (pola command yang ada). Menulis ke `public/images/campaign/{name}-{w}.webp` untuk w ∈ [800, 1200, 1600] dan `{name}-1200.jpg`. Kualitas WebP 78, JPEG 80. Rasio dijaga; tidak memperbesar bila sumber lebih kecil.
 - Produces: path publik `images/campaign/hoodie-{800|1200|1600}.webp` dan `images/campaign/hoodie-1200.jpg` (dipakai Task 6).
 
-- [ ] **Step 1: Tes gagal.** `test_it_writes_webp_variants_at_each_width_keeping_ratio`: buat JPEG 2000×3000 dengan `imagecreatetruecolor` di direktori sementara, jalankan command dengan `--name=test` ke direktori output yang dioverride lewat `config(['marketplace.campaign_image_dir' => $tmp])` (tambah key itu, default `public_path('images/campaign')`). Assert:
+- [x] **Step 1: Tes gagal.** `test_it_writes_webp_variants_at_each_width_keeping_ratio`: buat JPEG 2000×3000 dengan `imagecreatetruecolor` di direktori sementara, jalankan command dengan `--name=test` ke direktori output yang dioverride lewat `config(['marketplace.campaign_image_dir' => $tmp])` (tambah key itu, default `public_path('images/campaign')`). Assert:
   - ada 3 file webp + 1 jpg
   - `getimagesize` lebar = 800/1200/1600, tinggi = 1200/1800/2400
 
   `test_it_does_not_upscale_small_sources`: sumber 900×1350 menghasilkan lebar 800 dan 900 (bukan 1200/1600), dan output tidak terduplikasi.
-- [ ] **Step 2: Jalankan, pastikan FAIL** (command tidak ada).
-- [ ] **Step 3: Implementasi** dengan `imagecreatefromjpeg`, `imagescale`, `imagewebp`, `imagejpeg`. Gagal (bukan JPEG / GD tanpa WebP) → `self::FAILURE` dengan pesan jelas.
-- [ ] **Step 4: Tes PASS**, lalu jalankan `php artisan media:campaign`. Total ukuran ketiga webp harus < 600 KB (`du -ch public/images/campaign/*.webp`).
-- [ ] **Step 5: Catat di docs**, dan tambahkan issue lisensi foto `hoodie.jpg` (belum dikonfirmasi).
+- [x] **Step 2: Jalankan, pastikan FAIL** (command tidak ada).
+- [x] **Step 3: Implementasi** dengan `imagecreatefromjpeg`, `imagescale`, `imagewebp`, `imagejpeg`. Gagal (bukan JPEG / GD tanpa WebP) → `self::FAILURE` dengan pesan jelas.
+- [x] **Step 4: Tes PASS**, lalu jalankan `php artisan media:campaign`. Total ukuran ketiga webp harus < 600 KB (`du -ch public/images/campaign/*.webp`).
+- [x] **Step 5: Catat di docs**, dan tambahkan issue lisensi foto `hoodie.jpg` (belum dikonfirmasi).
 
 ---
 
@@ -167,17 +167,17 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 - `<x-section-heading :title :eyebrow="?string" :href="?string" :link-label="?string">`
 - `<x-empty-state :title :description>` + slot `action`.
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_button_renders_link_or_button_with_min_height` (`href` → `<a`, tanpa → `<button`, ada `min-h-11`)
   - `test_icon_button_keeps_aria_label`
   - `test_unknown_icon_throws`
   - `test_price_shows_compare_price_only_when_higher` (`Rp 399.000`, `<s>`, `Rp 459.000`; compare lebih kecil → tanpa `<s>`)
   - `test_rating_renders_nothing_without_reviews`
   - `test_input_error_has_alert_role_and_id`
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi** sesuai Interfaces. Hapus semua `rounded-full`, `rounded-3xl`, `shadow-soft`, dan `shadow-card` di komponen ini.
-- [ ] **Step 4: PASS** + seluruh suite + `npm run build`.
-- [ ] **Step 5: Catat docs.**
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi** sesuai Interfaces. Hapus semua `rounded-full`, `rounded-3xl`, `shadow-soft`, dan `shadow-card` di komponen ini.
+- [x] **Step 4: PASS** + seluruh suite + `npm run build`.
+- [x] **Step 5: Catat docs.**
 
 ---
 
@@ -199,16 +199,16 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
   - nama toko (`bussiness_name ?: name`), judul (`break-words`), `x-price`, `x-rating`, swatch + teks `+N`
   - tanpa tombol WhatsApp, tanpa hover translate/scale
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_card_shows_compare_price_rating_and_up_to_four_swatches`: produk dengan 6 warna, compare_at 459000, 2 ulasan terlihat (4 dan 5) + 1 tersembunyi (1). Halaman katalog → `4,5`, `(2)`, `+2`, `<s>`.
   - `test_hidden_reviews_do_not_affect_card_rating`
   - `test_sold_out_badge_wins_over_sale`
   - `test_product_without_images_uses_placeholder` (src berisi path placeholder dari `ProductImage::urlFor(null)`)
   - `test_card_query_count_is_constant`: `DB::enableQueryLog`; 3 vs 12 produk menghasilkan jumlah query yang sama di `catalog.index`
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi.**
-- [ ] **Step 4: PASS**; `CatalogFilterTest` dan `PublicCatalogVisibilityTest` tetap hijau.
-- [ ] **Step 5: Catat docs**, tandai I-30 selesai.
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi.**
+- [x] **Step 4: PASS**; `CatalogFilterTest` dan `PublicCatalogVisibilityTest` tetap hijau.
+- [x] **Step 5: Catat docs**, tandai I-30 selesai.
 
 ---
 
@@ -236,15 +236,15 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 - Footer `bg-deep text-white`: kolom Belanja / Bantuan / URBANRA, bahasa, ©.
 - `<title>`: `{halaman} — URBANRA`; meta description dari `__('public.brand.description')`.
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_header_has_skip_link_wordmark_and_category_links` (`href="#main"`, `URBANRA`, `category=sneakers`, `category=hoodie`)
   - `test_category_links_fall_back_when_slugs_are_missing` (hapus kategori → link `/katalog` tanpa query, status 200)
   - `test_cart_badge_counts_guest_and_customer_items` (tamu tambah 2 item → `aria-label` memuat 2; keranjang kosong → tidak ada badge)
   - `test_no_campus_branding_left_on_public_pages` (home, katalog, about, login: `assertDontSee` untuk `HMPS`, `Bussiness Development`, `kampus`, `mahasiswa`, `Polmed`)
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi.**
-- [ ] **Step 4: PASS** + suite + build.
-- [ ] **Step 5: Catat docs.**
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi.**
+- [x] **Step 4: PASS** + suite + build.
+- [x] **Step 5: Catat docs.**
 
 ---
 
@@ -269,15 +269,15 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
   - HP: foto di atas (`order-first`, `aspect-[4/5]`), panel di bawah
 - Urutan section: hero → category entries (2 blok gambar 4:5 + label) → New Arrivals → campaign banner (foto yang sama, `object-[50%_15%]`, teks di panel `bg-forest` di samping) → Best Sellers → brand story + ajakan buka toko (link `about`) → footer.
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_best_sellers_rank_by_sold_quantity_excluding_cancelled` (A terjual 5 dalam order `completed`, B terjual 2 dalam `paid`, C 9 dalam `cancelled` → urutan A, B, lalu isian terbaru; C tidak berada di depan karena jumlahnya)
   - `test_best_sellers_fill_with_newest_without_duplicates`
   - `test_home_renders_hero_picture_with_webp_srcset_and_alt` (`image/webp`, `hoodie-1600.webp 1600w`, `fetchpriority="high"`)
   - `test_home_category_entry_without_products_uses_placeholder`
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi.**
-- [ ] **Step 4: PASS** + suite + build.
-- [ ] **Step 5: Catat docs.**
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi.**
+- [x] **Step 4: PASS** + suite + build.
+- [x] **Step 5: Catat docs.**
 
 ---
 
@@ -293,14 +293,14 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 - Nada copy: singkat, percaya diri, tanpa klaim tak berdasar ("terlaris di Indonesia" dll. dilarang).
 - About: cerita URBANRA sebagai marketplace kurasi sepatu & hoodie dari seller lokal; cara kerja untuk pembeli (bayar aman lewat Midtrans, ongkir dihitung otomatis, dana diteruskan ke seller setelah pesanan selesai); ajakan jadi seller. Foto: crop `hoodie` ketiga (`object-[50%_60%]`).
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_id_and_en_public_lang_files_have_identical_keys` (`Arr::dot` kedua file: daftar key sama)
   - `test_lang_and_public_views_have_no_campus_terms` (regex `/kampus|mahasiswa|polmed|hmps|bussiness development/i` atas `lang/*/*.php` dan `resources/views/{public,layouts,components,partials,auth,customer}/**`. Atribut `bussiness_` dikecualikan dengan mencocokkan `bussiness development`, bukan `bussiness`)
   - `test_english_locale_shows_english_copy` (session `locale=en` → home berisi `Shop Now`; detail produk berisi `Add to Bag`)
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Tulis ulang copy dan About.**
-- [ ] **Step 4: PASS** + suite. Tes lama yang mencari copy lama: perbarui teksnya, maksud asersi tetap sama.
-- [ ] **Step 5: Catat docs**, tandai I-08 selesai.
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Tulis ulang copy dan About.**
+- [x] **Step 4: PASS** + suite. Tes lama yang mencari copy lama: perbarui teksnya, maksud asersi tetap sama.
+- [x] **Step 5: Catat docs**, tandai I-08 selesai.
 
 ---
 
@@ -321,13 +321,13 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 - Filter (nama field tidak berubah: `q, category, brand, gender, size, color, min_price, max_price, sort`): fieldset + legend, ukuran sebagai checkbox-chip dengan teks (bukan hanya warna), warna dengan `x-swatch` + label. Link "Hapus semua filter" ke `catalog.index` hanya muncul bila ada filter aktif.
 - Empty state: judul + saran + tombol hapus filter.
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_catalog_shows_product_count_and_clear_link_only_when_filtered`
   - `test_empty_result_offers_clear_filters`
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi.**
-- [ ] **Step 4: PASS**; seluruh `CatalogFilterTest` lama tetap hijau.
-- [ ] **Step 5: Catat docs.**
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi.**
+- [x] **Step 4: PASS**; seluruh `CatalogFilterTest` lama tetap hijau.
+- [x] **Step 5: Catat docs.**
 
 ---
 
@@ -352,15 +352,15 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
   - `<details>` size guide (tabel dari `resolvedSizeChart()`), `<details>` material & deskripsi, kartu toko
 - Pemilihan varian memakai radio native (bisa tanpa JS). Alpine hanya menyinkronkan `product_variant_id` dan stok.
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_sold_out_size_is_disabled_and_labelled_not_only_by_color` (`disabled` + teks `habis` pada varian stok 0)
   - `test_gallery_thumbnails_have_accessible_labels`
   - `test_size_guide_is_rendered_from_category_chart`
   - `test_add_to_bag_posts_variant_and_quantity` (POST dari form yang dirender tetap menambah item; pakai `CartTest` sebagai pola)
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi.**
-- [ ] **Step 4: PASS**; asersi lama `42 · Hitam`, `sisa 2`, `habis`, `Panjang kaki` tetap lulus atau diperbarui tanpa melemahkan maksudnya.
-- [ ] **Step 5: Catat docs.**
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi.**
+- [x] **Step 4: PASS**; asersi lama `42 · Hitam`, `sisa 2`, `habis`, `Panjang kaki` tetap lulus atau diperbarui tanpa melemahkan maksudnya.
+- [x] **Step 5: Catat docs.**
 
 ---
 
@@ -377,15 +377,15 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 - `<x-cart-item :item="CartItem">`: thumbnail 4:5, nama, ukuran/warna, harga satuan, form jumlah (field dan route tidak berubah), tombol hapus (`variant="ghost"`, teks + ikon).
 - Semua teks di keranjang dan checkout memakai `__('shop.*')`. Pesan validasi dari service (Indonesia) tetap ditampilkan apa adanya (non-tujuan: menerjemahkan pesan logika).
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_cart_page_shows_summary_and_checkout_action`
   - `test_checkout_summary_matches_quote_numbers` (pakai fixture `CheckoutTest`; total di halaman = `items_total + ongkir − diskon` yang dihitung service)
   - `test_cart_and_checkout_render_in_english` (locale en → `Order summary`, `Continue to checkout`)
   - `test_shop_lang_files_have_identical_keys`
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi.**
-- [ ] **Step 4: PASS**; `CartTest`, `CheckoutTest`, `VoucherTest` tetap hijau.
-- [ ] **Step 5: Catat docs.**
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi.**
+- [x] **Step 4: PASS**; `CartTest`, `CheckoutTest`, `VoucherTest` tetap hijau.
+- [x] **Step 5: Catat docs.**
 
 ---
 
@@ -401,14 +401,14 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 - Form auth: `autocomplete` (`email`, `current-password`, `new-password`, `name`), tombol tampil/sembunyikan password (Alpine, `aria-pressed`), error per field dengan `aria-describedby`.
 - Status pesanan: badge dengan teks label enum (tidak hanya warna).
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_login_and_register_render_in_english_with_autocomplete` (`Sign in`, `autocomplete="current-password"`)
   - `test_order_list_status_has_text_label`
   - `test_account_pages_have_no_legacy_colors` (regex `/(text|bg|border)-(slate|blue|amber)-/` atas file view customer dan auth)
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi.**
-- [ ] **Step 4: PASS**; tes `Auth/*`, `AddressTest`, `WishlistAndReviewTest` tetap hijau.
-- [ ] **Step 5: Catat docs.**
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi.**
+- [x] **Step 4: PASS**; tes `Auth/*`, `AddressTest`, `WishlistAndReviewTest` tetap hijau.
+- [x] **Step 5: Catat docs.**
 
 ---
 
@@ -427,13 +427,13 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
   - tabel lama tetap ada di `<details>` "Lihat sebagai tabel"
 - Nav dashboard: wordmark URBANRA, label teks pada semua item, item aktif ditandai `aria-current="page"` + garis bawah.
 
-- [ ] **Step 1: Tes gagal**:
+- [x] **Step 1: Tes gagal**:
   - `test_sales_chart_has_accessible_svg_and_table_fallback` (dashboard seller: `role="img"`, `<desc>`, `<details>`, 30 `<rect`)
   - `test_no_legacy_style_tokens_remain`: regex atas seluruh `resources/views/**` dan `resources/css/app.css` untuk `/\b(text|bg|border|ring)-(slate|blue|amber|yellow)-\d|\b(text-ink|bg-page|bg-surface|shadow-soft|shadow-card|bg-hero-glow|rounded-3xl|hover:-translate-y)\b|daisyui/`, harus 0 kecocokan
-- [ ] **Step 2: FAIL.**
-- [ ] **Step 3: Implementasi**; hapus alias transisi dari Task 1.
-- [ ] **Step 4: PASS** + seluruh suite + Pint + `npm run build`.
-- [ ] **Step 5: Catat docs**, tandai I-33 (bagian grafik) selesai.
+- [x] **Step 2: FAIL.**
+- [x] **Step 3: Implementasi**; hapus alias transisi dari Task 1.
+- [x] **Step 4: PASS** + seluruh suite + Pint + `npm run build`.
+- [x] **Step 5: Catat docs**, tandai I-33 (bagian grafik) selesai.
 
 ---
 
@@ -442,7 +442,7 @@ Run: `php artisan test --compact` (harus tetap 175+ lulus), lalu catat di docs.
 **Files:**
 - Modify: `docs/phase/phase-7-redesign.md` (checklist ✅, ganti "monokrom" dengan URBANRA + tautan spec), `docs/phase/README.md` (Fase 7 ✅), `docs/progress.md`, `docs/issue.md` (I-08, I-30, I-33 selesai; I-21 tetap terbuka; issue baru: lisensi foto, filter multi-kategori), `docs/design-system/colors.md` (penyimpangan muted-foreground bila ada)
 
-- [ ] **Step 1: Pemeriksaan otomatis**: `php artisan test --compact` (semua lulus), Pint bersih, `npm run build` sukses, lalu `grep -rniE "kampus|mahasiswa|polmed|hmps" resources lang` harus kosong.
-- [ ] **Step 2: Smoke HTTP di pgsql** (`php artisan serve` + curl seperti L7): `/`, `/katalog`, `/katalog?category=sneakers`, satu detail produk, `/keranjang`, `/tentang`, `/login`, `/register`, `/akun/pesanan` (customer), `/seller/index`, `/admin/index` → 200/302 yang benar, tanpa "Exception". Ulangi dengan locale `en`.
-- [ ] **Step 3: Cek visual.** Di mesin ini tidak ada browser headless. Minta user membuka halaman di atas di 375/768/1024/1440 px, terang dan gelap, dengan daftar periksa spec §8 (fokus keyboard, drawer, tanpa scroll horizontal, hero). Catat temuan di `issue.md`.
-- [ ] **Step 4: Perbarui dokumen** di atas, lalu **berhenti** dan laporkan ke user dalam bahasa Indonesia.
+- [x] **Step 1: Pemeriksaan otomatis**: `php artisan test --compact` (semua lulus), Pint bersih, `npm run build` sukses, lalu `grep -rniE "kampus|mahasiswa|polmed|hmps" resources lang` harus kosong.
+- [x] **Step 2: Smoke HTTP di pgsql** (`php artisan serve` + curl seperti L7): `/`, `/katalog`, `/katalog?category=sneakers`, satu detail produk, `/keranjang`, `/tentang`, `/login`, `/register`, `/akun/pesanan` (customer), `/seller/index`, `/admin/index` → 200/302 yang benar, tanpa "Exception". Ulangi dengan locale `en`.
+- [x] **Step 3: Cek visual.** Di mesin ini tidak ada browser headless. Minta user membuka halaman di atas di 375/768/1024/1440 px, terang dan gelap, dengan daftar periksa spec §8 (fokus keyboard, drawer, tanpa scroll horizontal, hero). Catat temuan di `issue.md`.
+- [x] **Step 4: Perbarui dokumen** di atas, lalu **berhenti** dan laporkan ke user dalam bahasa Indonesia.

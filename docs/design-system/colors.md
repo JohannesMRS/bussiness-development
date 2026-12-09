@@ -6,7 +6,7 @@ Rule of thumb: **Lime lives on dark; black lives on light.**
 
 | Token | Hex | RGB | Role |
 |---|---|---|---|
-| Asphalt | `#0F1110` | 15 17 16 | Frame (announcement bar, header, footer), body text on light, primary button on light, dark-mode background |
+| Asphalt | `#0F1110` | 15 17 16 | Frame (header, footer), body text on light, primary button on light, dark-mode background |
 | Warm White | `#F4F2EC` | 244 242 236 | Shop floor background, text on Asphalt |
 | Electric Lime | `#C8F03C` | 200 240 60 | Hero stage, discount badge, primary action on dark, dark-mode accent |
 | Graphite | `#2B2F2C` | 43 47 44 | Dark-mode card/surface, lines on Asphalt |

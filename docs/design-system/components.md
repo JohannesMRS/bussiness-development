@@ -9,7 +9,9 @@ The stack is **Blade anonymous components + Alpine 3 + Tailwind 3**. There is no
 
 ## Shared components
 
-### Announcement bar
+### Announcement bar — DIHAPUS
+> *(Dihapus 2026-12-04, commit `fb536ce`: bar ini tidak ada lagi di UI; voucher aktif tampil di tempat lain.)*
+
 One thin Asphalt row above the header on shop pages. Content: a voucher that is actually usable (code in Lime text on Asphalt, which is allowed); without one, a short service summary (automatic shipping, secure payment). No animation, no marquee. **Hidden on checkout.**
 
 ### Header / Navigation

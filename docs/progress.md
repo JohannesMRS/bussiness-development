@@ -5,6 +5,17 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Sinkronisasi dokumen, tes hero, I-39 (profil customer ke layout toko)
+
+- **Tes hero** (`StreetPosterQaTest`): dua tes usang disesuaikan dengan hero saat ini (satu kata outline "KLASO", tanpa blok Warm White); tes kedalaman diganti `test_hero_depth_comes_from_an_outline_echo_and_flat_colour_only` (gema outline di belakang model, tanpa lapisan Asphalt/gradien).
+- **I-39 selesai:** profil customer kini di layout toko (`profile/customer.blade.php` + `x-account-shell`, tab Profil aktif). Seller/admin tetap di layout dashboard (`profile/edit`). `ProfileController@edit` memilih view berdasarkan role. `x-account-shell` dapat prop `flash` (false di profil agar status `profile-updated` tidak tampil mentah). `layouts/app` diberi penanda `data-dashboard-shell`. Tes: `test_customer_profile_uses_the_storefront_layout_with_account_tabs` (RED lalu GREEN) dan `test_sellers_keep_the_dashboard_layout_on_the_profile_page`.
+- **Commit user yang belum tercatat** (disinkronkan ke dokumen): `58faf88` (rename brand ke KLASO di dokumen desain + catatan kedalaman hero), `1990722` (login/register, carousel hero, gambar dummy), `fb536ce` (**announcement bar dihapus**: komposer, lang, header, tes), `797216d` (merge), `c146b9b` (grid kolase "Terlaris": `product-grid` `layout=collage`), `b62f5cb` (judul hero diperkecil ke `clamp(3.5rem,11vw,9.5rem)`; **`design-system/klaso/MASTER.md`** dan `pages/` dihasilkan ui-ux-pro-max 2026-12-09).
+- Dokumen desain: bagian announcement bar di `components.md`, `layout.md`, `design.md`, `colors.md` ditandai dihapus; `design.md` memuat catatan hero terkini; `phase/README.md` diperbarui (KLASO, Street Poster); `docs/design-system/` tetap sumber utama, `design-system/klaso/MASTER.md` = ringkasan turunan (bila bertentangan, docs/design-system menang).
+- Rencana `2026-12-03-fase7-redesign.md`: seluruh kotak dicentang (Fase 7 ✅ sejak lama).
+- Verifikasi: 331/331 hijau, Pint bersih, `npm run build` OK.
+
+---
+
 ## 2026-12-04 — Identitas per halaman (Street Poster di semua halaman)
 
 Atas permintaan user: gaya diterapkan ke semua halaman toko, masing-masing dengan ciri sendiri. Komponen baru `x-page-banner` (varian `lime` dan `asphalt`) plus komposisi khusus: katalog (banner Lime + gema outline), direktori toko (banner Asphalt + bilah Lime), halaman toko (penanda Lime pada nama), detail produk (galeri di atas blok Lime offset), keranjang (badge jumlah Lime), akun (judul display + tab "locker"), 404 (panggung Lime). Checkout tetap minimal. Tanpa gerak baru di halaman belanja. Tes dulu (RED 8), **303/303 hijau**, Pint bersih, build OK, smoke 200. Belum dilihat di browser. Tabel identitas ada di `docs/design-system/design.md`.
