@@ -76,7 +76,7 @@ Route::middleware([SetLocale::class, 'auth', 'verified', 'role:customer'])->pref
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 });
 
-Route::middleware(['auth', SetLocale::class.':id'])->group(function () {
+Route::middleware(['auth', SetLocale::class.':staff'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

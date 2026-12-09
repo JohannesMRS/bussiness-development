@@ -40,7 +40,7 @@ Fonts are self-hosted as `Archivo` and `Manrope` variable WOFF2 files with `font
 
 | Role | Responsive size | Weight / treatment | Example |
 |------|-----------------|-------------------|---------|
-| Hero H1 | `clamp(6rem, 22vw, 22rem)` | Archivo condensed, 900, uppercase, `0.88` line-height | Oversized Lime-stage headline |
+| Hero H1 | `clamp(3.5rem, 11vw, 9.5rem)` | Archivo condensed, 900, uppercase, `0.88` line-height | Oversized Lime-stage headline |
 | Decorative echo | `clamp(5rem, 18vw, 18rem)` | Archivo condensed, 900, outline only, `aria-hidden="true"` | Layered hero word |
 | Section display H2 | `clamp(2.25rem, 5vw, 4rem)` | Archivo condensed, 900 | Story and standard section heading |
 | Campaign / supporting H2 | `1.875rem` / `2.25rem` from `sm` | Archivo normal width, 700, tight leading | Voucher/invite block |

@@ -5,6 +5,15 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Lanjutan: salinan profil ikut locale, MASTER.md disinkronkan
+
+- Form profil (info akun, kata sandi, hapus akun) memakai `lang/*/shop.php` kunci `profile_form` (ID/EN). Tes `test_customer_profile_copy_follows_the_locale` (RED lalu GREEN).
+- Rute `/profile` memakai `SetLocale:staff`: customer mengikuti pilihan bahasa, seller/admin tetap Indonesia. Bagian khusus seller (WhatsApp, nama usaha, alamat asal) tetap hardcoded Indonesia karena dashboard memang hanya ID.
+- `design-system/klaso/MASTER.md`: ukuran H1 hero disamakan dengan kode (`clamp(3.5rem,11vw,9.5rem)`).
+- Verifikasi: 332/332 hijau, Pint bersih.
+
+---
+
 ## 2026-12-10 — Sinkronisasi dokumen, tes hero, I-39 (profil customer ke layout toko)
 
 - **Tes hero** (`StreetPosterQaTest`): dua tes usang disesuaikan dengan hero saat ini (satu kata outline "KLASO", tanpa blok Warm White); tes kedalaman diganti `test_hero_depth_comes_from_an_outline_echo_and_flat_colour_only` (gema outline di belakang model, tanpa lapisan Asphalt/gradien).

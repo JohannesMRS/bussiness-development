@@ -2,7 +2,7 @@
 
 Pemeriksaan otomatis sudah hijau (lihat bawah). Butir di tabel **harus dicek manual di browser** karena belum pernah dilihat siapa pun. Jalankan `php artisan serve` + `npm run dev` (atau `npm run build`) lalu buka halaman.
 
-## Sudah diperiksa otomatis (suite 291/291)
+## Sudah diperiksa otomatis (suite 332/332 per 2026-12-10)
 - Kontras semua pasangan token ≥4,5:1 di tema terang, gelap, dan bingkai Asphalt (`.frame`); cincin fokus ≥3:1; Lime-di-Warm-White tetap ditandai terlarang.
 - Tidak ada teks/garis Lime di permukaan terang (hanya tombol `stage` dan kotak toko About yang Asphalt).
 - Semua `<img>` di beranda, katalog, About, login, dan detail produk punya `width`, `height`, `alt` (mencegah CLS gambar).
@@ -17,14 +17,14 @@ Pemeriksaan otomatis sudah hijau (lihat bawah). Butir di tabel **harus dicek man
 |---|---|---|---|
 | 1 | Hero: kata, model, CTA tidak saling menimpa | 375, 768, 900, 1024, 1280, 1440 px | CTA terlihat penuh; model tidak menutup tombol; kata kiri terbaca ≥60% |
 | 2 | Tidak ada scroll horizontal | semua lebar, semua halaman toko | `document.documentElement.scrollWidth <= innerWidth` |
-| 3 | Model berdiri di strip Asphalt tanpa celah | 1024–1440 px | tepi bawah foto menyatu dengan strip |
+| 3 | Carousel hero: slide bergulir, tombol jeda/sebelumnya/berikutnya bekerja | 375–1440 px; juga dengan reduced motion | otomatis tiap 6 dtk; jeda berfungsi; reduced motion = hanya manual; model tidak menutup CTA |
 | 4 | Warna Lime dan hover Lime (I-48) | layar nyata, terang + gelap | enak dilihat; kalau terlalu neon turunkan `--lime` di `app.css` |
 | 5 | Tema gelap | semua halaman toko | bingkai Asphalt sama dengan tema terang; tidak ada teks hilang |
 | 6 | Parallax dan reveal | scroll beranda, lebar ≥768 px | halus, tidak ada loncatan; konten tidak menghilang |
 | 7 | Reduced motion | DevTools → Rendering → `prefers-reduced-motion: reduce` | tidak ada animasi; semua konten terlihat |
 | 8 | Tanpa JavaScript | matikan JS | seluruh beranda terlihat |
 | 9 | Keyboard | Tab melalui header, hero, kartu | cincin fokus biru terlihat di terang dan gelap |
-| 10 | Checkout | tambah produk, buka checkout | tanpa announcement bar, tanpa navigasi, tanpa animasi |
+| 10 | Checkout | tambah produk, buka checkout | header sederhana tanpa navigasi besar, tanpa animasi |
 | 11 | Lighthouse (mobile) | beranda, detail produk | LCP ≤2,5 dtk, CLS ≤0,1, aksesibilitas ≥95 (catat angka di `docs/progress.md`) |
 | 12 | CLS font | muat ulang beranda throttled | tidak ada loncatan besar saat font ganti; bila ada, tambahkan fallback `size-adjust` (I-48a) |
 | 13 | Zoom 200% dan lebar 320 px | beranda, detail produk | tidak ada konten terpotong |

@@ -1,7 +1,7 @@
 <section>
     <header>
-        <h2 class="font-heading text-xl font-bold text-foreground">Informasi akun</h2>
-        <p class="mt-1 text-sm leading-6 text-muted-foreground">Perbarui nama dan email. Informasi usaha tampil pada profil publik.</p>
+        <h2 class="font-heading text-xl font-bold text-foreground">{{ __('shop.profile_form.info_title') }}</h2>
+        <p class="mt-1 text-sm leading-6 text-muted-foreground">{{ __('shop.profile_form.info_lead') }}</p>
     </header>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">@csrf</form>
@@ -10,17 +10,17 @@
         @csrf
         @method('patch')
         <div>
-            <x-input-label for="name" value="Nama" />
+            <x-input-label for="name" :value="__('shop.profile_form.name')" />
             <x-text-input id="name" name="name" type="text" :value="old('name', $user->name)" required autofocus autocomplete="name" />
             <x-input-error :messages="$errors->get('name')" />
         </div>
         <div>
-            <x-input-label for="email" value="Email" />
+            <x-input-label for="email" :value="__('shop.profile_form.email')" />
             <x-text-input id="email" name="email" type="email" :value="old('email', $user->email)" required autocomplete="email" />
             <x-input-error :messages="$errors->get('email')" />
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <p class="mt-2 text-xs text-muted-foreground">Email Anda belum terverifikasi. <button form="send-verification" class="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4">Kirim ulang email verifikasi</button></p>
-                @if (session('status') === 'verification-link-sent')<p class="mt-2 text-xs font-semibold text-success">Tautan verifikasi baru telah dikirim.</p>@endif
+                <p class="mt-2 text-xs text-muted-foreground">{{ __('shop.profile_form.unverified') }} <button form="send-verification" class="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4">{{ __('shop.profile_form.resend') }}</button></p>
+                @if (session('status') === 'verification-link-sent')<p class="mt-2 text-xs font-semibold text-success">{{ __('shop.profile_form.link_sent') }}</p>@endif
             @endif
         </div>
 
@@ -54,9 +54,9 @@
         @endif
 
         <div class="flex flex-wrap items-center gap-4 border-t border-border pt-5 sm:col-span-2">
-            <x-primary-button>Simpan perubahan</x-primary-button>
+            <x-primary-button>{{ __('shop.profile_form.save') }}</x-primary-button>
             @if (session('status') === 'profile-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)" class="text-sm font-semibold text-success">Perubahan tersimpan.</p>
+                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)" class="text-sm font-semibold text-success">{{ __('shop.profile_form.saved') }}</p>
             @endif
         </div>
     </form>
