@@ -11,7 +11,7 @@
     <section data-hero class="relative isolate overflow-hidden bg-lime text-asphalt lg:min-h-[min(calc(100svh-8.5rem),52rem)]" aria-labelledby="hero-title">
         <div class="relative h-[30rem] sm:h-[38rem] lg:absolute lg:inset-0 lg:h-auto" data-hero-stage>
             <div class="absolute inset-0 z-0" data-parallax data-parallax-x="-5">
-                <h1 id="hero-title" class="hero-rise font-display absolute -start-[1.5vw] top-4 whitespace-nowrap text-[clamp(6rem,22vw,22rem)] lg:top-6">{{ __('public.home.title_a') }}<span class="sr-only"> {{ __('public.home.title_b') }}</span></h1>
+                <h1 id="hero-title" class="hero-rise font-display absolute -start-[1.5vw] top-4 whitespace-nowrap text-[clamp(3.5rem,11vw,9.5rem)] leading-none lg:top-6">{{ __('public.home.title_a') }}<span class="sr-only"> {{ __('public.home.title_b') }}</span></h1>
             </div>
             <span aria-hidden="true" data-parallax data-parallax-x="5" style="--hero-delay: 120ms" class="hero-rise font-display text-outline absolute -end-[1.5vw] top-[9.5rem] z-0 whitespace-nowrap text-[clamp(5rem,18vw,18rem)] sm:top-[12rem] lg:top-auto lg:bottom-[22%]">
                 {{ __('public.brand.name') }}
