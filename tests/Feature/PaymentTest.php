@@ -53,6 +53,46 @@ class PaymentTest extends TestCase
         $this->assertSame('snap-token', $checkout->fresh()->payment_token);
     }
 
+    public function test_pay_returns_the_snap_token_as_json_for_the_popup(): void
+    {
+        [$checkout] = $this->placedCheckout();
+        Http::fake(['app.sandbox.midtrans.com/snap/v1/transactions' => Http::response(['token' => 'snap-token', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v4/redirection/snap-token'], 201)]);
+
+        $this->actingAs($checkout->customer)->postJson(route('account.orders.pay', $checkout->code))
+            ->assertOk()
+            ->assertExactJson([
+                'token' => 'snap-token',
+                'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v4/redirection/snap-token',
+                'finish_url' => route('account.orders.payment.finish', $checkout->code),
+            ]);
+    }
+
+    public function test_pay_json_reports_an_unavailable_gateway_without_redirecting(): void
+    {
+        config(['services.midtrans.server_key' => '']);
+        [$checkout] = $this->placedCheckout();
+
+        $this->actingAs($checkout->customer)->postJson(route('account.orders.pay', $checkout->code))->assertStatus(422)->assertJsonValidationErrors('payment');
+    }
+
+    public function test_order_page_wires_the_snap_popup_only_when_a_client_key_exists(): void
+    {
+        [$checkout] = $this->placedCheckout();
+        $url = route('account.orders.show', $checkout->code);
+
+        config(['services.midtrans.client_key' => '']);
+        $this->actingAs($checkout->customer)->get($url)->assertOk()->assertDontSee('data-snap-pay', false);
+
+        config(['services.midtrans.client_key' => 'SB-Mid-client-test', 'services.midtrans.is_production' => false]);
+        $this->actingAs($checkout->customer)->get($url)->assertOk()
+            ->assertSee('data-snap-pay', false)
+            ->assertSee('data-snap-client-key="SB-Mid-client-test"', false)
+            ->assertSee('data-snap-src="https://app.sandbox.midtrans.com/snap/snap.js"', false);
+
+        config(['services.midtrans.is_production' => true]);
+        $this->actingAs($checkout->customer)->get($url)->assertSee('data-snap-src="https://app.midtrans.com/snap/snap.js"', false);
+    }
+
     public function test_snap_items_still_add_up_when_a_voucher_discount_applies(): void
     {
         [$checkout, $order] = $this->placedCheckout(['discount_total' => 15000, 'grand_total' => 200000, 'voucher_code' => 'HEMAT15']);

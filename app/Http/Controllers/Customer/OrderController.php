@@ -8,8 +8,10 @@ use App\Models\Checkout;
 use App\Services\Order\OrderStatusService;
 use App\Services\Payment\PaymentService;
 use App\Services\Payment\PaymentUnavailableException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -40,15 +42,28 @@ class OrderController extends Controller
         ]);
     }
 
-    public function pay(Request $request, string $code): RedirectResponse
+    public function pay(Request $request, string $code): RedirectResponse|JsonResponse
     {
         $checkout = $this->find($request, $code);
 
         try {
-            return redirect()->away($this->payments->start($checkout));
+            $redirectUrl = $this->payments->start($checkout);
         } catch (PaymentUnavailableException $exception) {
-            return $this->backToOrder($checkout)->withErrors(['payment' => 'Pembayaran belum bisa dimulai: '.$exception->getMessage()]);
+            $message = 'Pembayaran belum bisa dimulai: '.$exception->getMessage();
+
+            return $request->wantsJson()
+                ? throw ValidationException::withMessages(['payment' => $message])
+                : $this->backToOrder($checkout)->withErrors(['payment' => $message]);
         }
+
+        // The Snap popup asks for JSON; everyone else (no JS, no client key) is redirected to the hosted payment page.
+        return $request->wantsJson()
+            ? response()->json([
+                'token' => $checkout->payment_token,
+                'redirect_url' => $redirectUrl,
+                'finish_url' => route('account.orders.payment.finish', $checkout->code),
+            ])
+            : redirect()->away($redirectUrl);
     }
 
     /**

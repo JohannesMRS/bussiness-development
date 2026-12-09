@@ -87,4 +87,25 @@ class StorefrontLayoutTest extends TestCase
             ->assertDontSee('Bussiness Development')
             ->assertDontSee('Politeknik');
     }
+
+    public function test_signed_in_users_get_an_account_menu_with_logout_on_desktop(): void
+    {
+        $customer = User::factory()->customer()->create();
+
+        $html = $this->actingAs($customer)->get(route('home'))->assertOk()->getContent();
+        preg_match('/<div[^>]*data-account-menu.*?<\/form>/s', $html, $menu);
+
+        $this->assertNotEmpty($menu, 'The header has no account menu.');
+        $this->assertStringContainsString(route('logout'), $menu[0]);
+        $this->assertStringContainsString(route('account.orders.index'), $menu[0]);
+        $this->assertStringContainsString(route('profile.edit'), $menu[0]);
+        $this->assertStringContainsString('aria-haspopup="menu"', $menu[0]);
+    }
+
+    public function test_guests_keep_a_plain_login_link_instead_of_the_account_menu(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('data-account-menu', $html);
+    }
 }

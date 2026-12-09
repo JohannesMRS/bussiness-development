@@ -57,6 +57,7 @@ Route::middleware([SetLocale::class, 'auth', 'role:customer'])->prefix('akun')->
 
 Route::middleware([SetLocale::class, 'auth', 'verified', 'role:customer'])->prefix('akun')->group(function (): void {
     Route::post('/ulasan/{orderItem}', [ReviewController::class, 'store'])->whereNumber('orderItem')->middleware('throttle:20,1')->name('account.reviews.store');
+    Route::patch('/ulasan/{orderItem}', [ReviewController::class, 'update'])->whereNumber('orderItem')->middleware('throttle:20,1')->name('account.reviews.update');
     Route::get('/pesanan', [OrderController::class, 'index'])->name('account.orders.index');
     Route::get('/pesanan/{code}', [OrderController::class, 'show'])->name('account.orders.show');
     Route::post('/pesanan/{code}/bayar', [OrderController::class, 'pay'])->middleware('throttle:10,1')->name('account.orders.pay');

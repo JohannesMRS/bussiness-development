@@ -146,6 +146,8 @@ return [
         'review_body' => 'Ulasan',
         'review_placeholder' => 'Ceritakan ukuran, bahan, kualitas (opsional)',
         'review_submit' => 'Kirim ulasan',
+        'review_edit' => 'Ubah ulasan',
+        'review_save' => 'Simpan perubahan',
         'received' => 'Pesanan diterima',
         'auto_complete' => 'Otomatis selesai :date',
         'cancelled' => 'Dibatalkan: :reason',

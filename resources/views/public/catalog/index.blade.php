@@ -2,7 +2,7 @@
 
 @php
     $activeCategory = $categories->firstWhere('slug', $filters['category']);
-    $activeFilters = collect([$filters['q'], $filters['category'], $filters['brand'], $filters['size'], $filters['color']])->filter(fn ($value) => $value !== '')->count()
+    $activeFilters = collect([$filters['q'], $filters['category'], $filters['brand']])->filter(fn ($value) => $value !== '')->count() + count($filters['size']) + count($filters['color'])
         + ($filters['gender'] !== null ? 1 : 0) + ($filters['min_price'] !== null || $filters['max_price'] !== null ? 1 : 0);
 @endphp
 

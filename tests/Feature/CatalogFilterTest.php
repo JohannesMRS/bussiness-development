@@ -104,7 +104,8 @@ class CatalogFilterTest extends TestCase
             'sort' => 'drop table',
             'min_price' => '-5',
             'max_price' => 'abc',
-            'size' => ['array'],
+            'size' => [['nested']],
+            'color' => [['nested'], ''],
         ]))->assertOk()->assertSee('Tetap Tampil');
     }
 
@@ -158,8 +159,43 @@ class CatalogFilterTest extends TestCase
 
         $this->get(route('catalog.index', ['size' => '42']))
             ->assertSee('<fieldset', false)
-            ->assertSee('name="size" value="42" checked', false)
+            ->assertSee('name="size[]" value="42" checked', false)
             ->assertSee('<span class="sr-only">Hitam</span>', false);
+    }
+
+    public function test_several_sizes_can_be_chosen_at_once(): void
+    {
+        ProductVariant::factory()->for($this->product('Ukuran Empat Puluh'))->create(['size' => '40', 'stock' => 2]);
+        ProductVariant::factory()->for($this->product('Ukuran Empat Dua'))->create(['size' => '42', 'stock' => 2]);
+        ProductVariant::factory()->for($this->product('Ukuran Empat Empat'))->create(['size' => '44', 'stock' => 2]);
+
+        $this->get(route('catalog.index', ['size' => ['40', '42']]))
+            ->assertOk()->assertSee('Ukuran Empat Puluh')->assertSee('Ukuran Empat Dua')->assertDontSee('Ukuran Empat Empat');
+        // The old single-value link format keeps working.
+        $this->get(route('catalog.index', ['size' => '44']))->assertSee('Ukuran Empat Empat')->assertDontSee('Ukuran Empat Dua');
+    }
+
+    public function test_several_colours_combine_with_sizes_on_the_same_variant(): void
+    {
+        $both = $this->product('Hitam Dan Putih');
+        ProductVariant::factory()->for($both)->create(['size' => '42', 'color' => 'Hitam', 'stock' => 2]);
+        ProductVariant::factory()->for($both)->create(['size' => '40', 'color' => 'Putih', 'stock' => 2]);
+        ProductVariant::factory()->for($this->product('Hanya Merah'))->create(['size' => '42', 'color' => 'Merah', 'stock' => 2]);
+
+        $this->get(route('catalog.index', ['color' => ['Hitam', 'Putih']]))->assertSee('Hitam Dan Putih')->assertDontSee('Hanya Merah');
+        $this->get(route('catalog.index', ['size' => ['42'], 'color' => ['Putih']]))->assertDontSee('Hitam Dan Putih');
+        $this->get(route('catalog.index', ['size' => ['42', '40'], 'color' => ['Putih']]))->assertSee('Hitam Dan Putih');
+    }
+
+    public function test_the_filter_form_uses_checkboxes_and_counts_each_chosen_value(): void
+    {
+        ProductVariant::factory()->for($this->product('Sepatu Uji'))->create(['size' => '42', 'color' => 'Hitam', 'stock' => 2]);
+
+        $html = $this->get(route('catalog.index', ['size' => ['42', '40']]))->assertOk()->getContent();
+
+        $this->assertStringContainsString('type="checkbox" name="size[]" value="42" checked', $html);
+        $this->assertStringNotContainsString('type="radio" name="size"', $html);
+        $this->assertStringNotContainsString('type="radio" name="color"', $html);
     }
 
     private function product(string $title, array $attributes = []): Product

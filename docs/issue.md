@@ -11,21 +11,21 @@ _(kosong. I-16 dan I-23 selesai 2026-12-10; sisa: cek visual user I-38/I-43/I-49
 ## ⬜ Akan dikerjakan
 
 - **Fase 7** Redesign monokrom + copy ID/EN (ditunda sampai logika selesai, sekarang bisa dimulai).
-- **I-14** Tukar ukuran/warna antar dua varian dalam satu kali simpan (A: 40→41 dan B: 41→40) melanggar unique index dan error 500. Kasus jarang; solusinya simpan lewat nilai sementara atau validasi dengan pesan yang jelas.
+- ~~**I-14**~~ ✅ 2026-12-10: dua varian yang bertukar ukuran/warna dalam satu simpan tidak lagi error 500; `ProductService::syncVariants` memarkir baris yang berubah pada kunci sementara lebih dulu (tes `test_two_variants_can_swap_size_and_colour_in_one_save`).
 - **I-15** File bukti transfer lama di `storage/app/private/payment-proofs/` tidak lagi direferensikan. Hapus manual bila tidak dibutuhkan untuk arsip.
 - ~~**I-16**~~ ✅ 2026-12-10: dicoba dengan API key asli. `destination/domestic-destination` dan `calculate/domestic-cost` bekerja; format `code/name/service/description/cost/etd` cocok (16 tarif untuk Medan Baru → 1 kg). Catatan kecil: J&T mengembalikan `etd` kosong; POS mengembalikan `description` berupa angka ("240").
 - ~~**I-17**~~ ✅ 2026-12-10: `UserSeeder` memakai ID kecamatan RajaOngkir asli bila `RAJAONGKIR_API_KEY` terisi, dan menjalankan ulang seeder memperbaiki akun demo yang masih berisi ID flat (1–8). Catatan: akun yang asalnya sudah dipilih ulang lewat profil dengan ID asli bernilai 1–8 (sangat jarang) akan ikut tertimpa.
 - **I-19** `destination_id` dan `destination_label` dari form alamat/profil diterima apa adanya (dipilih dari hasil pencarian, tidak dicek ulang ke API). Dampaknya hanya ke data user itu sendiri, dan ongkir selalu dihitung dari ID. Bisa diperketat nanti bila perlu.
-- **I-21 (Fase 7)** Pembayaran memakai Snap mode redirect. Popup `snap.js` (butuh `MIDTRANS_CLIENT_KEY`) dipasang saat redesign.
+- ~~**I-21 (Fase 7)**~~ ✅ 2026-12-10: tombol Bayar membuka popup Snap bila `MIDTRANS_CLIENT_KEY` terisi dan JS aktif (`resources/js/snap.js`); tanpa itu, atau bila gagal, tetap redirect ke halaman Midtrans. **Belum dicoba di browser** (tes memeriksa respons JSON dan atribut form saja).
 - ~~**I-23**~~ ✅ 2026-12-10: uji end-to-end Midtrans sandbox berhasil: checkout → Snap → bayar lewat simulator → notifikasi webhook (via tunnel Cloudflare) diterima dan status pesanan berubah. Tombol tes Midtrans tetap menampilkan galat karena tanda tangan contoh ditolak 403 (perilaku benar).
 - **I-24** Notifikasi Midtrans hanya dicatat di log (`storage/logs`), belum ada tabel audit. Pertimbangkan tabel `payment_events` bila perlu jejak yang bisa dicari.
 - **I-25 (keputusan)** Seller tidak bisa membatalkan pesanan sendiri (misalnya karena stok fisik habis); seller harus menghubungi admin. Bisa ditambah nanti bila diinginkan.
 - **I-26** Admin membatalkan order yang sudah `completed` tidak dimungkinkan (sengaja, karena saldo sudah dikredit). Bila kelak perlu retur/refund setelah selesai, harus ada entri debit "koreksi" di ledger (terkait Q-03 retur).
 - **I-27** Data rekening seller disimpan per pengajuan payout (snapshot), belum ada profil rekening tetap di akun seller.
-- **I-28 (sisa)** Customer belum bisa mengubah ulasannya sendiri.
+- ~~**I-28 (sisa)**~~ ✅ 2026-12-10: customer dapat mengubah ulasannya sendiri dari halaman pesanan (`PATCH /akun/ulasan/{orderItem}`). Ulasan yang disembunyikan admin tidak bisa diubah (agar moderasi tidak terlewati).
 - **I-32** Laporan dashboard memakai zona `Asia/Jakarta` untuk batas hari; bila ada seller/customer di WITA/WIT, angka per hari tetap mengikuti WIB.
 - **I-36** Export penjualan (Excel/PDF) belum ada. Sisa dari I-33; dikerjakan bila dibutuhkan.
-- **I-37** Filter katalog hanya menerima satu nilai per filter (satu kategori/ukuran/warna). Multi-pilih butuh perubahan logika `CatalogController`.
+- ~~**I-37**~~ ✅ 2026-12-10: filter ukuran dan warna multi-pilih (checkbox, `?size[]=40&size[]=42`; cocok bila salah satu; ukuran + warna tetap harus cocok pada varian yang sama). Format lama `?size=42` tetap bekerja. Kategori, merek, dan gender tetap satu pilihan (sengaja).
 - **I-38 (Fase 7)** Cek visual oleh user belum dilakukan (tidak ada browser headless di mesin ini). Yang perlu dicek:
   - lebar 375 / 768 / 1024 / 1440 px, tema terang dan gelap
   - fokus keyboard, drawer menu dan filter, tanpa scroll horizontal, hero

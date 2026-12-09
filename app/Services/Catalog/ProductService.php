@@ -162,6 +162,16 @@ class ProductService
         $existing = $product->variants()->get();
         $byId = $existing->keyBy('id');
 
+        // Rows that change size/colour may take over a key another row still holds (A: 40→41 while B: 41→40).
+        // Park every changing row on a unique temporary key first so the unique indexes never collide mid-save.
+        foreach ($rows as $row) {
+            $current = isset($row['id']) ? $byId->get((int) $row['id']) : null;
+
+            if ($current !== null && ($current->size !== trim((string) $row['size']) || $current->color !== trim((string) $row['color']))) {
+                $current->forceFill(['size' => "tmp-{$current->id}", 'color' => "tmp-{$current->id}", 'sku' => "tmp-{$current->id}"])->save();
+            }
+        }
+
         foreach ($rows as $row) {
             $size = trim((string) $row['size']);
             $color = trim((string) $row['color']);

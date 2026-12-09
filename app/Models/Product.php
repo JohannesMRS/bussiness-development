@@ -159,14 +159,21 @@ class Product extends Model
             ->withCount(['reviews as rating_count' => fn (Builder $reviews) => $reviews->visible()]);
     }
 
-    public function scopeInStock(Builder $query, ?string $size = null, ?string $color = null): Builder
+    /**
+     * Products with at least one active, in-stock variant matching the size and colour together.
+     * Size and colour each accept one value or a list (any of them matches).
+     *
+     * @param  string|list<string>|null  $size
+     * @param  string|list<string>|null  $color
+     */
+    public function scopeInStock(Builder $query, string|array|null $size = null, string|array|null $color = null): Builder
     {
         return $query->whereHas('variants', function (Builder $variantQuery) use ($size, $color): void {
             $variantQuery
                 ->where('is_active', true)
                 ->where('stock', '>', 0)
-                ->when($size !== null, fn (Builder $q) => $q->where('size', $size))
-                ->when($color !== null, fn (Builder $q) => $q->where('color', $color));
+                ->when($size !== null, fn (Builder $q) => $q->whereIn('size', (array) $size))
+                ->when($color !== null, fn (Builder $q) => $q->whereIn('color', (array) $color));
         });
     }
 
