@@ -9,7 +9,7 @@ KLASO is a multi-seller marketplace for sneakers and hoodies. It should feel lik
 One sentence: *a campaign poster on an Electric Lime stage, framed in Asphalt, standing on a Warm White shop floor.*
 
 - **Stage (Lime):** the homepage hero and a few campaign moments. Giant condensed type layered behind one cut-out model.
-- **Frame (Asphalt):** announcement bar, header, footer. Present on every page so homepage and checkout read as one brand.
+- **Frame (Asphalt):** header, footer (announcement bar dihapus, `fb536ce`). Present on every page so homepage and checkout read as one brand.
 - **Floor (Warm White):** shop, product detail, cart, checkout. Calm typography, readable content width.
 
 This evolves the previous "Modern Fashion Editorial × Minimalist Streetwear" direction. What changes is the palette (forest green → Lime/Asphalt), the display type (condensed, much larger) and the hero composition. What stays: semantic tokens, accessibility rules, "info visible without hover", honest copy.
@@ -27,7 +27,7 @@ This evolves the previous "Modern Fashion Editorial × Minimalist Streetwear" di
 - Lime hero stage with two giant condensed words (ID "SIAP KE" + "JALAN.", EN "STREET" + "READY.").
 - One cut-out model planted on the Asphalt value strip below.
 - CTA lower-left (Asphalt button, Lime label), honest proof line from real data.
-- Depth without decoration: a repeated outline word (brand name, top-right) and one flat Warm White block behind the model (never Asphalt: the model disappears on it). No gradients, stickers or noise.
+- Depth without decoration: one outline word (brand name, top-right) behind the model; the stage stays flat Lime (no Asphalt layer behind the model: it disappears on it). The earlier flat Warm White block was removed with the carousel. No gradients, stickers or noise.
 - Asphalt value strip, asymmetric category doors, product grids on Warm White, campaign interlude, Asphalt footer with giant wordmark.
 
 See `layout.md` for the full order and `photography.md` for the asset rules.
@@ -42,7 +42,7 @@ See `layout.md` for the full order and `photography.md` for the asset rules.
 | Shop / Collection | Low | Normal-width heading, no banner, no parallax |
 | Product detail | Low | Hover/focus only |
 | Cart | Minimal | None |
-| Checkout | Minimal | None; no announcement bar; no animation |
+| Checkout | Minimal | None; simplified header; no animation |
 
 ## Page identities
 Every storefront page has its own character, built from the same parts (display type, Lime blocks, Asphalt frame) but never the same composition. Layered type and parallax stay on Homepage/About; the others use static composition only (no motion).

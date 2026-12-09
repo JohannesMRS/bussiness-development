@@ -9,7 +9,7 @@
 
 ## Homepage (high experimentation)
 Purpose: brand identity, then collections.
-1. Announcement bar + header (Asphalt).
+1. Header (Asphalt). *(Announcement bar dihapus, `fb536ce`.)*
 2. **Hero stage** (Lime): two display words, model cut-out, CTA lower-left, proof line from real data.
 3. **Value strip** (Asphalt): four service facts; the model stands on it.
 4. **Category doors**: Sneakers / Hoodies, asymmetric 7/5.

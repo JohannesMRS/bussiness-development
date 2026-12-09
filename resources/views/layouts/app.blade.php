@@ -23,7 +23,7 @@
     </head>
     <body class="min-h-dvh bg-background font-sans text-foreground antialiased">
         <a href="#main" class="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ __('public.nav.skip') }}</a>
-        <div class="min-h-dvh">
+        <div class="min-h-dvh" data-dashboard-shell>
             @include('layouts.navigation')
 
             <!-- Page Heading -->

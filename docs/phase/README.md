@@ -1,6 +1,6 @@
 # Fase Pengerjaan
 
-Pivot: marketplace kampus → marketplace multi-seller **sepatu & hoodie casual**, gaya URBANRA (Modern Fashion Editorial × Minimalist Streetwear, hijau hutan; lihat `docs/design-system/`).
+Pivot: marketplace kampus → marketplace multi-seller **sepatu & hoodie casual**, gaya KLASO "Street Poster" (Lime / Asphalt / Warm White; Archivo + Manrope; lihat `docs/design-system/`).
 
 Status: ⬜ belum · 🟡 berjalan · ✅ selesai
 
@@ -13,7 +13,7 @@ Status: ⬜ belum · 🟡 berjalan · ✅ selesai
 | 4 | Pembayaran (Midtrans sandbox) | ✅ | [phase-4-pembayaran.md](phase-4-pembayaran.md) |
 | 5 | Komisi, saldo, payout | ✅ | [phase-5-komisi-payout.md](phase-5-komisi-payout.md) |
 | 6 | Fitur belanja | ✅ | [phase-6-fitur-belanja.md](phase-6-fitur-belanja.md) |
-| 7 | Redesign URBANRA | ✅ (cek visual user: I-38) | [phase-7-redesign.md](phase-7-redesign.md) |
+| 7 | Redesign (arah awal, digantikan fase 9) | ✅ (cek visual user: I-38) | [phase-7-redesign.md](phase-7-redesign.md) |
 | 8 | Dashboard | ✅ | [phase-8-dashboard.md](phase-8-dashboard.md) |
 | 9 | Eksplorasi "Street Poster" | 🟡 Fase 0–6 selesai (QA manual) | [phase-9-street-poster.md](phase-9-street-poster.md) |
 

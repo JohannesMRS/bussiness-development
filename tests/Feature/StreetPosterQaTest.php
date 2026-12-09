@@ -68,9 +68,9 @@ class StreetPosterQaTest extends TestCase
         $html = $this->get(route('home'))->assertOk()->getContent();
         preg_match('/<section data-hero.*?<\/section>/s', $html, $hero);
 
-        // Decorative layers (outline echoes, colour block) are aria-hidden and hold no links, buttons or images.
+        // Decorative layers (the outline brand echo, carousel counter) are aria-hidden and hold no links, buttons or images.
         preg_match_all('/<(?!svg)([a-z]+)[^>]*aria-hidden="true"[^>]*>(.*?)<\/\1>/s', $hero[0], $hidden, PREG_SET_ORDER);
-        $this->assertGreaterThanOrEqual(3, count($hidden));
+        $this->assertGreaterThanOrEqual(1, count($hidden));
 
         foreach ($hidden as $layer) {
             $this->assertDoesNotMatchRegularExpression('/<(a|button|img|input)\b/', $layer[2], 'Essential content sits inside a hidden decorative layer.');
@@ -89,16 +89,15 @@ class StreetPosterQaTest extends TestCase
         $this->assertMatchesRegularExpression('/lg:min-h-\[min\(calc\(100svh/', $section[1]);
     }
 
-    public function test_hero_depth_comes_from_a_flat_block_and_repeated_outline_words(): void
+    public function test_hero_depth_comes_from_an_outline_echo_and_flat_colour_only(): void
     {
         $html = $this->get(route('home'))->assertOk()->getContent();
         preg_match('/<section data-hero.*?<\/section>/s', $html, $hero);
 
-        // The model measured fine on light colours only (docs/design-system/photography.md): the block behind it is Warm White, never Asphalt.
-        $this->assertMatchesRegularExpression('/<div[^>]*data-hero-block[^>]*class="[^"]*bg-warm-white|<div[^>]*class="[^"]*bg-warm-white[^"]*"[^>]*data-hero-block/', $hero[0]);
+        // Depth = the solid headline plus one outline brand echo behind the model; the stage stays flat Lime (no Asphalt layer, no gradient).
+        $this->assertGreaterThanOrEqual(1, substr_count($hero[0], 'text-outline'));
+        $this->assertLessThan(strpos($hero[0], 'data-hero-model'), strpos($hero[0], 'text-outline'), 'The outline echo sits behind the model.');
         $this->assertStringNotContainsString('bg-asphalt', substr($hero[0], 0, (int) strpos($hero[0], 'data-hero-model')));
-        $this->assertGreaterThanOrEqual(2, substr_count($hero[0], 'text-outline'));
-        $this->assertLessThan(strpos($hero[0], 'data-hero-model'), strpos($hero[0], 'data-hero-block'), 'The block sits behind the model.');
         $this->assertStringNotContainsString('gradient', $hero[0]);
     }
 

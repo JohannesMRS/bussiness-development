@@ -17,8 +17,10 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
+        $user = $request->user();
+
+        return view($user->role === User::ROLE_CUSTOMER ? 'profile.customer' : 'profile.edit', [
+            'user' => $user,
         ]);
     }
 

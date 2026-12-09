@@ -1,4 +1,4 @@
-@props(['title', 'actions' => null])
+@props(['title', 'actions' => null, 'flash' => true])
 {{-- Shared frame of the customer account pages: page heading, account tabs and flash messages. --}}
 @php
     $tabs = [
@@ -24,10 +24,10 @@
         <h1 class="font-display text-[clamp(2.5rem,6vw,4.5rem)]">{{ $title }}</h1>
         {{ $actions }}
     </header>
-    @if (session('status'))
+    @if ($flash && session('status'))
         <p class="mt-6 rounded-md border border-border bg-card px-4 py-3 text-sm text-foreground" role="status">{{ session('status') }}</p>
     @endif
-    @if ($errors->any())
+    @if ($flash && $errors->any())
         <ul class="mt-6 space-y-1 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-foreground" role="alert">
             @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
         </ul>
