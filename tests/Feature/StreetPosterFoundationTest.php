@@ -54,13 +54,14 @@ class StreetPosterFoundationTest extends TestCase
         $this->assertStringNotContainsString('@tailwindcss/vite', File::get(base_path('package.json')));
     }
 
-    public function test_header_footer_and_announcement_form_the_asphalt_frame(): void
+    public function test_header_uses_theme_tokens_while_footer_remains_the_asphalt_frame(): void
     {
         $html = $this->get(route('home'))->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<aside data-announcement[^>]*class="[^"]*\bframe\b/', $html);
-        $this->assertMatchesRegularExpression('/<header[^>]*class="[^"]*\bframe\b/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<header[^>]*class="[^"]*\bframe\b/', $html);
+        $this->assertMatchesRegularExpression('/<header[^>]*class="[^"]*bg-background[^\"]*text-foreground/', $html);
         $this->assertMatchesRegularExpression('/<footer[^>]*class="[^"]*\bframe\b/', $html);
+        $this->assertStringNotContainsString('data-announcement', $html);
     }
 
     public function test_sale_badge_is_lime_with_asphalt_text(): void

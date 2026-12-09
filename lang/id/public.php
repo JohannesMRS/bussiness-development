@@ -5,14 +5,6 @@ return [
         'name' => 'KLASO',
         'description' => 'Sneakers dan hoodie pilihan dari brand dan toko lokal. Bayar aman, ongkir dihitung otomatis.',
     ],
-    'announcement' => [
-        'label' => 'Info toko',
-        'default' => 'Ongkir dihitung otomatis · Pembayaran aman via Midtrans',
-        'voucher_fixed' => 'Pakai kode :code untuk potongan :amount',
-        'voucher_percent' => 'Pakai kode :code untuk diskon :value%',
-        'min_spend' => 'min. belanja :amount',
-    ],
-
     'nav' => [
         'main' => 'Navigasi utama',
         'home' => 'Beranda',
@@ -46,7 +38,7 @@ return [
         'demo_warning' => 'Data kontak dan rekening ini hanya contoh. Jangan mengirim pesan atau transfer ke data demo.',
     ],
     'home' => [
-        'title' => 'Siap ke jalan.',
+        'title' => 'Tampil Beda Di Setiap Langkah',
         'title_sale' => 'Diskon hingga :percent% untuk sneakers & hoodie pilihan.',
         'title_new' => 'Sneakers & hoodie terbaru dari toko lokal.',
         'lead' => 'Bayar sekali untuk banyak toko. Ongkir dihitung otomatis dan setiap pesanan punya nomor resi.',
@@ -57,8 +49,8 @@ return [
         'stats_stores' => '{1} :count toko lokal|[2,*] :count toko lokal',
         'hero_alt' => 'Model berjaket hitam dengan lapisan kuning mustard dan celana jins gelap, menunduk melihat ke kiri',
         'interlude_alt' => 'Tiga model memakai sweater, syal, dan jaket kasual',
-        'title_a' => 'Siap ke',
-        'title_b' => 'Jalan.',
+        'title_a' => 'Tampil Beda',
+        'title_b' => 'Di Setiap Langkah',
         'trust_label' => 'Kenapa belanja di KLASO',
         'trust_payment_title' => 'Pembayaran aman',
         'trust_payment_body' => 'Diproses oleh Midtrans',

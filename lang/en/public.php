@@ -5,14 +5,6 @@ return [
         'name' => 'KLASO',
         'description' => 'Curated sneakers and hoodies from local brands and stores. Secure payment, shipping calculated for you.',
     ],
-    'announcement' => [
-        'label' => 'Store notice',
-        'default' => 'Shipping calculated for you · Secure payment via Midtrans',
-        'voucher_fixed' => 'Use code :code for :amount off',
-        'voucher_percent' => 'Use code :code for :value% off',
-        'min_spend' => 'min. spend :amount',
-    ],
-
     'nav' => [
         'main' => 'Main navigation',
         'home' => 'Home',
@@ -46,7 +38,7 @@ return [
         'demo_warning' => 'These contact and bank details are examples only. Do not message or transfer money to demo data.',
     ],
     'home' => [
-        'title' => 'Street ready.',
+        'title' => 'Stand Out at Every Step',
         'title_sale' => 'Up to :percent% off selected sneakers & hoodies.',
         'title_new' => 'New sneakers & hoodies from local stores.',
         'lead' => 'Pay once for many stores. Shipping is calculated for you and every order comes with a tracking number.',
@@ -57,8 +49,8 @@ return [
         'stats_stores' => '{1} :count local store|[2,*] :count local stores',
         'hero_alt' => 'Model in a black jacket with mustard lining and dark jeans, looking down to the left',
         'interlude_alt' => 'Three models in casual sweaters, scarves and jackets',
-        'title_a' => 'Street',
-        'title_b' => 'Ready.',
+        'title_a' => 'Stand Out',
+        'title_b' => 'at Every Step',
         'trust_label' => 'Why shop at KLASO',
         'trust_payment_title' => 'Secure payment',
         'trust_payment_body' => 'Processed by Midtrans',

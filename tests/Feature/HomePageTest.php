@@ -54,19 +54,20 @@ class HomePageTest extends TestCase
             ->assertSee('images/campaign/model-1600.webp 1600w', false)
             ->assertSee('images/campaign/model-960.png', false)
             ->assertSee('fetchpriority="high"', false)
+            ->assertDontSee('data-hero-block', false)
             ->assertSee('alt="'.e(__('public.home.hero_alt')).'"', false)
             ->assertSee(__('public.home.cta'))
             ->assertDontSee('images/campaign/hoodie', false);
     }
 
-    public function test_hero_heading_reads_in_full_and_the_outline_echo_is_decorative(): void
+    public function test_hero_heading_reads_in_full_and_klaso_is_the_decorative_outline(): void
     {
         $html = $this->get(route('home'))->assertOk()->getContent();
 
         preg_match('/<h1[^>]*>(.*?)<\/h1>/s', $html, $heading);
         // Display type is uppercased by CSS, so the words are compared without case.
         $this->assertSame(mb_strtolower(__('public.home.title')), mb_strtolower(trim(preg_replace('/\s+/', ' ', strip_tags($heading[1])))));
-        $this->assertMatchesRegularExpression('/<span[^>]*aria-hidden="true"[^>]*>\s*'.preg_quote(__('public.home.title_b'), '/').'\s*<\/span>/', $html);
+        $this->assertMatchesRegularExpression('/<span[^>]*aria-hidden="true"[^>]*>\s*'.preg_quote(__('public.brand.name'), '/').'\s*<\/span>/', $html);
     }
 
     public function test_value_strip_and_category_doors_follow_the_stage(): void

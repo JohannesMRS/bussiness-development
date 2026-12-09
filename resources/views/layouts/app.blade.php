@@ -11,10 +11,9 @@
             (() => {
                 try {
                     const savedTheme = localStorage.getItem('theme');
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                    document.documentElement.classList.toggle('dark', savedTheme ? savedTheme === 'dark' : prefersDark);
+                    document.documentElement.classList.toggle('dark', savedTheme === 'dark');
                 } catch {
-                    document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    document.documentElement.classList.remove('dark');
                 }
             })();
         </script>

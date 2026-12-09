@@ -37,30 +37,22 @@ class StorefrontLayoutTest extends TestCase
             ->assertSee(__('public.nav.sneakers'));
     }
 
-    public function test_announcement_bar_shows_a_usable_voucher_or_the_default_line_on_every_storefront_page(): void
+    public function test_storefront_pages_do_not_render_the_top_announcement_bar(): void
     {
-        Voucher::factory()->create(['code' => 'LEWAT', 'ends_at' => now()->subDay()]);
-        Voucher::factory()->create(['code' => 'MATI', 'is_active' => false]);
-        Voucher::factory()->create(['code' => 'HABIS', 'starts_at' => now()->addDay()]);
+        Voucher::factory()->create(['code' => 'HEMAT20', 'type' => VoucherType::Fixed, 'value' => 20000, 'min_spend' => 150000]);
 
         foreach ([route('home'), route('catalog.index')] as $url) {
             $this->get($url)->assertOk()
-                ->assertSee('data-announcement', false)
-                ->assertSee(__('public.announcement.default'))
-                ->assertDontSee('LEWAT')->assertDontSee('MATI')->assertDontSee('HABIS');
+                ->assertDontSee('data-announcement', false)
+                ->assertDontSee('Ongkir dihitung otomatis · Pembayaran aman via Midtrans');
         }
+    }
 
-        Voucher::factory()->create(['code' => 'HEMAT20', 'type' => VoucherType::Fixed, 'value' => 20000, 'min_spend' => 150000]);
-
-        // The code is highlighted in its own <strong>, so the sentence is compared without tags.
-        $html = $this->get(route('catalog.index'))->assertOk()
-            ->assertDontSee(__('public.announcement.default'))
-            ->getContent();
-        preg_match('/<aside data-announcement.*?<\/aside>/s', $html, $bar);
-        $text = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($bar[0]))));
-
-        $this->assertStringContainsString(__('public.announcement.voucher_fixed', ['code' => 'HEMAT20', 'amount' => 'Rp 20.000']), $text);
-        $this->assertStringContainsString(__('public.announcement.min_spend', ['amount' => 'Rp 150.000']), $text);
+    public function test_storefront_theme_defaults_to_light_and_keeps_saved_dark_preference(): void
+    {
+        $this->get(route('home'))
+            ->assertSee("document.documentElement.classList.toggle('dark', savedTheme === 'dark');", false)
+            ->assertDontSee('prefers-color-scheme');
     }
 
     public function test_cart_badge_counts_guest_items_and_hides_when_empty(): void

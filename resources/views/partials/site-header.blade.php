@@ -1,4 +1,4 @@
-{{-- Storefront header. Data from App\View\Composers\StorefrontComposer: $showCart, $cartCount, $navCategories, $announcement. --}}
+{{-- Storefront header. Data from App\View\Composers\StorefrontComposer: $showCart, $cartCount, $navCategories. --}}
 @php
     $category = request()->routeIs('catalog.index') ? request()->query('category') : null;
     $navItems = [
@@ -12,18 +12,7 @@
 @endphp
 <a href="#main" class="sr-only z-50 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ __('public.nav.skip') }}</a>
 
-<aside data-announcement aria-label="{{ __('public.announcement.label') }}" class="frame bg-background text-foreground">
-    @php
-        // Both sides are escaped first, so the voucher code can be highlighted (Lime on Asphalt) without opening an injection path.
-        $announcementHtml = e(implode(' · ', $announcement));
-        if ($announcementCode) {
-            $announcementHtml = str_replace(e($announcementCode), '<strong data-announcement-code class="font-bold text-primary">'.e($announcementCode).'</strong>', $announcementHtml);
-        }
-    @endphp
-    <p class="page-container py-2 text-center text-sm">{!! $announcementHtml !!}</p>
-</aside>
-
-<header class="frame sticky top-0 z-40 border-b border-border bg-background text-foreground"
+<header class="sticky top-0 z-40 border-b border-border bg-background text-foreground"
     x-data="{
         open: false,
         toggle(value) { this.open = value; document.body.classList.toggle('overflow-hidden', value); if (value) { this.$nextTick(() => this.$refs.closeMenu.focus()); } else { this.$refs.openMenu.focus(); } },
