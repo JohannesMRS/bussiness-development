@@ -20,6 +20,9 @@ class CatalogController extends Controller
     /** @var list<string> */
     private const SORTS = ['newest', 'price_asc', 'price_desc'];
 
+    /** Most values accepted per multi-choice filter (size, colour). */
+    private const MAX_CHOICES = 12;
+
     /** Relations a product card needs. */
     private const CARD_RELATIONS = ['seller', 'category', 'brand', 'images'];
 
@@ -95,9 +98,9 @@ class CatalogController extends Controller
             ->when($filters['category'] !== '', fn (Builder $query) => $query->whereHas('category', fn (Builder $q) => $q->where('slug', $filters['category'])))
             ->when($filters['brand'] !== '', fn (Builder $query) => $query->whereHas('brand', fn (Builder $q) => $q->where('slug', $filters['brand'])))
             ->when($filters['gender'] !== null, fn (Builder $query) => $query->whereIn('gender', [$filters['gender']->value, Gender::Unisex->value]))
-            ->when($filters['size'] !== '' || $filters['color'] !== '', fn (Builder $query) => $query->inStock(
-                $filters['size'] !== '' ? $filters['size'] : null,
-                $filters['color'] !== '' ? $filters['color'] : null,
+            ->when($filters['size'] !== [] || $filters['color'] !== [], fn (Builder $query) => $query->inStock(
+                $filters['size'] !== [] ? $filters['size'] : null,
+                $filters['color'] !== [] ? $filters['color'] : null,
             ))
             ->when($filters['min_price'] !== null, fn (Builder $query) => $query->where('price', '>=', $filters['min_price']))
             ->when($filters['max_price'] !== null, fn (Builder $query) => $query->where('price', '<=', $filters['max_price']))
@@ -125,15 +128,28 @@ class CatalogController extends Controller
     /**
      * Public query-string filters, normalised so that unknown or malformed values are simply ignored.
      *
-     * @return array{q: string, category: string, brand: string, gender: Gender|null, size: string, color: string, min_price: int|null, max_price: int|null, sort: string}
+     * @return array{q: string, category: string, brand: string, gender: Gender|null, size: list<string>, color: list<string>, min_price: int|null, max_price: int|null, sort: string}
      */
     private function catalogFilters(Request $request): array
     {
-        // Read raw query values: a crafted `?size[]=x` arrives as an array and must be ignored, not cast.
+        // Read raw query values: text filters ignore arrays; size and colour accept a short list of plain strings
+        // (`?size[]=40&size[]=42`, or the older single `?size=42`) and drop anything nested or oversized.
         $text = function (string $key, int $max) use ($request): string {
             $value = $request->query($key);
 
             return is_string($value) ? mb_substr(trim($value), 0, $max) : '';
+        };
+        $choices = function (string $key, int $maxLength) use ($request): array {
+            $values = $request->query($key);
+            $values = is_array($values) ? $values : [$values];
+
+            return collect($values)
+                ->filter(fn (mixed $value): bool => is_string($value) && trim($value) !== '')
+                ->map(fn (string $value): string => mb_substr(trim($value), 0, $maxLength))
+                ->unique()
+                ->take(self::MAX_CHOICES)
+                ->values()
+                ->all();
         };
         $price = function (string $key) use ($request): ?int {
             $value = $request->query($key);
@@ -147,8 +163,8 @@ class CatalogController extends Controller
             'category' => $text('category', 100),
             'brand' => $text('brand', 100),
             'gender' => Gender::tryFrom($text('gender', 10)),
-            'size' => $text('size', 20),
-            'color' => $text('color', 40),
+            'size' => $choices('size', 20),
+            'color' => $choices('color', 40),
             'min_price' => $price('min_price'),
             'max_price' => $price('max_price'),
             'sort' => in_array($sort, self::SORTS, true) ? $sort : 'newest',

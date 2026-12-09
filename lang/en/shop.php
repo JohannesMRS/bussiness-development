@@ -146,6 +146,8 @@ return [
         'review_body' => 'Review',
         'review_placeholder' => 'Tell others about fit, material and quality (optional)',
         'review_submit' => 'Post review',
+        'review_edit' => 'Edit review',
+        'review_save' => 'Save changes',
         'received' => 'I received this order',
         'auto_complete' => 'Completes automatically on :date',
         'cancelled' => 'Cancelled: :reason',

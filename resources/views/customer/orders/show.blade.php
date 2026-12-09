@@ -26,7 +26,10 @@
                 @if ($checkout->isAwaitingPayment())
                     <div class="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-5">
                         @if ($paymentAvailable)
-                            <form method="POST" action="{{ route('account.orders.pay', $checkout->code) }}">
+                            @php($snapKey = config('services.midtrans.client_key'))
+                            {{-- Progressive enhancement: with a client key and JS the payment opens in the Snap popup (resources/js/snap.js); otherwise the form redirects to the hosted page. --}}
+                            <form method="POST" action="{{ route('account.orders.pay', $checkout->code) }}"
+                                @if ($snapKey) data-snap-pay data-snap-client-key="{{ $snapKey }}" data-snap-src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}" @endif>
                                 @csrf
                                 <x-button type="submit" size="lg">{{ __('shop.account.pay_now', ['amount' => $rupiah($checkout->grand_total)]) }}</x-button>
                             </form>
@@ -69,6 +72,26 @@
                                                 @for ($star = 1; $star <= 5; $star++)<x-icon name="star" @class(['h-4 w-4', 'fill-current text-foreground' => $star <= $item->review->rating, 'text-border' => $star > $item->review->rating]) />@endfor
                                             </span>
                                         </p>
+                                        @if (! $item->review->hidden_at)
+                                            <details class="mt-2">
+                                                <summary class="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground underline underline-offset-4">{{ __('shop.account.review_edit') }}</summary>
+                                                <form method="POST" action="{{ route('account.reviews.update', $item->id) }}" class="mt-2 grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-end">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <div>
+                                                        <x-input-label for="edit-rating-{{ $item->id }}" :value="__('shop.account.rating')" />
+                                                        <x-select id="edit-rating-{{ $item->id }}" name="rating" required class="mt-1 w-full">
+                                                            @for ($star = 5; $star >= 1; $star--)<option value="{{ $star }}" @selected($star === $item->review->rating)>{{ __('shop.account.rating_option', ['count' => $star]) }}</option>@endfor
+                                                        </x-select>
+                                                    </div>
+                                                    <div>
+                                                        <x-input-label for="edit-review-{{ $item->id }}" :value="__('shop.account.review_body')" />
+                                                        <x-text-input id="edit-review-{{ $item->id }}" name="body" :value="$item->review->body" maxlength="{{ \App\Models\Review::MAX_BODY }}" :placeholder="__('shop.account.review_placeholder')" class="mt-1 w-full" />
+                                                    </div>
+                                                    <x-button type="submit" variant="outline">{{ __('shop.account.review_save') }}</x-button>
+                                                </form>
+                                            </details>
+                                        @endif
                                     @elseif ($order->status === \App\Enums\OrderStatus::Completed)
                                         <form method="POST" action="{{ route('account.reviews.store', $item->id) }}" class="mt-3 grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-end">
                                             @csrf

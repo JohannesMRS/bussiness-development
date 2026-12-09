@@ -154,6 +154,26 @@ class SellerProductWorkflowTest extends TestCase
         $this->assertSame(600000, $product->fresh()->effectivePrice($added));
     }
 
+    public function test_two_variants_can_swap_size_and_colour_in_one_save(): void
+    {
+        [$seller, $product, $first] = $this->approvedProductWithVariant();
+        $first->update(['size' => '40', 'color' => 'Hitam', 'stock' => 3, 'sku' => ProductVariant::makeSku($product->id, '40', 'Hitam')]);
+        $second = ProductVariant::factory()->for($product)->create(['size' => '41', 'color' => 'Hitam', 'stock' => 7]);
+
+        $this->actingAs($seller)
+            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
+                'variants' => [
+                    ['id' => $first->id, 'size' => '41', 'color' => 'Hitam', 'stock' => 3],
+                    ['id' => $second->id, 'size' => '40', 'color' => 'Hitam', 'stock' => 7],
+                ],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('41', $first->fresh()->size);
+        $this->assertSame('40', $second->fresh()->size);
+        $this->assertSame(7, $product->variants()->where('size', '40')->value('stock'));
+    }
+
     public function test_removing_a_sold_variant_archives_it_and_adding_it_again_revives_the_same_row(): void
     {
         [$seller, $product, $sold] = $this->approvedProductWithVariant();

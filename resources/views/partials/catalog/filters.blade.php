@@ -24,9 +24,8 @@
         <fieldset>
             <legend class="{{ $legend }}">{{ __('public.catalog.size_label') }}</legend>
             <div class="flex flex-wrap gap-2">
-                <label><input type="radio" name="size" value="" @checked($filters['size'] === '') class="peer sr-only"><span class="{{ $chip }}">{{ __('public.catalog.all') }}</span></label>
                 @foreach ($sizes as $item)
-                    <label><input type="radio" name="size" value="{{ $item }}" @checked($filters['size'] === $item) class="peer sr-only"><span class="{{ $chip }} tabular-nums">{{ $item }}</span></label>
+                    <label><input type="checkbox" name="size[]" value="{{ $item }}" @checked(in_array((string) $item, $filters['size'], true)) class="peer sr-only"><span class="{{ $chip }} tabular-nums">{{ $item }}</span></label>
                 @endforeach
             </div>
         </fieldset>
@@ -36,9 +35,8 @@
         <fieldset>
             <legend class="{{ $legend }}">{{ __('public.catalog.color_label') }}</legend>
             <div class="flex flex-wrap gap-2">
-                <label><input type="radio" name="color" value="" @checked($filters['color'] === '') class="peer sr-only"><span class="{{ $chip }}">{{ __('public.catalog.all') }}</span></label>
                 @foreach ($colors as $item)
-                    <label><input type="radio" name="color" value="{{ $item->color }}" @checked($filters['color'] === $item->color) class="peer sr-only"><span class="{{ $chip }}"><x-swatch :hex="$item->color_hex" :label="$item->color" size="sm" /><span aria-hidden="true">{{ $item->color }}</span></span></label>
+                    <label><input type="checkbox" name="color[]" value="{{ $item->color }}" @checked(in_array($item->color, $filters['color'], true)) class="peer sr-only"><span class="{{ $chip }}"><x-swatch :hex="$item->color_hex" :label="$item->color" size="sm" /><span aria-hidden="true">{{ $item->color }}</span></span></label>
                 @endforeach
             </div>
         </fieldset>

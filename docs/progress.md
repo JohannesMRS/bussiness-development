@@ -5,6 +5,36 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — I-37: filter katalog multi-pilih
+
+`CatalogController::catalogFilters` menerima daftar nilai untuk `size` dan `color` (maks. 12, string biasa; array bersarang dan nilai kosong dibuang), `Product::scopeInStock` memakai `whereIn`. Form filter memakai checkbox `size[]`/`color[]` (chip "Semua" dihapus; tanpa pilihan = semua). Penghitung filter aktif menghitung tiap nilai. Tes: 3 baru + 2 disesuaikan di `CatalogFilterTest` (RED lalu GREEN). Suite hijau, build OK. Perlu dicek user di browser.
+
+---
+
+## 2026-12-10 — I-28: ubah ulasan sendiri
+
+`ReviewController@update` + rute `account.reviews.update` (PATCH, throttle 20/menit). Hanya pemilik ulasan (404 untuk orang lain), rating 1–5, dan ulasan yang tidak disembunyikan admin. Halaman pesanan menampilkan `<details>` "Ubah ulasan" berisi form terisi. Kunci lang `review_edit`/`review_save` (ID/EN). Tes: 3 baru di `WishlistAndReviewTest` (RED lalu GREEN). 345/345 hijau. Perlu dicek user di browser.
+
+---
+
+## 2026-12-10 — Menu akun di header desktop (bug logout)
+
+Laporan user: ikon profil di header langsung membuka halaman pesanan sehingga tidak ada cara keluar di desktop (logout hanya ada di drawer mobile). Kini user yang login mendapat menu dropdown (`data-account-menu`): Akun, Profil, Keluar; tamu tetap tautan Masuk. Alpine, Escape/klik luar menutup, `role=menu`, target ≥44px. Tes: `test_signed_in_users_get_an_account_menu_with_logout_on_desktop` (RED lalu GREEN) dan tes tamu. 342/342 hijau. **Perlu dicek user di browser** (terang/gelap, bingkai Asphalt). Catatan: tanpa JS menu tertutup (sama dengan drawer mobile).
+
+---
+
+## 2026-12-10 — I-21: popup Snap
+
+`OrderController@pay` membalas JSON (`token`, `redirect_url`, `finish_url`) untuk permintaan JSON dan 422 bila gateway tak tersedia; permintaan biasa tetap redirect. Form di `customer/orders/show` memuat `data-snap-pay` + client key + URL `snap.js` (sandbox/production) hanya bila client key ada. `resources/js/snap.js` memuat snap.js, memanggil `snap.pay`, dan setelah sukses/pending/error menuju `finish_url` (yang mengecek status ke Midtrans); gagal apa pun jatuh ke submit biasa. Tes: 3 baru di `PaymentTest` (RED lalu GREEN). 340/340 hijau, build OK. **Perlu dicoba user di browser** (popup, tutup popup, bayar via simulator).
+
+---
+
+## 2026-12-10 — I-14: tukar ukuran antar varian
+
+Tes baru gagal (500 karena unique index `product_id,size,color` dan `sku`), lalu lulus setelah `syncVariants` memarkir baris yang berubah pada nilai sementara sebelum menyimpan nilai akhir. Berjalan dalam transaksi yang sama, jadi kegagalan validasi tetap membatalkan semuanya. Suite hijau.
+
+---
+
 ## 2026-12-10 — I-17: ID wilayah demo diganti ID RajaOngkir asli
 
 Seed lama menaruh ID flat (1–8) di asal seller dan alamat customer demo, sehingga ongkir dihitung dari tempat yang salah saat key asli dipakai. `UserSeeder` kini memetakan ke ID kecamatan asli (Medan Baru 41055, Gambir 17601, Coblong 4916, Gubeng 69243, Gondokusuman 31409, Denpasar Barat 26027, alamat customer Medan Kota 41085) bila key terisi; tanpa key tetap ID flat. Seeder juga memperbaiki akun yang sudah ada. Tes baru `UserSeederShippingIdsTest` (2 RED lalu GREEN). 336/336 hijau. **Untuk DB dev:** jalankan `php artisan db:seed --class=UserSeeder`.

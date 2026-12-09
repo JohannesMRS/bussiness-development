@@ -87,6 +87,47 @@ class WishlistAndReviewTest extends TestCase
         $this->actingAs($customer)->post(route('account.reviews.store', $item->id), ['rating' => 0])->assertSessionHasErrors('rating');
     }
 
+    public function test_buyer_can_edit_their_own_review(): void
+    {
+        [$customer, $item, $product] = $this->purchase(OrderStatus::Completed);
+        $this->actingAs($customer)->post(route('account.reviews.store', $item->id), ['rating' => 2, 'body' => 'Kurang nyaman.']);
+
+        $this->actingAs($customer)->patch(route('account.reviews.update', $item->id), ['rating' => 5, 'body' => 'Setelah dipakai lama ternyata nyaman.'])
+            ->assertSessionHasNoErrors()->assertRedirect();
+
+        $review = Review::sole();
+        $this->assertSame([5, 'Setelah dipakai lama ternyata nyaman.', $customer->id], [$review->rating, $review->body, $review->user_id]);
+        $this->get(route('products.show', $product))->assertSee('Setelah dipakai lama ternyata nyaman.')->assertDontSee('Kurang nyaman.');
+    }
+
+    public function test_review_edit_is_limited_to_the_owner_valid_input_and_unmoderated_reviews(): void
+    {
+        [$customer, $item, $product] = $this->purchase(OrderStatus::Completed);
+        $review = Review::factory()->create(['order_item_id' => $item->id, 'user_id' => $customer->id, 'product_id' => $product->id, 'rating' => 3, 'body' => 'Biasa saja']);
+        [$stranger] = $this->purchase(OrderStatus::Completed);
+
+        $this->actingAs($stranger)->patch(route('account.reviews.update', $item->id), ['rating' => 1])->assertNotFound();
+        $this->actingAs($customer)->patch(route('account.reviews.update', $item->id), ['rating' => 9])->assertSessionHasErrors('rating');
+
+        $review->forceFill(['hidden_at' => now()])->save();
+        $this->actingAs($customer)->patch(route('account.reviews.update', $item->id), ['rating' => 5])->assertSessionHasErrors('review');
+
+        $review->refresh();
+        $this->assertSame(3, $review->rating);
+        $this->assertNotNull($review->hidden_at);
+    }
+
+    public function test_order_page_offers_the_edit_form_prefilled(): void
+    {
+        [$customer, $item, $product] = $this->purchase(OrderStatus::Completed);
+        Review::factory()->create(['order_item_id' => $item->id, 'user_id' => $customer->id, 'product_id' => $product->id, 'rating' => 4, 'body' => 'Isi lama ulasan']);
+
+        $this->actingAs($customer)->get(route('account.orders.show', $item->order->checkout->code))->assertOk()
+            ->assertSee(route('account.reviews.update', $item->id), false)
+            ->assertSee('value="Isi lama ulasan"', false)
+            ->assertSee(__('shop.account.review_edit'));
+    }
+
     public function test_hidden_reviews_are_not_shown_or_counted(): void
     {
         [$customer, $item, $product] = $this->purchase(OrderStatus::Completed);

@@ -49,7 +49,23 @@
                 <x-button size="icon" variant="ghost" :href="route('account.wishlist.index')" class="hidden sm:inline-flex" aria-label="{{ __('public.nav.wishlist') }}"><x-icon name="heart" /></x-button>
             @endif
 
-            <x-button size="icon" variant="ghost" :href="$user ? route($user->accountRoute()) : route('login')" class="hidden sm:inline-flex" aria-label="{{ $user ? __('public.nav.account') : __('public.nav.login') }}"><x-icon name="user" /></x-button>
+            @if ($user)
+                {{-- Desktop account menu: account page, profile and logout (the mobile drawer has its own copy below). --}}
+                <div class="relative hidden sm:block" data-account-menu x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+                    <x-button size="icon" variant="ghost" type="button" aria-label="{{ __('public.nav.account') }}" aria-haspopup="menu" x-bind:aria-expanded="open.toString()" aria-expanded="false" @click="open = ! open"><x-icon name="user" /></x-button>
+                    <div x-show="open" x-cloak style="display: none;" role="menu" class="absolute end-0 z-50 mt-2 w-52 rounded-md border border-border bg-popover py-1 text-popover-foreground shadow-popover">
+                        <p class="truncate px-4 py-2 text-xs text-muted-foreground">{{ $user->name }}</p>
+                        <a role="menuitem" href="{{ route($user->accountRoute()) }}" class="flex min-h-11 items-center px-4 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent">{{ __('public.nav.account') }}</a>
+                        <a role="menuitem" href="{{ route('profile.edit') }}" class="flex min-h-11 items-center px-4 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent">{{ __('shop.account.profile') }}</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" role="menuitem" class="flex min-h-11 w-full items-center px-4 text-start text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:bg-destructive/10">{{ __('public.nav.logout') }}</button>
+                        </form>
+                    </div>
+                </div>
+            @else
+    <x-button size="icon" variant="ghost" :href="$user ? route($user->accountRoute()) : route('login')" class="hidden sm:inline-flex" aria-label="{{ $user ? __('public.nav.account') : __('public.nav.login') }}"><x-icon name="user" /></x-button>
+            @endif
 
             @if ($showCart)
                 <a href="{{ route('cart.index') }}" class="relative inline-flex h-11 w-11 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-accent" aria-label="{{ $cartCount > 0 ? __('public.nav.cart_count', ['count' => $cartCount]) : __('public.nav.cart') }}">
