@@ -5,6 +5,27 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — I-23 selesai: Midtrans sandbox end-to-end
+
+User menjalankan alur penuh (checkout, Snap, simulator, webhook lewat `cloudflared`) dan melaporkan webhook berhasil. Endpoint `/payment/midtrans/notification` terbukti menerima notifikasi bertanda tangan sah dan menolak yang palsu (403). Tidak ada perubahan kode.
+
+---
+
+## 2026-12-10 — Rapikan data tarif RajaOngkir
+
+- Temuan I-16: deskripsi POS berupa angka ("240") kini diabaikan oleh `RajaOngkirShippingRateProvider`; etd kosong (J&T) sudah null. Tes `test_numeric_descriptions_and_empty_etd_from_the_live_api_are_cleaned` (RED lalu GREEN). Checkout merangkai deskripsi dan etd dengan pemisah `·` tanpa titik menggantung. 333/333 hijau.
+
+---
+
+## 2026-12-10 — Uji kunci sandbox (I-16, I-23) dan lisensi foto
+
+- RajaOngkir: pencarian tujuan dan hitung ongkir via provider aplikasi berhasil dengan key asli (I-16 selesai).
+- Midtrans: kunci sandbox valid, Snap mengembalikan token (tanpa menyentuh DB). Pembayaran + webhook end-to-end belum diuji (butuh tunnel, I-23 tetap terbuka sebagian).
+- User menyatakan foto `model.png`/`casualmodel.png` bebas dipakai (I-42, I-45 selesai). QA manual butir 1–14 dinyatakan berhasil oleh user ("Berhasil").
+- Kunci di `.env` tidak ditampilkan atau dicatat.
+
+---
+
 ## 2026-12-10 — Lanjutan: salinan profil ikut locale, MASTER.md disinkronkan
 
 - Form profil (info akun, kata sandi, hapus akun) memakai `lang/*/shop.php` kunci `profile_form` (ID/EN). Tes `test_customer_profile_copy_follows_the_locale` (RED lalu GREEN).
