@@ -63,7 +63,7 @@ class RajaOngkirShippingRateProvider implements ShippingRateProvider
                 courierCode: strtolower((string) $row['code']),
                 courierName: (string) ($row['name'] ?? strtoupper((string) $row['code'])),
                 service: (string) $row['service'],
-                description: (string) ($row['description'] ?? ''),
+                description: is_numeric($row['description'] ?? null) ? '' : (string) ($row['description'] ?? ''),
                 cost: (int) $row['cost'],
                 etd: isset($row['etd']) && $row['etd'] !== '' ? (string) $row['etd'] : null,
             ))

@@ -96,7 +96,7 @@
                                             <span class="flex min-h-11 items-start justify-between gap-3 rounded-md border border-border p-3 text-sm transition-colors hover:border-foreground peer-checked:border-foreground peer-checked:ring-1 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
                                                 <span>
                                                     <span class="block font-semibold text-foreground">{{ $rate->courierName }} {{ $rate->service }}</span>
-                                                    <span class="block text-muted-foreground">{{ $rate->description }}@if ($rate->etd) · {{ __('shop.checkout.etd', ['days' => $rate->etd]) }}@endif</span>
+                                                    <span class="block text-muted-foreground">{{ collect([$rate->description, $rate->etd ? __('shop.checkout.etd', ['days' => $rate->etd]) : null])->filter()->implode(' · ') }}</span>
                                                 </span>
                                                 <span class="shrink-0 font-semibold tabular-nums text-foreground">{{ $rupiah($rate->cost) }}</span>
                                             </span>

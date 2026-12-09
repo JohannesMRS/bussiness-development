@@ -6,18 +6,18 @@ Daftar masalah dan pekerjaan. Pindahkan item antar bagian sesuai statusnya. Item
 
 ## 🟡 Sedang dikerjakan
 
-_(kosong. Rencana logika L1–L7 selesai; menunggu user mengecek. Berikutnya: Fase 7 redesign, uji sandbox I-23, key RajaOngkir I-16)_
+_(kosong. I-16 dan I-23 selesai 2026-12-10; sisa: cek visual user I-38/I-43/I-49 dan item terbuka lain di bawah)_
 
 ## ⬜ Akan dikerjakan
 
 - **Fase 7** Redesign monokrom + copy ID/EN (ditunda sampai logika selesai, sekarang bisa dimulai).
 - **I-14** Tukar ukuran/warna antar dua varian dalam satu kali simpan (A: 40→41 dan B: 41→40) melanggar unique index dan error 500. Kasus jarang; solusinya simpan lewat nilai sementara atau validasi dengan pesan yang jelas.
 - **I-15** File bukti transfer lama di `storage/app/private/payment-proofs/` tidak lagi direferensikan. Hapus manual bila tidak dibutuhkan untuk arsip.
-- **I-16** Format respons ongkir RajaOngkir (nama field `code/name/service/description/cost/etd`) dan path `calculate/domestic-cost` belum diuji dengan API key asli; ada juga varian `calculate/district/domestic-cost`. Parser sudah defensif, tapi cek sekali dengan key sandbox/asli sebelum dipakai. Butuh `RAJAONGKIR_API_KEY` dari user.
+- ~~**I-16**~~ ✅ 2026-12-10: dicoba dengan API key asli. `destination/domestic-destination` dan `calculate/domestic-cost` bekerja; format `code/name/service/description/cost/etd` cocok (16 tarif untuk Medan Baru → 1 kg). Catatan kecil: J&T mengembalikan `etd` kosong; POS mengembalikan `description` berupa angka ("240").
 - **I-17** Asal pengiriman seller dan alamat demo di seeder memakai ID wilayah `FlatShippingRateProvider` (1–8). Begitu `RAJAONGKIR_API_KEY` diisi, ID ini tidak berarti apa-apa: seller harus memilih ulang asal kirim di Profil, dan customer membuat alamat baru.
 - **I-19** `destination_id` dan `destination_label` dari form alamat/profil diterima apa adanya (dipilih dari hasil pencarian, tidak dicek ulang ke API). Dampaknya hanya ke data user itu sendiri, dan ongkir selalu dihitung dari ID. Bisa diperketat nanti bila perlu.
 - **I-21 (Fase 7)** Pembayaran memakai Snap mode redirect. Popup `snap.js` (butuh `MIDTRANS_CLIENT_KEY`) dipasang saat redesign.
-- **I-23** Uji end-to-end dengan Midtrans sandbox asli (sekarang termasuk 1 pesanan dengan voucher): isi `MIDTRANS_SERVER_KEY` / `MIDTRANS_CLIENT_KEY` di `.env`, jalankan tunnel, set Payment Notification URL ke `https://<tunnel>/payment/midtrans/notification`, lalu bayar lewat simulator. Butuh key dari user.
+- ~~**I-23**~~ ✅ 2026-12-10: uji end-to-end Midtrans sandbox berhasil: checkout → Snap → bayar lewat simulator → notifikasi webhook (via tunnel Cloudflare) diterima dan status pesanan berubah. Tombol tes Midtrans tetap menampilkan galat karena tanda tangan contoh ditolak 403 (perilaku benar).
 - **I-24** Notifikasi Midtrans hanya dicatat di log (`storage/logs`), belum ada tabel audit. Pertimbangkan tabel `payment_events` bila perlu jejak yang bisa dicari.
 - **I-25 (keputusan)** Seller tidak bisa membatalkan pesanan sendiri (misalnya karena stok fisik habis); seller harus menghubungi admin. Bisa ditambah nanti bila diinginkan.
 - **I-26** Admin membatalkan order yang sudah `completed` tidak dimungkinkan (sengaja, karena saldo sudah dikredit). Bila kelak perlu retur/refund setelah selesai, harus ada entri debit "koreksi" di ledger (terkait Q-03 retur).
@@ -35,8 +35,8 @@ _(kosong. Rencana logika L1–L7 selesai; menunggu user mengecek. Berikutnya: Fa
 - ~~**I-34**~~ Lisensi `hoodie.jpg`: tidak relevan lagi, foto sudah tidak dipakai (diganti `casualmodel.png`, lihat I-42).
 - ~~**I-40**~~ Foto sneakers `public/images/shoes`: tidak dipakai lagi setelah parallax dibatalkan. File asli masih ada di folder; hapus bila tidak diperlukan.
 - ~~**I-41**~~ Parallax dibatalkan user.
-- **I-42** Lisensi foto `public/images/casualmodel.png` (hero, panel login/daftar, Tentang) belum dikonfirmasi. Pastikan boleh dipakai komersial sebelum rilis.
-- **I-45** Fase 9: lisensi `public/images/model.png` belum dikonfirmasi untuk penggunaan komersial. Berkas asli 15,7 MB; hanya turunan WebP yang akan dilayani.
+- ~~**I-42**~~ ✅ 2026-12-10: user menyatakan foto tidak berlisensi/bebas dipakai.
+- ~~**I-45**~~ ✅ 2026-12-10: user menyatakan foto tidak berlisensi/bebas dipakai.
 - **I-48** Fase 9 / Fase 2: (a) fallback font dengan `size-adjust` belum dibuat karena nilainya harus diukur di browser (CLS belum terukur; cek di Fase 6); (b) `accent` = Lime membuat hover tombol outline/ghost dan item menu di halaman terang berwarna Lime: perlu dinilai user secara visual; (c) bingkai foto radius 0: selesai di Fase 5 (kartu, galeri, pintu kategori).
 - **I-49** Fase 9 / Fase 3: komposisi hero (posisi model ±44% kiri, lebar 34%, kata outline di kanan-bawah, tinggi hero, tumpang-tindih kata/model/CTA di 768–1100 px) disusun dari perhitungan, **belum dilihat di browser**. Perlu cek visual user pada 375/768/1024/1440 px; fine-tuning di Fase 6. `model-960.png` (fallback browser tanpa WebP) 1,5 MB: hanya dipakai browser lama.\n- **I-50** Fase 9 / Fase 4: perilaku JS motion (reveal, parallax, reduced-motion) tidak bisa diuji PHPUnit; hanya struktur dan isi file yang dites. Perlu cek manual di browser (termasuk emulasi `prefers-reduced-motion` dan lebar <768 px) pada Fase 6.\n- **I-51** Fase 9 / Fase 6: QA visual, gerak, Lighthouse (LCP/CLS), dan zoom belum dijalankan; user perlu mengisi daftar di [phase/phase-9-qa.md](phase/phase-9-qa.md). Tanpa itu, Fase 9 belum boleh dianggap final.\n- **I-52** Foto demo produk (`media:dummy-products`) memakai `public/images/shoes/*.png` (sepatu bermerek, logo terlihat) dan `hoodie.jpg` (model, tinta warna berbeda per produk). Hanya untuk demo/dev: ganti dengan foto asli seller atau bersihkan lisensinya sebelum rilis (seperti I-42/I-45). Perintah hanya mengganti produk yang masih berisi placeholder atau foto demo; unggahan asli tidak disentuh.\n- **I-46** Fase 9: font (Archivo condensed) dan hero Lime sudah dipilih user. Masih asumsi (bisa diubah): hex Lime `#C8F03C`, kata hero "SIAP KE / JALAN." / "STREET / READY.", radius 0.25rem kontrol + 0 bingkai foto. Lihat [phase/phase-9-street-poster.md](phase/phase-9-street-poster.md).
 - **I-47** `@tailwindcss/vite ^4.3.3` di `package.json` tidak dipakai (Tailwind 3 aktif lewat PostCSS). Bersihkan saat Fase 2. **Selesai di Fase 2.**

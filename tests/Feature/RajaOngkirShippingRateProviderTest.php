@@ -65,6 +65,24 @@ class RajaOngkirShippingRateProviderTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request['weight'] === 1500 && $request['courier'] === 'jne:sicepat');
     }
 
+    public function test_numeric_descriptions_and_empty_etd_from_the_live_api_are_cleaned(): void
+    {
+        // Seen with the real API (I-16): POS returns "240" as description, J&T returns an empty etd.
+        Http::fake(['rajaongkir.test/api/v1/calculate/domestic-cost' => Http::response([
+            'meta' => ['code' => 200],
+            'data' => [
+                ['code' => 'pos', 'name' => 'POS', 'service' => 'Pos Reguler', 'description' => '240', 'cost' => 7000, 'etd' => '2 day'],
+                ['code' => 'jnt', 'name' => 'J&T', 'service' => 'EZ', 'description' => 'Reguler', 'cost' => 6000, 'etd' => ''],
+            ],
+        ])]);
+
+        $rates = $this->provider->rates(1, 2, 7001);
+
+        $this->assertSame('', $rates[0]->description);
+        $this->assertSame('Reguler', $rates[1]->description);
+        $this->assertNull($rates[1]->etd);
+    }
+
     public function test_server_errors_become_shipping_unavailable(): void
     {
         Http::fake(['*' => Http::response(['meta' => ['code' => 500]], 500)]);
