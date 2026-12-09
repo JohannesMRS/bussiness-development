@@ -145,7 +145,7 @@
     <section data-band="asphalt" class="frame mt-16 bg-background pb-16 pt-12 text-foreground sm:mt-24 sm:pb-24 sm:pt-16" aria-labelledby="best-title">
         <div class="page-container">
             <x-section-heading id="best-title" class="[&_h2]:text-primary" :title="__('public.home.best_heading')" :href="route('catalog.index')" :link-label="__('public.common.view_all')" />
-            @include('partials.home.product-grid', ['products' => $bestSellers->take(4)])
+            @include('partials.home.product-grid', ['products' => $bestSellers->take(4), 'layout' => 'collage'])
         </div>
     </section>
 

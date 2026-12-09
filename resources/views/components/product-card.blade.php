@@ -1,4 +1,4 @@
-@props(['product'])
+@props(['product', 'mediaAspect' => 'aspect-[4/5]'])
 {{-- Expects Product::withCardData(). Everything essential is visible without hover (docs/design-system/components.md). --}}
 @php
     $swatches = $product->cardSwatches();
@@ -9,7 +9,7 @@
     $saved = $viewer !== null && $canSave && in_array($product->id, $viewer->wishlistIds(), true);
 @endphp
 <article {{ $attributes->class(['group relative flex min-w-0 flex-col']) }}>
-    <div class="relative aspect-[4/5] overflow-hidden bg-muted">
+    <div data-product-media class="relative {{ $mediaAspect }} overflow-hidden bg-muted">
         <img src="{{ $product->cover_image_url }}" alt="{{ $product->title }}" width="800" height="1000" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
         @if ($badge === 'sale')
             <x-badge variant="sale" class="absolute start-3 top-3"><span class="sr-only">{{ __('public.product.badge_sale') }}</span>-{{ $product->discountPercent() }}%</x-badge>
