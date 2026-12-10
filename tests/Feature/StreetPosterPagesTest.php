@@ -80,4 +80,45 @@ class StreetPosterPagesTest extends TestCase
             ->assertSee('Daftar sebagai seller')
             ->assertDontSee('dibuat oleh admin');
     }
+
+    public function test_about_steps_are_short_numbered_cards(): void
+    {
+        $html = $this->get(route('about'))->assertOk()->getContent();
+
+        foreach (['Pilih ukuran &amp; warna', 'Pembayaran terpercaya', 'Lacak pesanan', 'Terima &amp; konfirmasi'] as $title) {
+            $this->assertStringContainsString($title, $html);
+        }
+        $this->assertSame(4, preg_match_all('/<li[^>]*data-how-step/', $html));
+        $this->assertStringContainsString('data-section-heading', $html);
+    }
+
+    public function test_return_policy_is_a_can_and_cannot_comparison_with_icons(): void
+    {
+        $html = $this->get(route('about'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/data-return-yes.*?Bisa diretur/s', $html);
+        $this->assertMatchesRegularExpression('/data-return-no.*?Tidak bisa diretur/s', $html);
+        $this->assertStringContainsString('data-return-tip', $html);
+    }
+
+    public function test_open_a_store_on_about_is_the_same_lime_block_as_the_homepage(): void
+    {
+        $html = $this->get(route('about'))->assertOk()->getContent();
+
+        preg_match('/<section id="buka-toko".*?<\/section>/s', $html, $section);
+        $this->assertStringContainsString('bg-lime', $section[0]);
+        $this->assertStringNotContainsString('bg-asphalt px-6', $section[0]);
+    }
+
+    public function test_about_sections_use_editorial_brutalist_layout_without_cards(): void
+    {
+        $html = $this->get(route('about'))->assertOk()->getContent();
+        preg_match('/<section id="cara-belanja".*<section id="buka-toko"/s', $html, $body);
+
+        // Black rules separate sections, an asymmetric 12-column grid, oversized numbers, and no card surfaces.
+        $this->assertGreaterThanOrEqual(2, preg_match_all('/data-editorial-rule/', $body[0]));
+        $this->assertStringContainsString('lg:grid-cols-12', $body[0]);
+        $this->assertMatchesRegularExpression('/data-how-step.*?font-display[^"]*text-\[clamp\(/s', $body[0]);
+        $this->assertStringNotContainsString('bg-card', $body[0]);
+    }
 }

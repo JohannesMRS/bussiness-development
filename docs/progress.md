@@ -5,6 +5,18 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Tentang kami: editorial brutalism
+
+Atas permintaan user, tiga bagian di bawah hero dirombak: garis hitam 6px sebagai pemisah section, grid 12 kolom asimetris (judul raksasa di kiri, langkah offset di kanan; judul retur di kanan, daftar di kiri), angka langkah 01–04 berukuran display tanpa kartu, retur sebagai dua kolom dipisah garis vertikal hitam, tips retur sebagai kalimat besar dengan sorotan Lime, blok "Buka toko" menjadi pita Lime selebar layar dengan judul raksasa dan isi di sisi kanan bawah. Tes baru `test_about_sections_use_editorial_brutalist_layout_without_cards`. Suite 401/401.
+
+---
+
+## 2026-12-10 — Halaman Tentang kami: cara belanja, retur, buka toko
+
+Cara belanja: judul ringkas (Pilih ukuran & warna / Pembayaran terpercaya / Lacak pesanan / Terima & konfirmasi), satu kalimat per langkah, kartu bernomor (nomor Lime di blok Asphalt) + ikon, dibuka `x-section-heading`. Retur: dari satu paragraf menjadi perbandingan "Bisa diretur" / "Tidak bisa diretur" (ikon + teks, bukan warna saja) dan satu baris tips size chart/WhatsApp. Buka toko: blok Asphalt yang terisolasi diganti blok Lime + tombol Asphalt, sama dengan ajakan seller di beranda. Tes baru di `StreetPosterPagesTest` (3). Suite 400/400. QA visual oleh user (screenshot headless gagal).
+
+---
+
 ## 2026-12-10 — Admin tidak lagi membuat akun seller
 
 Seller hanya lewat "Daftar sebagai seller" (verifikasi email sendiri → ditinjau admin). Di panel admin: halaman dan tombol "Buat akun seller" dihapus (`SellerResource::canCreate()` false, `CreateSeller` dihapus, field kata sandi di form seller dihapus); admin tetap bisa menyetujui/menolak, mengubah data toko, menonaktifkan, dan reset kata sandi. Halaman Tentang kami: teks "akun toko dibuat oleh admin" diganti, tombol utama kini "Daftar sebagai seller", WhatsApp admin menjadi tautan "Ada pertanyaan? Hubungi admin". Suite 397/397, Pint bersih.
