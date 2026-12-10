@@ -7,11 +7,13 @@ use App\Enums\PaymentStatus;
 use App\Models\Checkout;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentEvent;
 use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -162,6 +164,50 @@ class PaymentTest extends TestCase
         $this->postJson(route('payment.midtrans.notification'), ['order_id' => $checkout->code, 'transaction_status' => 'settlement'])->assertForbidden();
 
         $this->assertSame(PaymentStatus::Pending, $checkout->fresh()->payment_status);
+    }
+
+    public function test_every_notification_is_kept_as_an_audit_event_with_its_outcome(): void
+    {
+        [$checkout] = $this->placedCheckout();
+
+        $this->notify($checkout, 'pending')->assertOk();
+        $this->notify($checkout, 'settlement')->assertOk();
+        $this->notify($checkout, 'settlement')->assertOk(); // Midtrans retries: a second row, still one payment.
+        $this->notify($checkout, 'settlement', [], amount: '1000.00')->assertStatus(422);
+        $this->notify($checkout, 'settlement', ['signature_key' => str_repeat('a', 128)])->assertForbidden();
+
+        $events = PaymentEvent::orderBy('id')->get();
+
+        $this->assertSame(
+            ['processed', 'processed', 'processed', 'amount_mismatch', 'rejected_signature'],
+            $events->pluck('outcome')->all(),
+        );
+        $this->assertSame(['pending', 'settlement', 'settlement', 'settlement', 'settlement'], $events->pluck('transaction_status')->all());
+        $this->assertSame([$checkout->id, $checkout->id, $checkout->id, $checkout->id, null], $events->pluck('checkout_id')->all());
+        $this->assertSame([true, true, true, true, false], $events->pluck('signature_valid')->all());
+        $this->assertSame('notification', $events[0]->source);
+        $this->assertSame($checkout->code, $events[0]->order_code);
+        $this->assertSame('trx-1', $events[1]->payload['transaction_id']);
+        $this->assertNull($events[4]->payload, 'A payload with a bad signature is not stored.');
+    }
+
+    public function test_unknown_orders_and_status_checks_are_audited_too(): void
+    {
+        $payload = ['order_id' => 'payment_notif_test_123', 'status_code' => '200', 'gross_amount' => '10000.00', 'transaction_status' => 'settlement'];
+        $payload['signature_key'] = hash('sha512', $payload['order_id'].'200'.'10000.00'.self::SERVER_KEY);
+        $this->postJson(route('payment.midtrans.notification'), $payload)->assertNotFound();
+
+        $this->assertSame('unknown_order', PaymentEvent::sole()->outcome);
+    }
+
+    public function test_a_failing_audit_write_never_blocks_the_payment(): void
+    {
+        [$checkout] = $this->placedCheckout();
+        Schema::drop('payment_events');
+
+        $this->notify($checkout, 'settlement')->assertOk();
+
+        $this->assertSame(PaymentStatus::Paid, $checkout->fresh()->payment_status);
     }
 
     public function test_unknown_order_is_not_found(): void
