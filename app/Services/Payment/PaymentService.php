@@ -5,12 +5,14 @@ namespace App\Services\Payment;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Checkout;
+use App\Models\PaymentEvent;
 use App\Services\Order\OrderStatusService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
 
 /**
  * Payment lifecycle of a checkout: start, apply gateway statuses (webhook or status check), cancel and expire.
@@ -64,6 +66,7 @@ class PaymentService
     {
         if (! $this->gateway->hasValidSignature($payload)) {
             Log::warning('Payment notification rejected: invalid signature.', ['order_id' => $payload['order_id'] ?? null]);
+            $this->audit('notification', $payload, null, false, 'rejected_signature');
 
             throw new HttpException(403, 'Invalid signature.');
         }
@@ -71,10 +74,37 @@ class PaymentService
         $checkout = Checkout::where('code', (string) $payload['order_id'])->first();
 
         if ($checkout === null) {
+            $this->audit('notification', $payload, null, true, 'unknown_order');
+
             throw new HttpException(404, 'Unknown order.');
         }
 
-        $this->apply($checkout, $payload);
+        $this->apply($checkout, $payload, 'notification');
+    }
+
+    /**
+     * Keep a row per notification/status check. Auditing must never block a payment, so failures are only logged
+     * (the nested transaction is a savepoint, which keeps an outer transaction usable after a failed insert).
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function audit(string $source, array $payload, ?Checkout $checkout, bool $signatureValid, string $outcome): void
+    {
+        try {
+            DB::transaction(fn () => PaymentEvent::create([
+                'checkout_id' => $checkout?->id,
+                'order_code' => isset($payload['order_id']) ? mb_substr((string) $payload['order_id'], 0, 100) : null,
+                'source' => $source,
+                'transaction_status' => isset($payload['transaction_status']) ? mb_substr((string) $payload['transaction_status'], 0, 30) : null,
+                'payment_type' => isset($payload['payment_type']) ? mb_substr((string) $payload['payment_type'], 0, 40) : null,
+                'gross_amount' => isset($payload['gross_amount']) ? (int) round((float) $payload['gross_amount']) : null,
+                'signature_valid' => $signatureValid,
+                'outcome' => $outcome,
+                'payload' => $signatureValid ? $payload : null,
+            ]));
+        } catch (Throwable $exception) {
+            Log::error('Payment audit event could not be stored.', ['order_id' => $payload['order_id'] ?? null, 'error' => $exception->getMessage()]);
+        }
     }
 
     /**
@@ -89,7 +119,7 @@ class PaymentService
             $status = $this->gateway->fetchStatus($checkout->code);
 
             if ($status !== null) {
-                $this->apply($checkout, $status);
+                $this->apply($checkout, $status, 'status_check');
             }
         }
 
@@ -162,7 +192,7 @@ class PaymentService
             'gross_amount' => $checkout->grand_total.'.00',
             'transaction_id' => 'SIMULATED-'.$checkout->code,
             'payment_type' => 'simulation',
-        ]);
+        ], 'simulation');
 
         return $checkout->refresh();
     }
@@ -170,7 +200,7 @@ class PaymentService
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function apply(Checkout $checkout, array $payload): void
+    private function apply(Checkout $checkout, array $payload, string $source): void
     {
         $transactionStatus = (string) ($payload['transaction_status'] ?? '');
         $fraudStatus = $payload['fraud_status'] ?? null;
@@ -181,8 +211,12 @@ class PaymentService
         if ($amount !== $checkout->grand_total) {
             Log::critical('Payment amount does not match checkout total.', ['checkout' => $checkout->code, 'amount' => $amount, 'expected' => $checkout->grand_total]);
 
+            $this->audit($source, $payload, $checkout, true, 'amount_mismatch');
+
             throw new HttpException(422, 'Amount mismatch.');
         }
+
+        $this->audit($source, $payload, $checkout, true, 'processed');
 
         $isPaid = in_array($transactionStatus, self::PAID_STATUSES, true) && in_array($fraudStatus, [null, 'accept'], true);
 

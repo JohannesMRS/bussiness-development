@@ -8,6 +8,7 @@
             ['admin.seller.index', 'admin.seller.*', 'Seller'],
             ['admin.orders.index', 'admin.orders.*', 'Pesanan'],
             ['admin.payouts.index', 'admin.payouts.*', 'Pencairan'],
+            ['admin.payment-events.index', 'admin.payment-events.*', 'Jejak bayar'],
             ['admin.vouchers.index', 'admin.vouchers.*', 'Voucher'],
             ['admin.categories.index', 'admin.categories.*', 'Kategori'],
             ['admin.brands.index', 'admin.brands.*', 'Brand'],

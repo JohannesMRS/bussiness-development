@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PaymentEventController as AdminPaymentEventController;
 use App\Http\Controllers\Admin\PayoutController as AdminPayoutController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -98,6 +99,7 @@ Route::middleware(['auth', 'role:admin', SetLocale::class.':id'])->prefix('admin
     Route::post('pesanan/{code}/batal', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('refund/{checkoutCode}', [AdminOrderController::class, 'completeRefund'])->name('refunds.complete');
 
+    Route::get('jejak-pembayaran', [AdminPaymentEventController::class, 'index'])->name('payment-events.index');
     Route::get('pencairan', [AdminPayoutController::class, 'index'])->name('payouts.index');
     Route::get('pencairan/{payout}', [AdminPayoutController::class, 'show'])->name('payouts.show');
     Route::post('pencairan/{payout}/transfer', [AdminPayoutController::class, 'pay'])->name('payouts.pay');
