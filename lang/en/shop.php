@@ -116,6 +116,11 @@ return [
         'verify_lead' => 'We sent a verification link to your email. Open it before you check out. No email yet? Send it again below.',
         'verify_sent' => 'A new verification link has been sent to your email.',
         'verify_resend' => 'Resend verification email',
+        'verify_sent_to' => 'We sent the verification link to:',
+        'verify_not_you' => 'Not your email?',
+        'verify_new_email' => 'Correct email',
+        'verify_change_submit' => 'Change email & resend',
+        'verify_email_changed' => 'Email updated. A new verification link was sent to it.',
         'logout' => 'Log out',
     ],
     'profile_form' => [
