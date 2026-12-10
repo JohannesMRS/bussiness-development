@@ -5,6 +5,12 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Fase 9 ditutup
+
+QA manual `phase-9-qa.md` dinyatakan berhasil oleh user; `phase/README.md` dan `phase-9-street-poster.md` ditandai ✅. Backlog tersisa di `issue.md` bersifat keputusan produk atau perbaikan opsional (I-24, I-25/26, I-27, I-36, I-44, I-48), bukan bug aktif.
+
+---
+
 ## 2026-12-10 — I-37: filter katalog multi-pilih
 
 `CatalogController::catalogFilters` menerima daftar nilai untuk `size` dan `color` (maks. 12, string biasa; array bersarang dan nilai kosong dibuang), `Product::scopeInStock` memakai `whereIn`. Form filter memakai checkbox `size[]`/`color[]` (chip "Semua" dihapus; tanpa pilihan = semua). Penghitung filter aktif menghitung tiap nilai. Tes: 3 baru + 2 disesuaikan di `CatalogFilterTest` (RED lalu GREEN). Suite hijau, build OK. Perlu dicek user di browser.
