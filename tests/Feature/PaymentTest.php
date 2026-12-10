@@ -4,17 +4,20 @@ namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Filament\Admin\Resources\Refunds\Pages\ManageRefunds;
 use App\Models\Checkout;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentEvent;
 use App\Models\ProductVariant;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class PaymentTest extends TestCase
@@ -253,7 +256,9 @@ class PaymentTest extends TestCase
         $this->assertNotNull($checkout->refund_required_at);
         $this->assertSame(OrderStatus::Expired, $order->fresh()->status);
         $this->assertSame(10, $variant->fresh()->stock);
-        $this->actingAs(User::factory()->admin()->create())->get(route('admin.orders.index'))->assertSee('Perlu refund manual')->assertSee($checkout->code);
+        $this->actingAs(User::factory()->admin()->create());
+        Filament::setCurrentPanel('admin');
+        Livewire::test(ManageRefunds::class)->assertCanSeeTableRecords([$checkout]);
     }
 
     public function test_returning_from_the_payment_page_checks_status_with_midtrans(): void

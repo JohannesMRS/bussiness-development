@@ -3,11 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Notifications\SellerApplicationDecided;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -77,15 +75,15 @@ class SellerOnboardingTest extends TestCase
     {
         $seller = User::factory()->seller()->pendingSeller()->unverified()->create();
 
-        $this->actingAs($seller)->get(route('seller.index'))->assertRedirect(route('verification.notice'));
+        $this->actingAs($seller)->get(route('filament.seller.pages.dashboard'))->assertRedirect(route('verification.notice'));
     }
 
     public function test_a_verified_but_pending_seller_waits_on_the_status_page(): void
     {
         $seller = User::factory()->seller()->pendingSeller()->create();
 
-        $this->actingAs($seller)->get(route('seller.index'))->assertRedirect(route('seller.pending'));
-        $this->actingAs($seller)->get(route('seller.product.index'))->assertRedirect(route('seller.pending'));
+        $this->actingAs($seller)->get(route('filament.seller.pages.dashboard'))->assertRedirect(route('seller.pending'));
+        $this->actingAs($seller)->get(route('filament.seller.resources.produk.index'))->assertRedirect(route('seller.pending'));
         $this->actingAs($seller)->get(route('seller.pending'))->assertOk()->assertSee('Menunggu persetujuan admin')->assertSee($seller->bussiness_name);
         $this->assertSame('seller.pending', $seller->homeRoute());
     }
@@ -103,7 +101,7 @@ class SellerOnboardingTest extends TestCase
     {
         $seller = User::factory()->seller()->rejectedSeller('Foto toko tidak jelas.')->create();
 
-        $this->actingAs($seller)->get(route('seller.index'))->assertRedirect(route('seller.pending'));
+        $this->actingAs($seller)->get(route('filament.seller.pages.dashboard'))->assertRedirect(route('seller.pending'));
         $this->actingAs($seller)->get(route('seller.pending'))->assertOk()->assertSee('Pendaftaran belum disetujui')->assertSee('Foto toko tidak jelas.');
     }
 
@@ -112,61 +110,8 @@ class SellerOnboardingTest extends TestCase
         $approved = User::factory()->seller()->create();
 
         $this->get(route('seller.pending'))->assertRedirect(route('login'));
-        $this->actingAs($approved)->get(route('seller.index'))->assertOk();
-        $this->actingAs($approved)->get(route('seller.pending'))->assertRedirect(route('seller.index'));
+        $this->actingAs($approved)->get(route('filament.seller.pages.dashboard'))->assertOk();
+        $this->actingAs($approved)->get(route('seller.pending'))->assertRedirect(route('filament.seller.pages.dashboard'));
         $this->actingAs(User::factory()->customer()->create())->get(route('seller.pending'))->assertForbidden();
-    }
-
-    public function test_admin_approves_a_pending_seller_and_the_seller_is_notified(): void
-    {
-        Notification::fake();
-        $seller = User::factory()->seller()->pendingSeller()->create();
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)->get(route('admin.seller.index'))->assertOk()->assertSee('Menunggu persetujuan')->assertSee($seller->bussiness_name);
-        $this->actingAs($admin)->patch(route('admin.seller.approve', $seller))->assertRedirect();
-
-        $seller->refresh();
-        $this->assertSame([User::SELLER_APPROVED, true], [$seller->seller_status, $seller->seller_reviewed_at !== null]);
-        Notification::assertSentTo($seller, SellerApplicationDecided::class, fn ($n) => $n->approved === true);
-        $this->actingAs($seller)->get(route('seller.index'))->assertOk();
-    }
-
-    public function test_admin_rejects_with_a_reason_and_reapproval_is_possible(): void
-    {
-        Notification::fake();
-        $seller = User::factory()->seller()->pendingSeller()->create();
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)->patch(route('admin.seller.reject', $seller), ['reason' => ''])->assertSessionHasErrors('reason');
-        $this->actingAs($admin)->patch(route('admin.seller.reject', $seller), ['reason' => 'Data usaha tidak lengkap.'])->assertRedirect();
-
-        $seller->refresh();
-        $this->assertSame([User::SELLER_REJECTED, 'Data usaha tidak lengkap.'], [$seller->seller_status, $seller->seller_rejection_reason]);
-        Notification::assertSentTo($seller, SellerApplicationDecided::class, fn ($n) => $n->approved === false && $n->reason === 'Data usaha tidak lengkap.');
-
-        $this->actingAs($admin)->patch(route('admin.seller.approve', $seller))->assertRedirect();
-        $this->assertSame(User::SELLER_APPROVED, $seller->fresh()->seller_status);
-        $this->assertNull($seller->fresh()->seller_rejection_reason);
-    }
-
-    public function test_only_admins_decide_and_only_on_sellers(): void
-    {
-        $pending = User::factory()->seller()->pendingSeller()->create();
-
-        $this->actingAs(User::factory()->seller()->create())->patch(route('admin.seller.approve', $pending))->assertForbidden();
-        $this->actingAs(User::factory()->customer()->create())->patch(route('admin.seller.approve', $pending))->assertForbidden();
-        $this->actingAs(User::factory()->admin()->create())->patch(route('admin.seller.approve', User::factory()->customer()->create()))->assertNotFound();
-        $this->assertSame(User::SELLER_PENDING, $pending->fresh()->seller_status);
-    }
-
-    public function test_sellers_created_by_the_admin_are_approved_immediately(): void
-    {
-        $this->actingAs(User::factory()->admin()->create())->post(route('admin.seller.store'), [
-            'name' => 'Seller Admin', 'email' => 'dibuat@admin.test', 'password' => 'password-kuat-1', 'password_confirmation' => 'password-kuat-1',
-            'whatsapp_number' => '081234567891', 'bussiness_name' => 'Toko Dibuat', 'bussiness_description' => 'Dibuat admin.',
-        ]);
-
-        $this->assertSame(User::SELLER_APPROVED, User::where('email', 'dibuat@admin.test')->value('seller_status'));
     }
 }

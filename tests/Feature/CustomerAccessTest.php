@@ -17,11 +17,11 @@ class CustomerAccessTest extends TestCase
     public static function restrictedRoutes(): array
     {
         return [
-            'admin dashboard' => ['admin.index'],
-            'admin products' => ['admin.product.index'],
-            'admin sellers' => ['admin.seller.index'],
-            'seller dashboard' => ['seller.index'],
-            'seller products' => ['seller.product.index'],
+            'admin dashboard' => ['filament.admin.pages.dashboard'],
+            'admin products' => ['filament.admin.resources.produk.index'],
+            'admin sellers' => ['filament.admin.resources.seller.index'],
+            'seller dashboard' => ['filament.seller.pages.dashboard'],
+            'seller products' => ['filament.seller.resources.produk.index'],
         ];
     }
 

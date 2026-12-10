@@ -38,6 +38,6 @@ class OrderCancelled extends Notification implements ShouldQueue
             ? $message->line('Dana Rp '.number_format($this->order->subtotal + $this->order->shipping_cost - $this->order->discount, 0, ',', '.').' akan dikembalikan oleh admin.')
                 ->action('Lihat pesanan', route('account.orders.show', $this->order->checkout->code))
             : $message->line('Pesanan tidak perlu dikirim. Stok sudah dikembalikan.')
-                ->action('Lihat pesanan', route('seller.orders.show', $this->order->code));
+                ->action('Lihat pesanan', route('filament.seller.resources.pesanan.view', $this->order->code));
     }
 }

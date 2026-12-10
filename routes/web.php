@@ -1,18 +1,8 @@
 <?php
 
 use App\Http\Controllers\AboutController;
-use App\Http\Controllers\Admin\BrandController;
-use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\OrderController as AdminOrderController;
-use App\Http\Controllers\Admin\PaymentEventController as AdminPaymentEventController;
-use App\Http\Controllers\Admin\PayoutController as AdminPayoutController;
-use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\PayoutProofController as AdminPayoutProofController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
-use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
-use App\Http\Controllers\Admin\SellerController;
-use App\Http\Controllers\Admin\SettingController;
-use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Customer\AddressController;
@@ -25,10 +15,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentNotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Seller\ApplicationStatusController;
-use App\Http\Controllers\Seller\BalanceController;
-use App\Http\Controllers\Seller\DashboardController as SellerDashboardController;
-use App\Http\Controllers\Seller\OrderController as SellerOrderController;
-use App\Http\Controllers\Seller\ProductController as SellerProductController;
+use App\Http\Controllers\Seller\PayoutProofController as SellerPayoutProofController;
 use App\Http\Controllers\Seller\ReportController as SellerReportController;
 use App\Http\Controllers\SellerDirectoryController;
 use App\Http\Middleware\SetLocale;
@@ -91,56 +78,16 @@ Route::middleware(['auth', SetLocale::class])->get('/seller/menunggu', Applicati
 
 require __DIR__.'/auth.php';
 
+// The admin workspace itself is the Filament panel (path /admin). These two are plain downloads that need the admin role.
 Route::middleware(['auth', 'role:admin', SetLocale::class.':id'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/index', [AdminDashboardController::class, 'index'])->name('index');
     Route::get('laporan.pdf', [AdminReportController::class, 'pdf'])->middleware('throttle:10,1')->name('report.pdf');
-    Route::resource('product', AdminProductController::class);
-    Route::post('product/{product}/approve', [AdminProductController::class, 'approve'])->name('product.approve');
-    Route::post('product/{product}/reject', [AdminProductController::class, 'reject'])->name('product.reject');
-    Route::patch('product/{product}/featured', [AdminProductController::class, 'toggleFeatured'])->name('product.featured');
-
-    Route::resource('seller', SellerController::class)->only(['index', 'create', 'store', 'edit', 'update']);
-    Route::get('pesanan', [AdminOrderController::class, 'index'])->name('orders.index');
-    Route::get('pesanan/{code}', [AdminOrderController::class, 'show'])->name('orders.show');
-    Route::post('pesanan/{code}/batal', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
-    Route::post('refund/{checkoutCode}', [AdminOrderController::class, 'completeRefund'])->name('refunds.complete');
-
-    Route::get('jejak-pembayaran', [AdminPaymentEventController::class, 'index'])->name('payment-events.index');
-    Route::get('pencairan', [AdminPayoutController::class, 'index'])->name('payouts.index');
-    Route::get('pencairan/{payout}', [AdminPayoutController::class, 'show'])->name('payouts.show');
-    Route::post('pencairan/{payout}/transfer', [AdminPayoutController::class, 'pay'])->name('payouts.pay');
-    Route::post('pencairan/{payout}/tolak', [AdminPayoutController::class, 'reject'])->name('payouts.reject');
-    Route::get('pencairan/{payout}/bukti', [AdminPayoutController::class, 'proof'])->name('payouts.proof');
-
-    Route::resource('voucher', VoucherController::class)->except(['show', 'destroy'])->parameters(['voucher' => 'voucher'])->names('vouchers');
-
-    Route::resource('kategori', CategoryController::class)->except('show')->parameters(['kategori' => 'category'])->names('categories');
-    Route::resource('brand', BrandController::class)->only(['index', 'store', 'update', 'destroy'])->names('brands');
-    Route::get('ulasan', [AdminReviewController::class, 'index'])->name('reviews.index');
-    Route::patch('ulasan/{review}/visibilitas', [AdminReviewController::class, 'toggle'])->name('reviews.toggle');
-
-    Route::get('pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
-    Route::put('pengaturan', [SettingController::class, 'update'])->name('settings.update');
-
-    Route::patch('seller/{seller}/active', [SellerController::class, 'toggleActive'])->name('seller.active');
-    Route::patch('seller/{seller}/setujui', [SellerController::class, 'approve'])->name('seller.approve');
-    Route::patch('seller/{seller}/tolak', [SellerController::class, 'reject'])->name('seller.reject');
-    Route::put('seller/{seller}/password', [SellerController::class, 'resetPassword'])->name('seller.password');
+    Route::get('pencairan/{payout}/bukti', AdminPayoutProofController::class)->whereNumber('payout')->name('payouts.proof');
 });
 
+// The seller workspace itself is the Filament panel (path /seller). These two are plain downloads that need an approved seller.
 Route::middleware(['auth', 'role:seller', SetLocale::class.':id'])->prefix('seller')->name('seller.')->group(function () {
-    Route::get('/index', [SellerDashboardController::class, 'index'])->name('index');
     Route::get('laporan.pdf', [SellerReportController::class, 'pdf'])->middleware('throttle:10,1')->name('report.pdf');
-    Route::resource('product', SellerProductController::class);
-
-    Route::get('pesanan', [SellerOrderController::class, 'index'])->name('orders.index');
-    Route::get('pesanan/{code}', [SellerOrderController::class, 'show'])->name('orders.show');
-    Route::post('pesanan/{code}/proses', [SellerOrderController::class, 'process'])->name('orders.process');
-    Route::post('pesanan/{code}/kirim', [SellerOrderController::class, 'ship'])->name('orders.ship');
-
-    Route::get('saldo', [BalanceController::class, 'index'])->name('balance.index');
-    Route::post('saldo/pencairan', [BalanceController::class, 'requestPayout'])->middleware('throttle:10,1')->name('balance.payout');
-    Route::get('saldo/pencairan/{payout}/bukti', [BalanceController::class, 'proof'])->whereNumber('payout')->name('balance.proof');
+    Route::get('saldo/pencairan/{payout}/bukti', SellerPayoutProofController::class)->whereNumber('payout')->name('balance.proof');
 });
 
 Route::post('/payment/midtrans/notification', PaymentNotificationController::class)

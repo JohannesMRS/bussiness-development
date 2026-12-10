@@ -124,25 +124,6 @@ class VoucherTest extends TestCase
         $this->assertSame([0, 0], app(VoucherService::class)->allocate(0, collect([5, 5]))->all());
     }
 
-    public function test_admin_manages_vouchers_with_validation(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $payload = ['code' => ' promo-akhir ', 'type' => 'percent', 'value' => 10, 'max_discount' => 25000, 'min_spend' => 100000, 'quota' => 50, 'per_customer_limit' => 1, 'is_active' => '1'];
-
-        $this->actingAs($admin)->post(route('admin.vouchers.store'), [...$payload, 'value' => 150])->assertSessionHasErrors('value');
-        $this->actingAs($admin)->post(route('admin.vouchers.store'), $payload)->assertSessionHasNoErrors();
-        $this->actingAs($admin)->post(route('admin.vouchers.store'), $payload)->assertSessionHasErrors('code');
-
-        $voucher = Voucher::sole();
-        $this->assertSame('PROMO-AKHIR', $voucher->code);
-
-        $this->actingAs($admin)->put(route('admin.vouchers.update', $voucher), [...$payload, 'is_active' => '0'])->assertSessionHasNoErrors();
-        $this->assertFalse($voucher->fresh()->is_active);
-        $this->actingAs($admin)->get(route('admin.vouchers.index'))->assertOk()->assertSee('PROMO-AKHIR');
-
-        $this->actingAs(User::factory()->seller()->create())->get(route('admin.vouchers.index'))->assertForbidden();
-    }
-
     private function assertVoucherError(string $fragment): void
     {
         $this->assertStringContainsStringIgnoringCase($fragment, (string) session('errors')?->first('voucher_code'));

@@ -54,9 +54,9 @@ class AccountPagesLocaleTest extends TestCase
         $checkout = Checkout::factory()->create();
         $order = Order::factory()->for($checkout)->for($seller, 'seller')->create(['status' => OrderStatus::Shipped]);
 
-        $this->actingAs($seller)->withSession(['locale' => 'en'])->get(route('seller.index'))->assertOk()->assertSee('lang="id"', false);
+        $this->actingAs($seller)->withSession(['locale' => 'en'])->get(route('filament.seller.pages.dashboard'))->assertOk()->assertSee('lang="id"', false);
         $this->actingAs($seller)->withSession(['locale' => 'en'])->get(route('profile.edit'))->assertOk()->assertSee('lang="id"', false);
-        $this->actingAs(User::factory()->admin()->create())->withSession(['locale' => 'en'])->get(route('admin.orders.show', $order->code))
+        $this->actingAs(User::factory()->admin()->create())->withSession(['locale' => 'en'])->get(route('filament.admin.resources.pesanan.view', $order->code))
             ->assertOk()->assertSee('lang="id"', false)->assertSee(OrderStatus::Shipped->label())->assertDontSee('>Shipped<', false);
     }
 
@@ -65,7 +65,7 @@ class AccountPagesLocaleTest extends TestCase
         $files = collect(['customer', 'auth', 'profile'])
             ->flatMap(fn (string $dir): array => File::allFiles(resource_path("views/$dir")))
             ->map(fn ($file): string => $file->getPathname())
-            ->push(resource_path('views/layouts/guest.blade.php'), resource_path('views/partials/order-detail.blade.php'));
+            ->push(resource_path('views/layouts/guest.blade.php'));
         $hits = $files->filter(fn (string $file): bool => (bool) preg_match('/(text|bg|border)-(slate|blue|amber)-/', File::get($file)))
             ->map(fn (string $file): string => str_replace(base_path().'/', '', $file))
             ->values()

@@ -22,7 +22,7 @@ class ApplicationStatusController extends Controller
         }
 
         if ($user->isApprovedSeller()) {
-            return redirect()->route('seller.index');
+            return redirect()->route('filament.seller.pages.dashboard');
         }
 
         return view('seller.application-status', ['seller' => $user]);

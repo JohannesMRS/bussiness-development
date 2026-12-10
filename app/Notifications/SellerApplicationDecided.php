@@ -26,7 +26,7 @@ class SellerApplicationDecided extends Notification
                 ->subject('Pendaftaran seller KLASO disetujui')
                 ->greeting('Halo '.$notifiable->name.',')
                 ->line('Pendaftaran tokomu disetujui. Kamu sudah bisa masuk ke dashboard seller dan mulai menambahkan produk.')
-                ->action('Buka dashboard seller', route('seller.index'));
+                ->action('Buka dashboard seller', route('filament.seller.pages.dashboard'));
         }
 
         return (new MailMessage)

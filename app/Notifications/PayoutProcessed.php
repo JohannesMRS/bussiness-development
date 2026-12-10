@@ -38,6 +38,6 @@ class PayoutProcessed extends Notification implements ShouldQueue
                 ->line('Alasan: '.($this->payout->note ?? '-'))
                 ->line('Saldo kembali bisa dicairkan.');
 
-        return $message->action('Buka halaman Saldo', route('seller.balance.index'));
+        return $message->action('Buka halaman Saldo', route('filament.seller.resources.saldo.index'));
     }
 }

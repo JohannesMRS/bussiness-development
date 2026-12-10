@@ -5,6 +5,28 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Fase 10C: panel seller Filament
+
+Dashboard seller pindah ke Filament di `/seller` dengan kulit KLASO. Resource Produk, Pesanan, Saldo & pencairan, Mutasi; widget saldo, statistik, grafik 30 hari, produk terlaris (tautan PDF), stok menipis. Seller belum verifikasi → halaman verifikasi email; belum disetujui/ditolak → `/seller/menunggu` (middleware `AuthenticateSeller`, bukan 403). Dashboard seller lama (4 controller, 2 form request, view `seller/*`, partial order-detail/product-form/product-inventory/sales-daily) dihapus. Notifikasi pesanan/pencairan dan navigasi menaut ke panel baru. Tes lama dialihkan ke Livewire Filament; `SalesChartTest` dihapus (grafik SVG lama tidak ada lagi). Suite 391/391, Pint bersih, `npm run build` sukses.
+
+---
+
+## 2026-12-10 — Fase 10B: pencabutan dashboard admin lama
+
+Dashboard admin lama (`/admin/*`: 11 controller, 3 form request, ±20 view Blade) dihapus. Panel Filament pindah ke `/admin`; `User::homeRoute()` admin → `filament.admin.pages.dashboard`. Tersisa dua route biasa: `admin.report.pdf` dan `admin.payouts.proof` (file privat, controller `PayoutProofController`). Tes lama yang tercakup `tests/Feature/Filament/*` dihapus; sisanya dialihkan ke route/Livewire Filament. Perbaikan kulit: topbar kini Asphalt (teks sebelumnya nyaris tak terbaca). Suite 389/389, Pint bersih.
+
+---
+
+## 2026-12-10 — Fase 10B: panel admin Filament (berjalan paralel)
+
+Filament 5 + Livewire 4 terpasang. Panel admin awalnya di `/panel/admin` (kini `/admin`), hanya struktur Filament; tampilan memakai kulit KLASO (`public/css/klaso-panel.css`: Asphalt/Warm White/Lime, Archivo + Manrope, radius 0.25rem, Lime hanya di permukaan gelap, reduced-motion). Tailwind 4 tidak diperlukan karena kulit ditulis sebagai CSS biasa di atas variabel Filament. Resource: Seller (setujui/tolak/reset sandi/buat akun), Brand, Kategori + size chart, Produk (form varian/foto/size chart lewat `ProductService`, setujui/tolak/rekomendasi), Pesanan (lihat, batalkan), Refund, Pencairan (bukti transfer, tolak), Voucher, Ulasan, Jejak Pembayaran, Pengaturan komisi, dashboard (statistik, grafik 30 hari, produk terlaris, tautan PDF). Akses: admin aktif (`User::canAccessPanel`); panel seller (`/panel/seller`) hanya seller terverifikasi + disetujui + aktif. Bahasa Indonesia dipaksa lewat `SetLocale:id`; menu pengguna memakai logout, profil, dan "Lihat toko" milik KLASO.
+
+Catatan: `blade-ui-kit/blade-icons` (dependensi Filament) mendaftarkan `<x-icon>` dan menimpa komponen ikon KLASO; diatasi dengan `components.default = ''` di `config/blade-icons.php`. Aset Filament diabaikan git dan dibuat ulang oleh `filament:upgrade` (composer post-autoload-dump).
+
+Tes baru: `tests/Feature/Filament/*` (28) + `FilamentPanelAccessTest` (3). Suite 410/410, Pint bersih. Dashboard lama `/admin/*` masih ada; dicabut bersamaan dengan dashboard seller lama saat Fase 10C selesai (satu putaran penulisan ulang tes). Berikutnya: Fase 10C (panel seller).
+
+---
+
 ## 2026-12-10 — Fase 10A: pendaftaran seller + persetujuan admin
 
 Revisi user #2 dan #4. `/register` kini punya pilihan akun "Daftar" / "Daftar sebagai seller" (`/register/seller`, akun seller hanya lewat sini; `role` yang dikirim ke `/register` diabaikan). Alur seller: daftar → verifikasi email → menunggu persetujuan admin (`/seller/menunggu`) → dashboard. `RoleMiddleware` menahan seller yang belum verifikasi atau belum disetujui. Admin menyetujui/menolak (alasan wajib) dari bagian "Menunggu persetujuan" di Manajemen seller; seller diberi tahu lewat email (`SellerApplicationDecided`). Seller buatan admin langsung `approved`; seller lama di-backfill `approved`. Kolom baru: `seller_status`, `seller_reviewed_at`, `seller_rejection_reason`. Tes `SellerOnboardingTest` (13), suite 379/379, Pint bersih, build OK. Berikutnya: Fase 10B (panel admin Filament) dan 10C (panel seller Filament).

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Filament\Admin\Resources\Orders\Pages\ViewOrder;
+use App\Filament\Seller\Resources\Orders\Pages\ViewOrder as SellerViewOrder;
 use App\Models\Checkout;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -11,49 +13,25 @@ use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\Order\OrderStatusService;
 use DateTimeInterface;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class OrderStatusTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seller_processes_then_ships_with_a_tracking_number(): void
+    public function test_seller_cannot_skip_steps(): void
     {
+        // Process/ship and other sellers' orders are covered in Filament\SellerPanelTest.
         [$order, $seller] = $this->paidOrder();
+        $this->actingAs($seller);
+        Filament::setCurrentPanel('seller');
 
-        $this->actingAs($seller)->get(route('seller.orders.index'))->assertOk()->assertSee($order->code);
-        $this->actingAs($seller)->post(route('seller.orders.process', $order->code))->assertSessionHasNoErrors();
-        $this->assertSame(OrderStatus::Processing, $order->fresh()->status);
-
-        $this->actingAs($seller)->post(route('seller.orders.ship', $order->code), ['tracking_number' => ''])->assertSessionHasErrors('tracking_number');
-        $this->actingAs($seller)->post(route('seller.orders.ship', $order->code), ['tracking_number' => ' JNE123 '])->assertSessionHasNoErrors();
-
-        $order->refresh();
-        $this->assertSame(OrderStatus::Shipped, $order->status);
-        $this->assertSame('JNE123', $order->tracking_number);
-        $this->assertNotNull($order->shipped_at);
-    }
-
-    public function test_seller_cannot_skip_steps_or_touch_other_sellers_orders(): void
-    {
-        [$order, $seller] = $this->paidOrder();
-
-        $this->actingAs($seller)->post(route('seller.orders.ship', $order->code), ['tracking_number' => 'X1'])->assertSessionHasErrors('status');
+        Livewire::test(SellerViewOrder::class, ['record' => $order->code])->assertActionVisible('process')->assertActionHidden('ship');
         $this->assertSame(OrderStatus::Paid, $order->fresh()->status);
-
-        $other = User::factory()->seller()->create();
-        $this->actingAs($other)->get(route('seller.orders.show', $order->code))->assertNotFound();
-        $this->actingAs($other)->post(route('seller.orders.process', $order->code))->assertNotFound();
-    }
-
-    public function test_seller_does_not_see_unpaid_orders(): void
-    {
-        [$order, $seller] = $this->paidOrder(OrderStatus::PendingPayment);
-
-        $this->actingAs($seller)->get(route('seller.orders.index'))->assertDontSee($order->code);
-        $this->actingAs($seller)->post(route('seller.orders.process', $order->code))->assertNotFound();
     }
 
     public function test_customer_confirms_receipt_only_after_shipping(): void
@@ -90,9 +68,10 @@ class OrderStatusTest extends TestCase
     {
         [$order, , $variant] = $this->paidOrder();
         $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+        Filament::setCurrentPanel('admin');
 
-        $this->actingAs($admin)->post(route('admin.orders.cancel', $order->code), ['reason' => ''])->assertSessionHasErrors('reason');
-        $this->actingAs($admin)->post(route('admin.orders.cancel', $order->code), ['reason' => 'Stok fisik rusak'])->assertSessionHasNoErrors();
+        Livewire::test(ViewOrder::class, ['record' => $order->code])->callAction('cancel', ['reason' => 'Stok fisik rusak']);
 
         $order->refresh();
         $this->assertSame(OrderStatus::Cancelled, $order->status);
@@ -100,15 +79,17 @@ class OrderStatusTest extends TestCase
         $this->assertSame('Stok fisik rusak', $order->cancellation_reason);
         $this->assertSame(10, $variant->fresh()->stock);
 
-        $this->actingAs($admin)->post(route('admin.orders.cancel', $order->code), ['reason' => 'lagi'])->assertSessionHasErrors('status');
+        Livewire::test(ViewOrder::class, ['record' => $order->code])->assertActionHidden('cancel');
         $this->assertSame(10, $variant->fresh()->stock);
     }
 
     public function test_admin_cannot_cancel_a_shipped_order(): void
     {
         [$order] = $this->paidOrder(OrderStatus::Shipped);
+        $this->actingAs(User::factory()->admin()->create());
+        Filament::setCurrentPanel('admin');
 
-        $this->actingAs(User::factory()->admin()->create())->post(route('admin.orders.cancel', $order->code), ['reason' => 'x'])->assertSessionHasErrors('status');
+        Livewire::test(ViewOrder::class, ['record' => $order->code])->assertActionHidden('cancel');
         $this->assertSame(OrderStatus::Shipped, $order->fresh()->status);
     }
 
@@ -116,9 +97,9 @@ class OrderStatusTest extends TestCase
     {
         [$order, $seller] = $this->paidOrder();
 
-        $this->actingAs($seller)->get(route('admin.orders.index'))->assertForbidden();
-        $this->actingAs($order->checkout->customer)->get(route('seller.orders.index'))->assertForbidden();
-        $this->actingAs(User::factory()->admin()->create())->get(route('admin.orders.show', $order->code))->assertOk()->assertSee($order->code);
+        $this->actingAs($seller)->get(route('filament.admin.resources.pesanan.index'))->assertForbidden();
+        $this->actingAs($order->checkout->customer)->get(route('filament.seller.resources.pesanan.index'))->assertForbidden();
+        $this->actingAs(User::factory()->admin()->create())->get(route('filament.admin.resources.pesanan.view', $order->code))->assertOk()->assertSee($order->code);
     }
 
     public function test_auto_complete_runs_after_the_configured_days(): void

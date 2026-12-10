@@ -1,0 +1,296 @@
+/*
+ * KLASO panel skin for Filament (admin + seller).
+ * Filament supplies the structure; this file supplies the agreed Street Poster look:
+ * Asphalt / Warm White / Lime, Archivo + Manrope, radius 0.25rem.
+ * Lime is only used on dark surfaces (never as text or lines on light), motion stays short and respects reduced-motion.
+ */
+@font-face {
+	font-family: 'Archivo';
+	font-style: normal;
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+	src: url('/fonts/archivo-latin-var.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Manrope';
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url('/fonts/manrope-latin-var.woff2') format('woff2');
+}
+
+:root {
+	--font-family: 'Manrope';
+	--radius-xs: 0.125rem;
+	--radius-sm: 0.25rem;
+	--radius-md: 0.25rem;
+	--radius-lg: 0.25rem;
+	--radius-xl: 0.25rem;
+	--radius-2xl: 0.25rem;
+	/* Warm neutral scale: Warm White at the light end, Asphalt at the dark end. */
+	--gray-50: #f4f2ec;
+	--gray-100: #efede5;
+	--gray-200: #e4e1d7;
+	--gray-300: #d9d6cb;
+	--gray-400: #a9afa9;
+	--gray-500: #7d837d;
+	--gray-600: #5f645f;
+	--gray-700: #3a3f3b;
+	--gray-800: #2b2f2c;
+	--gray-900: #1c201d;
+	--gray-950: #0f1110;
+}
+
+.dark {
+	/* Primary becomes Lime on Asphalt surfaces. */
+	--primary-300: #dcf68a;
+	--primary-400: #c8f03c;
+	--primary-500: #c8f03c;
+	--primary-600: #b4dc2a;
+}
+
+body,
+.fi-body {
+	font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Display type: Archivo, heavy, tight. */
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-modal-heading,
+.fi-simple-header-heading,
+.fi-wi-stats-overview-stat-value,
+.fi-logo {
+	font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+
+.fi-header-heading {
+	font-stretch: 78%;
+	text-transform: uppercase;
+	font-size: 1.875rem;
+	line-height: 1;
+}
+
+/* Heavy Asphalt rule over the page header, same signature as the auth screens. */
+.fi-header {
+	border-top: 6px solid rgb(15 17 16);
+	padding-top: 1rem;
+}
+
+.dark .fi-header {
+	border-top-color: #f4f2ec;
+}
+
+/* Slimmer frame so the workspace gets the room: a narrower sidebar, a shorter top bar and a slightly smaller base size. */
+:root {
+	--sidebar-width: 15rem;
+	--topbar-height: 3.5rem;
+	font-size: 15px;
+}
+
+/*
+ * Sidebar and top bar follow the theme: Warm White frame with Asphalt text in light mode,
+ * Asphalt frame with Warm White text in dark mode. The active item is a Lime block with Asphalt text in both.
+ */
+.fi-sidebar,
+.fi-sidebar-header,
+.fi-topbar {
+	background-color: #fff;
+	color: #0f1110;
+}
+
+.dark .fi-sidebar,
+.dark .fi-sidebar-header,
+.dark .fi-topbar {
+	background-color: #0f1110;
+	color: #f4f2ec;
+}
+
+.fi-sidebar,
+.fi-topbar {
+	border-color: #d9d6cb;
+	--tw-ring-color: #d9d6cb;
+}
+
+.dark .fi-sidebar,
+.dark .fi-topbar {
+	border-color: #2b2f2c;
+	--tw-ring-color: #2b2f2c;
+}
+
+.fi-sidebar-item-label,
+.fi-sidebar-item-icon,
+.fi-logo,
+.fi-topbar .fi-icon-btn,
+.fi-topbar .fi-user-menu-trigger {
+	color: #0f1110;
+}
+
+.dark .fi-sidebar-item-label,
+.dark .fi-sidebar-item-icon,
+.dark .fi-logo,
+.dark .fi-topbar .fi-icon-btn,
+.dark .fi-topbar .fi-user-menu-trigger {
+	color: #f4f2ec;
+}
+
+.fi-sidebar-group-label {
+	color: #5f645f;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-size: 0.7rem;
+}
+
+.dark .fi-sidebar-group-label {
+	color: #a9afa9;
+}
+
+/* Hover keeps the text readable in both themes (it used to turn white on white). */
+.fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover,
+.fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:focus-visible {
+	background-color: #efede5;
+}
+
+.dark .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover,
+.dark .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:focus-visible {
+	background-color: #2b2f2c;
+}
+
+.fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover .fi-sidebar-item-label,
+.fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+	color: #0f1110;
+}
+
+.dark .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover .fi-sidebar-item-label,
+.dark .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+	color: #f4f2ec;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+	background-color: #c8f03c;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon,
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+	color: #0f1110;
+	font-weight: 700;
+}
+
+/* Primary actions: Asphalt on light, Lime on dark (Lime never carries light-mode text). */
+.fi-btn.fi-color-primary:not(.fi-outlined) {
+	font-weight: 700;
+}
+
+.dark .fi-btn.fi-color-primary:not(.fi-outlined) {
+	color: #0f1110;
+}
+
+/* Visible, consistent focus ring in the functional Signal blue. */
+:focus-visible {
+	outline: 2px solid #2f5bff;
+	outline-offset: 2px;
+}
+
+.dark :focus-visible {
+	outline-color: #7fa3ff;
+}
+
+/* Cards: flat with a real border, no soft shadows. */
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+	box-shadow: none;
+	border: 1px solid #d9d6cb;
+}
+
+.dark .fi-section,
+.dark .fi-ta-ctn,
+.dark .fi-wi-stats-overview-stat {
+	border-color: #3a3f3b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Top products ranking (own classes: Filament's compiled CSS does not include arbitrary Tailwind utilities). */
+.klaso-rank {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+}
+
+.klaso-rank th {
+	padding: 0 0.75rem 0.5rem;
+	text-align: left;
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #5f645f;
+	border-bottom: 2px solid #0f1110;
+}
+
+.klaso-rank td {
+	padding: 0.75rem;
+	border-bottom: 1px solid #d9d6cb;
+	vertical-align: middle;
+}
+
+.klaso-rank tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.klaso-rank .klaso-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.klaso-rank-no {
+	width: 3rem;
+	font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+	font-weight: 800;
+	font-size: 1.25rem;
+	font-stretch: 78%;
+}
+
+.klaso-rank-name {
+	font-weight: 700;
+}
+
+.klaso-empty {
+	font-size: 0.875rem;
+	color: #5f645f;
+}
+
+.dark .klaso-rank th,
+.dark .klaso-empty {
+	color: #a9afa9;
+}
+
+.dark .klaso-rank th {
+	border-bottom-color: #f4f2ec;
+}
+
+.dark .klaso-rank td {
+	border-bottom-color: #3a3f3b;
+}
+
+.klaso-link {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}

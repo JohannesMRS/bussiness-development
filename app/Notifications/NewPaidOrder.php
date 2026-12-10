@@ -30,6 +30,6 @@ class NewPaidOrder extends Notification implements ShouldQueue
             ->greeting('Halo '.$notifiable->name.',')
             ->line("Pesanan {$this->order->code} senilai Rp ".number_format($this->order->subtotal, 0, ',', '.').' sudah dibayar customer.')
             ->line("Kurir pilihan customer: {$this->order->courier_name} {$this->order->courier_service}. Segera proses dan kirim pesanannya.")
-            ->action('Proses pesanan', route('seller.orders.show', $this->order->code));
+            ->action('Proses pesanan', route('filament.seller.resources.pesanan.view', $this->order->code));
     }
 }

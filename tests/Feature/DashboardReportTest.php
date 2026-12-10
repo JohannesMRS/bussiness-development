@@ -6,6 +6,8 @@ use App\Enums\LedgerEntryType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PayoutStatus;
+use App\Filament\Admin\Widgets\PlatformStats;
+use App\Filament\Seller\Widgets\BalanceStats;
 use App\Models\Checkout;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -16,7 +18,9 @@ use App\Models\SellerLedgerEntry;
 use App\Models\User;
 use App\Services\Report\SalesReport;
 use Carbon\CarbonImmutable;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class DashboardReportTest extends TestCase
@@ -68,10 +72,10 @@ class DashboardReportTest extends TestCase
             OrderStatus::Shipped->value => 1,
         ], collect($report['order_counts'])->sortKeys()->all());
 
-        $this->get(route('admin.index'))->assertRedirect(); // guests are sent to login
-        $this->actingAs(User::factory()->admin()->create())->get(route('admin.index'))
-            ->assertOk()
-            ->assertSee('Rp 310.000');
+        $this->get(route('filament.admin.pages.dashboard'))->assertRedirect(); // guests are sent to login
+        $this->actingAs(User::factory()->admin()->create());
+        Filament::setCurrentPanel('admin');
+        Livewire::test(PlatformStats::class)->assertSee('Rp 310.000');
     }
 
     public function test_daily_sales_are_zero_filled_and_follow_the_jakarta_day(): void
@@ -132,8 +136,9 @@ class DashboardReportTest extends TestCase
         $this->assertSame([$lowA->id], $report['low_stock']->pluck('id')->all());
         $this->assertSame(300000, $report['daily']->sum('revenue'));
 
-        $this->actingAs($this->sellerA)->get(route('seller.index'))
-            ->assertOk()
+        $this->actingAs($this->sellerA);
+        Filament::setCurrentPanel('seller');
+        Livewire::test(BalanceStats::class)
             ->assertSee('Rp 150.000')
             ->assertDontSee('Rp 775.000');
     }
@@ -142,9 +147,9 @@ class DashboardReportTest extends TestCase
     {
         $customer = User::factory()->customer()->create();
 
-        $this->actingAs($customer)->get(route('admin.index'))->assertForbidden();
-        $this->actingAs($customer)->get(route('seller.index'))->assertForbidden();
-        $this->actingAs($this->sellerA)->get(route('admin.index'))->assertForbidden();
+        $this->actingAs($customer)->get(route('filament.admin.pages.dashboard'))->assertForbidden();
+        $this->actingAs($customer)->get(route('filament.seller.pages.dashboard'))->assertForbidden();
+        $this->actingAs($this->sellerA)->get(route('filament.admin.pages.dashboard'))->assertForbidden();
     }
 
     private function order(User $seller, OrderStatus $status, int $subtotal, ?Checkout $checkout = null, ?\DateTimeInterface $paidAt = null): Order

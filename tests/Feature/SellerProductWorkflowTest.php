@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Seller\Resources\Products\Pages\CreateProduct;
+use App\Filament\Seller\Resources\Products\Pages\EditProduct;
+use App\Filament\Seller\Resources\Products\Pages\ListProducts;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\OrderItem;
@@ -9,9 +12,13 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class SellerProductWorkflowTest extends TestCase
@@ -30,13 +37,13 @@ class SellerProductWorkflowTest extends TestCase
         $seller = User::factory()->seller()->create();
         $otherSeller = User::factory()->seller()->create();
 
-        $response = $this->actingAs($seller)->post(route('seller.product.store'), $this->payload([
+        $response = $this->createAs($seller, $this->payload([
             'seller_id' => $otherSeller->id,
             'images' => [UploadedFile::fake()->image('depan.jpg'), UploadedFile::fake()->image('samping.jpg')],
             'size_chart' => "EU, Panjang (cm)\n41, 26\n42, 26.5",
         ]));
 
-        $response->assertRedirect(route('seller.product.index'))->assertSessionHasNoErrors();
+        $response->assertHasNoFormErrors();
 
         $product = Product::where('title', 'Sneakers Uji')->firstOrFail();
         $this->assertSame(Product::STATUS_PENDING, $product->status);
@@ -54,9 +61,8 @@ class SellerProductWorkflowTest extends TestCase
     {
         $seller = User::factory()->seller()->create();
 
-        $this->actingAs($seller)
-            ->post(route('seller.product.store'), $this->payload(['images' => [], 'variants' => []]))
-            ->assertSessionHasErrors(['images', 'variants']);
+        $this->createAs($seller, $this->payload(['images' => [], 'variants' => []]))
+            ->assertHasFormErrors(['images', 'variants']);
 
         $this->assertDatabaseCount('products', 0);
     }
@@ -65,39 +71,35 @@ class SellerProductWorkflowTest extends TestCase
     {
         $seller = User::factory()->seller()->create();
 
-        $this->actingAs($seller)
-            ->post(route('seller.product.store'), $this->payload(['variants' => [
-                ['size' => '42', 'color' => 'Hitam', 'stock' => 1],
-                ['size' => '42', 'color' => ' hitam ', 'stock' => 2],
-            ]]))
-            ->assertSessionHasErrors('variants');
+        $this->createAs($seller, $this->payload(['variants' => [
+            ['size' => '42', 'color' => 'Hitam', 'stock' => 1],
+            ['size' => '42', 'color' => ' hitam ', 'stock' => 2],
+        ]]))
+            ->assertHasFormErrors(['variants']);
     }
 
     public function test_malformed_size_chart_is_rejected(): void
     {
         $seller = User::factory()->seller()->create();
 
-        $this->actingAs($seller)
-            ->post(route('seller.product.store'), $this->payload(['size_chart' => "EU, Panjang\n41"]))
-            ->assertSessionHasErrors('size_chart');
+        $this->createAs($seller, $this->payload(['size_chart' => "EU, Panjang\n41"]))
+            ->assertHasFormErrors(['size_chart']);
     }
 
     public function test_compare_at_price_must_be_higher_than_price(): void
     {
         $seller = User::factory()->seller()->create();
 
-        $this->actingAs($seller)
-            ->post(route('seller.product.store'), $this->payload(['price' => 300000, 'compare_at_price' => 300000]))
-            ->assertSessionHasErrors('compare_at_price');
+        $this->createAs($seller, $this->payload(['price' => 300000, 'compare_at_price' => 300000]))
+            ->assertHasFormErrors(['compare_at_price']);
     }
 
     public function test_changing_reviewed_details_sends_an_approved_product_back_to_review(): void
     {
         [$seller, $product] = $this->approvedProductWithVariant();
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, ['title' => 'Judul Baru']))
-            ->assertSessionHasNoErrors();
+        $this->editAs($seller, $product, $this->updatePayload($product, ['title' => 'Judul Baru']))
+            ->assertHasNoFormErrors();
 
         $this->assertSame(Product::STATUS_PENDING, $product->fresh()->status);
         $this->assertSame('judul-baru', $product->fresh()->slug);
@@ -107,12 +109,11 @@ class SellerProductWorkflowTest extends TestCase
     {
         [$seller, $product, $variant] = $this->approvedProductWithVariant();
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
-                'price' => 999000,
-                'variants' => [['id' => $variant->id, 'size' => '42', 'color' => 'Hitam', 'stock' => 25]],
-            ]))
-            ->assertSessionHasNoErrors();
+        $this->editAs($seller, $product, $this->updatePayload($product, [
+            'price' => 999000,
+            'variants' => [['id' => $variant->id, 'size' => '42', 'color' => 'Hitam', 'stock' => 25]],
+        ]))
+            ->assertHasNoFormErrors();
 
         $this->assertSame(Product::STATUS_APPROVED, $product->fresh()->status);
         $this->assertSame(999000, $product->fresh()->price);
@@ -123,11 +124,10 @@ class SellerProductWorkflowTest extends TestCase
     {
         [$seller, $product, $variant] = $this->approvedProductWithVariant(['status' => Product::STATUS_REJECTED, 'rejection_reason' => 'Foto buram.']);
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
-                'variants' => [['id' => $variant->id, 'size' => '42', 'color' => 'Hitam', 'stock' => 3]],
-            ]))
-            ->assertSessionHasNoErrors();
+        $this->editAs($seller, $product, $this->updatePayload($product, [
+            'variants' => [['id' => $variant->id, 'size' => '42', 'color' => 'Hitam', 'stock' => 3]],
+        ]))
+            ->assertHasNoFormErrors();
 
         $this->assertSame(Product::STATUS_PENDING, $product->fresh()->status);
         $this->assertNull($product->fresh()->rejection_reason);
@@ -138,14 +138,13 @@ class SellerProductWorkflowTest extends TestCase
         [$seller, $product, $kept] = $this->approvedProductWithVariant();
         $removed = ProductVariant::factory()->for($product)->create(['size' => '43', 'color' => 'Hitam']);
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
-                'variants' => [
-                    ['id' => $kept->id, 'size' => '42', 'color' => 'Hitam', 'stock' => 4],
-                    ['size' => '44', 'color' => 'Putih', 'color_hex' => '#ffffff', 'stock' => 2, 'price_override' => 600000],
-                ],
-            ]))
-            ->assertSessionHasNoErrors();
+        $this->editAs($seller, $product, $this->updatePayload($product, [
+            'variants' => [
+                ['id' => $kept->id, 'size' => '42', 'color' => 'Hitam', 'stock' => 4],
+                ['size' => '44', 'color' => 'Putih', 'color_hex' => '#ffffff', 'stock' => 2, 'price_override' => 600000],
+            ],
+        ]))
+            ->assertHasNoFormErrors();
 
         $this->assertModelMissing($removed);
         $this->assertSame(4, $kept->fresh()->stock);
@@ -160,14 +159,13 @@ class SellerProductWorkflowTest extends TestCase
         $first->update(['size' => '40', 'color' => 'Hitam', 'stock' => 3, 'sku' => ProductVariant::makeSku($product->id, '40', 'Hitam')]);
         $second = ProductVariant::factory()->for($product)->create(['size' => '41', 'color' => 'Hitam', 'stock' => 7]);
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
-                'variants' => [
-                    ['id' => $first->id, 'size' => '41', 'color' => 'Hitam', 'stock' => 3],
-                    ['id' => $second->id, 'size' => '40', 'color' => 'Hitam', 'stock' => 7],
-                ],
-            ]))
-            ->assertSessionHasNoErrors();
+        $this->editAs($seller, $product, $this->updatePayload($product, [
+            'variants' => [
+                ['id' => $first->id, 'size' => '41', 'color' => 'Hitam', 'stock' => 3],
+                ['id' => $second->id, 'size' => '40', 'color' => 'Hitam', 'stock' => 7],
+            ],
+        ]))
+            ->assertHasNoFormErrors();
 
         $this->assertSame('41', $first->fresh()->size);
         $this->assertSame('40', $second->fresh()->size);
@@ -180,37 +178,29 @@ class SellerProductWorkflowTest extends TestCase
         $kept = ProductVariant::factory()->for($product)->create(['size' => '43', 'color' => 'Hitam']);
         OrderItem::factory()->create(['product_id' => $product->id, 'product_variant_id' => $sold->id]);
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
-                'variants' => [['id' => $kept->id, 'size' => '43', 'color' => 'Hitam', 'stock' => 3]],
-            ]))
-            ->assertSessionHasNoErrors();
+        $this->editAs($seller, $product, $this->updatePayload($product, [
+            'variants' => [['id' => $kept->id, 'size' => '43', 'color' => 'Hitam', 'stock' => 3]],
+        ]))
+            ->assertHasNoFormErrors();
 
         $this->assertModelExists($sold);
         $this->assertFalse($sold->fresh()->is_active);
         $this->assertSame([$kept->id], $product->activeVariants()->pluck('id')->all());
-        $this->get(route('seller.product.edit', $product))->assertSee('\\u0022id\\u0022:'.$kept->id.',', false)->assertDontSee('\\u0022id\\u0022:'.$sold->id.',', false);
+        $variantIds = collect($this->editPage($seller, $product)->get('data.variants'))->pluck('id')->all();
+        $this->assertSame([$kept->id], $variantIds);
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
-                'variants' => [
-                    ['id' => $kept->id, 'size' => '43', 'color' => 'Hitam', 'stock' => 3],
-                    ['size' => '42', 'color' => 'hitam', 'stock' => 7],
-                ],
-            ]))
-            ->assertSessionHasNoErrors();
+        $this->editAs($seller, $product, $this->updatePayload($product, [
+            'variants' => [
+                ['id' => $kept->id, 'size' => '43', 'color' => 'Hitam', 'stock' => 3],
+                ['size' => '42', 'color' => 'hitam', 'stock' => 7],
+            ],
+        ]))
+            ->assertHasNoFormErrors();
 
         $sold->refresh();
         $this->assertTrue($sold->is_active);
         $this->assertSame(7, $sold->stock);
         $this->assertSame(2, $product->variants()->count());
-    }
-
-    public function test_admin_product_list_ignores_array_status_filter(): void
-    {
-        $this->actingAs(User::factory()->admin()->create())
-            ->get(route('admin.product.index', ['status' => ['pending']]))
-            ->assertOk();
     }
 
     public function test_removing_an_image_deletes_its_file_but_the_last_image_cannot_be_removed(): void
@@ -219,17 +209,15 @@ class SellerProductWorkflowTest extends TestCase
         $first = $product->images()->firstOrFail();
         Storage::disk('public')->put($first->path, 'image');
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, ['remove_images' => [$first->id]]))
-            ->assertSessionHasErrors('images');
+        $this->editAs($seller, $product, $this->updatePayload($product, ['remove_images' => [$first->id]]))
+            ->assertHasFormErrors(['images']);
         Storage::disk('public')->assertExists($first->path);
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
-                'remove_images' => [$first->id],
-                'images' => [UploadedFile::fake()->image('baru.jpg')],
-            ]))
-            ->assertSessionHasNoErrors();
+        $this->editAs($seller, $product, $this->updatePayload($product, [
+            'remove_images' => [$first->id],
+            'images' => [UploadedFile::fake()->image('baru.jpg')],
+        ]))
+            ->assertHasNoFormErrors();
 
         $this->assertModelMissing($first);
         Storage::disk('public')->assertMissing($first->path);
@@ -242,12 +230,11 @@ class SellerProductWorkflowTest extends TestCase
         $foreignVariant = ProductVariant::factory()->create();
         $foreignImage = ProductImage::factory()->create();
 
-        $this->actingAs($seller)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, [
-                'variants' => [['id' => $foreignVariant->id, 'size' => '40', 'color' => 'Merah', 'stock' => 1]],
-                'remove_images' => [$foreignImage->id],
-            ]))
-            ->assertSessionHasErrors(['variants.0.id', 'remove_images.0']);
+        $this->editAs($seller, $product, $this->updatePayload($product, [
+            'variants' => [['id' => $foreignVariant->id, 'size' => '40', 'color' => 'Merah', 'stock' => 1]],
+            'remove_images' => [$foreignImage->id],
+        ]))
+            ->assertHasFormErrors();
 
         $this->assertSame($foreignVariant->product_id, $foreignVariant->fresh()->product_id);
         $this->assertModelExists($foreignImage);
@@ -258,38 +245,9 @@ class SellerProductWorkflowTest extends TestCase
         [, $product] = $this->approvedProductWithVariant();
         $intruder = User::factory()->seller()->create();
 
-        $this->actingAs($intruder)
-            ->put(route('seller.product.update', $product), $this->updatePayload($product, ['title' => 'Dibajak']))
-            ->assertNotFound();
+        $this->actingAs($intruder)->get(route('filament.seller.resources.produk.edit', $product))->assertNotFound();
 
         $this->assertNotSame('Dibajak', $product->fresh()->title);
-    }
-
-    public function test_admin_edits_do_not_change_review_status(): void
-    {
-        [, $product] = $this->approvedProductWithVariant();
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)
-            ->put(route('admin.product.update', $product), $this->updatePayload($product, ['title' => 'Dirapikan Admin']))
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame(Product::STATUS_APPROVED, $product->fresh()->status);
-    }
-
-    public function test_admin_creates_an_approved_product_for_a_chosen_seller(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $seller = User::factory()->seller()->create();
-
-        $this->actingAs($admin)
-            ->post(route('admin.product.store'), $this->payload(['seller_id' => $seller->id]))
-            ->assertRedirect(route('admin.product.index'))
-            ->assertSessionHasNoErrors();
-
-        $product = Product::where('title', 'Sneakers Uji')->firstOrFail();
-        $this->assertSame($seller->id, $product->user_id);
-        $this->assertSame(Product::STATUS_APPROVED, $product->status);
     }
 
     public function test_deleting_a_product_removes_its_image_files(): void
@@ -298,7 +256,9 @@ class SellerProductWorkflowTest extends TestCase
         $path = $product->images()->value('path');
         Storage::disk('public')->put($path, 'image');
 
-        $this->actingAs($seller)->delete(route('seller.product.destroy', $product))->assertRedirect();
+        $this->actingAs($seller);
+        Filament::setCurrentPanel('seller');
+        Livewire::test(ListProducts::class)->callAction(TestAction::make('delete')->table($product));
 
         $this->assertModelMissing($product);
         Storage::disk('public')->assertMissing($path);
@@ -309,14 +269,12 @@ class SellerProductWorkflowTest extends TestCase
         [$seller, $product] = $this->approvedProductWithVariant();
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($seller)->get(route('seller.product.index'))->assertOk()->assertSee('Produk Uji');
-        $this->actingAs($seller)->get(route('seller.product.create'))->assertOk();
-        $this->actingAs($seller)->get(route('seller.product.edit', $product))->assertOk()->assertSee('remove_images[]', false);
-        $this->actingAs($seller)->get(route('seller.product.show', $product))->assertOk()->assertSee($product->variants->first()->sku);
-        $this->actingAs($admin)->get(route('admin.product.index'))->assertOk()->assertSee('Produk Uji');
-        $this->actingAs($admin)->get(route('admin.product.create'))->assertOk();
-        $this->actingAs($admin)->get(route('admin.product.edit', $product))->assertOk();
-        $this->actingAs($admin)->get(route('admin.product.show', $product))->assertOk();
+        $this->actingAs($seller)->get(route('filament.seller.resources.produk.index'))->assertOk()->assertSee('Produk Uji');
+        $this->actingAs($seller)->get(route('filament.seller.resources.produk.create'))->assertOk();
+        $this->actingAs($seller)->get(route('filament.seller.resources.produk.edit', $product))->assertOk();
+        $this->actingAs($admin)->get(route('filament.admin.resources.produk.index'))->assertOk();
+        $this->actingAs($admin)->get(route('filament.admin.resources.produk.create'))->assertOk();
+        $this->actingAs($admin)->get(route('filament.admin.resources.produk.edit', $product))->assertOk();
     }
 
     /**
@@ -343,6 +301,35 @@ class SellerProductWorkflowTest extends TestCase
             ],
             ...$overrides,
         ];
+    }
+
+    private function createAs(User $user, array $data): mixed
+    {
+        $this->actingAs($user);
+        Filament::setCurrentPanel('seller');
+        Repeater::fake();
+
+        return Livewire::test(CreateProduct::class)->fillForm($data)->call('create');
+    }
+
+    private function editPage(User $user, Product $product): mixed
+    {
+        $this->actingAs($user);
+        Filament::setCurrentPanel('seller');
+        Repeater::fake();
+
+        return Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()]);
+    }
+
+    private function editAs(User $user, Product $product, array $data): mixed
+    {
+        $page = $this->editPage($user, $product);
+        if (array_key_exists('variants', $data)) {
+            $page->set('data.variants', $data['variants']);
+            unset($data['variants']);
+        }
+
+        return $page->fillForm($data)->call('save');
     }
 
     /**

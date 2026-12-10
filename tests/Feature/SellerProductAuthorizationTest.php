@@ -20,7 +20,7 @@ class SellerProductAuthorizationTest extends TestCase
         $ownProduct = $this->createProduct($seller, $category, 'Produk Milik Saya');
         $otherProduct = $this->createProduct($otherSeller, $category, 'Produk Seller Lain');
 
-        $response = $this->actingAs($seller)->get(route('seller.product.index'));
+        $response = $this->actingAs($seller)->get(route('filament.seller.resources.produk.index'));
 
         $response->assertOk()->assertSee($ownProduct->title)->assertDontSee($otherProduct->title);
     }
@@ -33,22 +33,8 @@ class SellerProductAuthorizationTest extends TestCase
         $product = $this->createProduct($otherSeller, $category, 'Produk Rahasia Seller');
 
         $this->actingAs($seller)
-            ->get(route('seller.product.show', $product))
+            ->get(route('filament.seller.resources.produk.edit', $product))
             ->assertNotFound();
-    }
-
-    public function test_seller_cannot_delete_another_sellers_product(): void
-    {
-        $seller = User::factory()->seller()->create();
-        $otherSeller = User::factory()->seller()->create();
-        $category = Category::create(['name' => 'Fashion', 'slug' => 'fashion']);
-        $product = $this->createProduct($otherSeller, $category, 'Produk Tidak Boleh Dihapus');
-
-        $this->actingAs($seller)
-            ->delete(route('seller.product.destroy', $product))
-            ->assertNotFound();
-
-        $this->assertModelExists($product);
     }
 
     private function createProduct(User $seller, Category $category, string $title): Product

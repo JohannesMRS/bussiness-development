@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('seller.index'));
+        $response->assertRedirect(route('filament.seller.pages.dashboard'));
     }
 
     public function test_admin_is_redirected_to_the_admin_dashboard(): void
@@ -40,7 +40,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('admin.index'));
+        $response->assertRedirect(route('filament.admin.pages.dashboard'));
     }
 
     public function test_customers_are_redirected_to_the_home_page(): void

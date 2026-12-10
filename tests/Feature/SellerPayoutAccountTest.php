@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\LedgerEntryType;
+use App\Filament\Seller\Resources\Payouts\Pages\ManagePayouts;
 use App\Models\Payout;
 use App\Models\SellerLedgerEntry;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class SellerPayoutAccountTest extends TestCase
@@ -47,8 +51,7 @@ class SellerPayoutAccountTest extends TestCase
         $this->saveAccount();
         $this->credit(300000);
 
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), ['amount' => 200000, 'bank_name' => 'Penipu', 'account_name' => 'X', 'account_number' => '00000'])
-            ->assertSessionHasNoErrors();
+        $this->requestPayout(['amount' => 200000, 'bank_name' => 'Penipu', 'account_name' => 'X', 'account_number' => '00000'])->assertHasNoActionErrors();
 
         $payout = Payout::sole();
         $this->assertSame(['BCA', 'Raka Pratama', '1234567890'], [$payout->bank_name, $payout->account_name, $payout->account_number]);
@@ -58,13 +61,12 @@ class SellerPayoutAccountTest extends TestCase
     {
         $this->credit(300000);
 
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), ['amount' => 100000, 'bank_name' => 'BRI', 'account_name' => 'Raka Pratama', 'account_number' => '5555666677'])
-            ->assertSessionHasNoErrors();
+        $this->requestPayout(['amount' => 100000, 'bank_name' => 'BRI', 'account_name' => 'Raka Pratama', 'account_number' => '5555666677'])->assertHasNoActionErrors();
 
         $this->assertSame(['BRI', 'Raka Pratama', '5555666677'], $this->account());
 
         // The next payout needs no account fields.
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), ['amount' => 100000])->assertSessionHasNoErrors();
+        $this->requestPayout(['amount' => 100000])->assertHasNoActionErrors();
         $this->assertSame(2, Payout::count());
     }
 
@@ -72,21 +74,19 @@ class SellerPayoutAccountTest extends TestCase
     {
         $this->credit(300000);
 
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), ['amount' => 100000])
-            ->assertSessionHasErrors(['bank_name', 'account_name', 'account_number']);
+        $this->requestPayout(['amount' => 100000])->assertHasActionErrors(['bank_name', 'account_name', 'account_number']);
     }
 
-    public function test_balance_page_shows_the_saved_account_with_a_link_to_edit_it(): void
+    public function test_balance_page_shows_the_saved_account_and_asks_for_one_only_when_missing(): void
     {
         $this->saveAccount();
+        $this->credit(300000);
 
-        $this->actingAs($this->seller)->get(route('seller.balance.index'))->assertOk()
-            ->assertSee('Rekening pencairan')->assertSee('BCA')->assertSee('1234567890')
-            ->assertSee(route('profile.edit'), false)
-            ->assertDontSee('name="account_number"', false);
+        $this->requestPayout(['amount' => 100000])->assertHasNoActionErrors();
+        $this->actingAs($this->seller)->get(route('filament.seller.resources.saldo.index'))->assertOk()->assertSee('BCA');
 
         $this->seller->forceFill(['payout_bank_name' => null, 'payout_account_name' => null, 'payout_account_number' => null])->save();
-        $this->actingAs($this->seller)->get(route('seller.balance.index'))->assertOk()->assertSee('name="account_number"', false);
+        $this->requestPayout(['amount' => 100000])->assertHasActionErrors(['bank_name', 'account_name', 'account_number']);
     }
 
     /** @return array{0: ?string, 1: ?string, 2: ?string} */
@@ -118,5 +118,14 @@ class SellerPayoutAccountTest extends TestCase
             'bussiness_description' => $this->seller->bussiness_description,
             ...$extra,
         ];
+    }
+
+    /** @param array<string, mixed> $data */
+    private function requestPayout(array $data): Testable
+    {
+        $this->actingAs($this->seller->fresh());
+        Filament::setCurrentPanel('seller');
+
+        return Livewire::test(ManagePayouts::class)->callAction('requestPayout', $data);
     }
 }

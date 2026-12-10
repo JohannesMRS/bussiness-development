@@ -6,17 +6,21 @@ use App\Enums\LedgerEntryType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PayoutStatus;
+use App\Filament\Seller\Resources\Payouts\Pages\ManagePayouts;
 use App\Models\Checkout;
 use App\Models\Order;
 use App\Models\Payout;
 use App\Models\SellerLedgerEntry;
-use App\Models\Setting;
 use App\Models\User;
 use App\Services\Order\OrderStatusService;
+use App\Services\Payout\PayoutService;
 use App\Services\Payout\SellerLedger;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class SellerBalanceTest extends TestCase
@@ -84,15 +88,16 @@ class SellerBalanceTest extends TestCase
     {
         $this->credit(300000);
 
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), $this->payoutPayload(40000))->assertSessionHasErrors('amount');
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), $this->payoutPayload(300001))->assertSessionHasErrors('amount');
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), $this->payoutPayload(200000))->assertSessionHasNoErrors();
+        $this->requestPayout($this->payoutPayload(40000));
+        $this->assertSame(0, Payout::count());
+        $this->requestPayout($this->payoutPayload(300001));
+        $this->requestPayout($this->payoutPayload(200000))->assertHasNoActionErrors();
 
         $this->assertSame(100000, app(SellerLedger::class)->available($this->seller));
         $this->assertSame(300000, app(SellerLedger::class)->balance($this->seller));
 
         // The pending request already reserves 200.000, so another 150.000 is too much.
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), $this->payoutPayload(150000))->assertSessionHasErrors('amount');
+        $this->requestPayout($this->payoutPayload(150000));
         $this->assertSame(1, Payout::count());
     }
 
@@ -101,49 +106,17 @@ class SellerBalanceTest extends TestCase
         $this->credit(300000);
         $other = User::factory()->seller()->create();
 
-        $this->actingAs($this->seller)->post(route('seller.balance.payout'), [...$this->payoutPayload(100000), 'seller_id' => $other->id, 'status' => 'paid']);
+        $this->requestPayout([...$this->payoutPayload(100000), 'seller_id' => $other->id, 'status' => 'paid']);
 
         $payout = Payout::sole();
         $this->assertSame([$this->seller->id, PayoutStatus::Requested], [$payout->seller_id, $payout->status]);
-    }
-
-    public function test_admin_marks_payout_paid_with_proof_and_the_ledger_is_debited(): void
-    {
-        $this->credit(300000);
-        $payout = $this->requestedPayout(200000);
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)->post(route('admin.payouts.pay', $payout), ['proof' => UploadedFile::fake()->image('bukti.jpg')])->assertSessionHasNoErrors();
-
-        $payout->refresh();
-        $this->assertSame(PayoutStatus::Paid, $payout->status);
-        $this->assertSame($admin->id, $payout->processed_by);
-        Storage::disk('local')->assertExists($payout->proof_path);
-        $this->assertSame(100000, app(SellerLedger::class)->balance($this->seller));
-        $this->assertSame(100000, app(SellerLedger::class)->available($this->seller));
-
-        $this->actingAs($admin)->post(route('admin.payouts.pay', $payout), ['proof' => UploadedFile::fake()->image('lagi.jpg')])->assertSessionHasErrors('payout');
-        $this->assertSame(1, SellerLedgerEntry::where('type', LedgerEntryType::Debit)->count());
-        $this->assertCount(1, Storage::disk('local')->allFiles('payout-proofs'));
-    }
-
-    public function test_rejected_payout_frees_the_balance_again(): void
-    {
-        $this->credit(300000);
-        $payout = $this->requestedPayout(300000);
-
-        $this->actingAs(User::factory()->admin()->create())->post(route('admin.payouts.reject', $payout), ['note' => 'Nama rekening tidak sesuai'])->assertSessionHasNoErrors();
-
-        $this->assertSame(PayoutStatus::Rejected, $payout->fresh()->status);
-        $this->assertSame(300000, app(SellerLedger::class)->available($this->seller));
-        $this->actingAs($this->seller)->get(route('seller.balance.index'))->assertOk()->assertSee('Nama rekening tidak sesuai');
     }
 
     public function test_proof_is_private_to_the_seller_and_admins(): void
     {
         $this->credit(300000);
         $payout = $this->requestedPayout(100000);
-        $this->actingAs(User::factory()->admin()->create())->post(route('admin.payouts.pay', $payout), ['proof' => UploadedFile::fake()->create('bukti.pdf', 10, 'application/pdf')]);
+        app(PayoutService::class)->markPaid($payout, User::factory()->admin()->create(), UploadedFile::fake()->create('bukti.pdf', 10, 'application/pdf'));
 
         $this->actingAs($this->seller)->get(route('seller.balance.proof', $payout->id))->assertOk()->assertDownload();
         $this->actingAs(User::factory()->seller()->create())->get(route('seller.balance.proof', $payout->id))->assertNotFound();
@@ -151,40 +124,13 @@ class SellerBalanceTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())->get(route('admin.payouts.proof', $payout))->assertOk();
     }
 
-    public function test_admin_changes_commission_for_new_orders_only(): void
-    {
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)->put(route('admin.settings.update'), ['commission_percent' => '60'])->assertSessionHasErrors('commission_percent');
-        $this->actingAs($admin)->put(route('admin.settings.update'), ['commission_percent' => '7.5'])->assertSessionHasNoErrors();
-        $this->actingAs($this->seller)->put(route('admin.settings.update'), ['commission_percent' => '0'])->assertForbidden();
-
-        $this->assertSame(750, Setting::commissionBp());
-        $this->actingAs($admin)->get(route('admin.settings.edit'))->assertOk()->assertSee('value="7.5"', false);
-    }
-
-    public function test_admin_records_a_manual_refund(): void
-    {
-        $checkout = Checkout::factory()->create(['payment_status' => PaymentStatus::Expired, 'refund_required_at' => now()]);
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)->post(route('admin.refunds.complete', $checkout->code), ['refund_note' => 'Refund via dashboard Midtrans'])->assertRedirect(route('admin.orders.index'));
-
-        $checkout->refresh();
-        $this->assertNotNull($checkout->refund_completed_at);
-        $this->assertSame($admin->id, $checkout->refund_completed_by);
-        $this->actingAs($admin)->get(route('admin.orders.index'))->assertDontSee('Perlu refund manual');
-        $this->actingAs($admin)->post(route('admin.refunds.complete', $checkout->code), ['refund_note' => 'lagi'])->assertNotFound();
-    }
-
     public function test_pages_render_and_are_role_protected(): void
     {
-        $payout = $this->requestedPayout(100000);
+        $this->requestedPayout(100000);
 
-        $this->actingAs($this->seller)->get(route('seller.balance.index'))->assertOk()->assertSee('Saldo & pencairan', false);
-        $this->actingAs($this->seller)->get(route('admin.payouts.index'))->assertForbidden();
-        $this->actingAs(User::factory()->admin()->create())->get(route('admin.payouts.index'))->assertOk()->assertSee('#'.$payout->id);
-        $this->actingAs(User::factory()->admin()->create())->get(route('admin.payouts.show', $payout))->assertOk();
+        $this->actingAs($this->seller)->get(route('filament.seller.resources.saldo.index'))->assertOk()->assertSee('Rp 100.000');
+        $this->actingAs($this->seller)->get(route('filament.admin.resources.pencairan.index'))->assertForbidden();
+        $this->actingAs(User::factory()->admin()->create())->get(route('filament.admin.resources.pencairan.index'))->assertOk();
     }
 
     private function shippedOrder(int $sellerNet, int $shippedDaysAgo = 1, OrderStatus $status = OrderStatus::Shipped): Order
@@ -217,5 +163,14 @@ class SellerBalanceTest extends TestCase
     private function payoutPayload(int $amount): array
     {
         return ['amount' => $amount, 'bank_name' => 'BCA', 'account_name' => 'Raka Pratama', 'account_number' => '1234567890'];
+    }
+
+    /** @param array<string, mixed> $data */
+    private function requestPayout(array $data): Testable
+    {
+        $this->actingAs($this->seller->fresh());
+        Filament::setCurrentPanel('seller');
+
+        return Livewire::test(ManagePayouts::class)->callAction('requestPayout', $data);
     }
 }

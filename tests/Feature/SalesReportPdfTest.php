@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Admin\Widgets\TopProducts;
 use App\Models\User;
 use App\Services\Report\SalesReport;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class SalesReportPdfTest extends TestCase
@@ -55,8 +58,12 @@ class SalesReportPdfTest extends TestCase
 
     public function test_dashboards_link_to_their_pdf(): void
     {
-        $this->actingAs(User::factory()->seller()->create())->get(route('seller.index'))->assertOk()->assertSee(route('seller.report.pdf'), false);
-        $this->actingAs(User::factory()->admin()->create())->get(route('admin.index'))->assertOk()->assertSee(route('admin.report.pdf'), false);
+        $this->actingAs(User::factory()->seller()->create());
+        Filament::setCurrentPanel('seller');
+        Livewire::test(\App\Filament\Seller\Widgets\TopProducts::class)->assertSee(route('seller.report.pdf'), false);
+        $this->actingAs(User::factory()->admin()->create());
+        Filament::setCurrentPanel('admin');
+        Livewire::test(TopProducts::class)->assertSee(route('admin.report.pdf'), false);
     }
 
     public function test_reports_are_limited_to_the_matching_role(): void

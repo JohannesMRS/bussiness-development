@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     public const ROLE_ADMIN = 'admin';
 
@@ -81,8 +83,8 @@ class User extends Authenticatable implements MustVerifyEmail
     public function homeRoute(): string
     {
         return match ($this->role) {
-            self::ROLE_ADMIN => 'admin.index',
-            self::ROLE_SELLER => $this->seller_status === self::SELLER_APPROVED ? 'seller.index' : 'seller.pending',
+            self::ROLE_ADMIN => 'filament.admin.pages.dashboard',
+            self::ROLE_SELLER => $this->seller_status === self::SELLER_APPROVED ? 'filament.seller.pages.dashboard' : 'seller.pending',
             default => 'home',
         };
     }
@@ -191,5 +193,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isApprovedSeller(): bool
     {
         return $this->role === self::ROLE_SELLER && $this->seller_status === self::SELLER_APPROVED;
+    }
+
+    /** Admins open the admin panel; only verified, approved and active sellers open the seller panel. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return match ($panel->getId()) {
+            'admin' => $this->role === self::ROLE_ADMIN && $this->is_active,
+            'seller' => $this->isApprovedSeller() && $this->is_active && $this->hasVerifiedEmail(),
+            default => false,
+        };
     }
 }

@@ -3,23 +3,10 @@
     $user = Auth::user();
     $items = match ($user->role) {
         'admin' => [
-            ['admin.index', 'admin.index', 'Dashboard'],
-            ['admin.product.index', 'admin.product.*', 'Produk'],
-            ['admin.seller.index', 'admin.seller.*', 'Seller'],
-            ['admin.orders.index', 'admin.orders.*', 'Pesanan'],
-            ['admin.payouts.index', 'admin.payouts.*', 'Pencairan'],
-            ['admin.payment-events.index', 'admin.payment-events.*', 'Jejak bayar'],
-            ['admin.vouchers.index', 'admin.vouchers.*', 'Voucher'],
-            ['admin.categories.index', 'admin.categories.*', 'Kategori'],
-            ['admin.brands.index', 'admin.brands.*', 'Brand'],
-            ['admin.reviews.index', 'admin.reviews.*', 'Ulasan'],
-            ['admin.settings.edit', 'admin.settings.*', 'Pengaturan'],
+            ['filament.admin.pages.dashboard', 'filament.admin.*', 'Panel admin'],
         ],
         'seller' => [
-            ['seller.index', 'seller.index', 'Dashboard'],
-            ['seller.product.index', 'seller.product.*', 'Produk saya'],
-            ['seller.orders.index', 'seller.orders.*', 'Pesanan'],
-            ['seller.balance.index', 'seller.balance.*', 'Saldo'],
+            ['filament.seller.pages.dashboard', 'filament.seller.*', 'Panel seller'],
         ],
         default => [
             ['account.orders.index', 'account.orders.*', __('shop.account.orders')],
