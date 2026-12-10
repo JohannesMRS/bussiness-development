@@ -5,6 +5,32 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Keputusan user: I-25, I-26, I-36, I-48, Q-02/03; export PDF dan kebijakan retur
+
+- **I-25/I-26/I-48/Q-02:** keputusan dicatat di `issue.md`, tanpa perubahan kode.
+- **I-36:** `barryvdh/laravel-dompdf` (^3.1) ditambahkan. `Seller\ReportController@pdf` dan `Admin\ReportController@pdf`, view `reports/sales`, rute `seller.report.pdf` dan `admin.report.pdf` (throttle 10/menit), tautan unduh di dashboard. 5 tes `SalesReportPdfTest` (tes tautan dashboard ditulis setelah implementasinya).
+- **Q-03:** kebijakan retur (hanya bila barang tidak sesuai katalog; salah pilih ukuran bukan alasan) tampil di halaman Tentang (`public.about.return_*`, ID/EN). Tes `ReturnPolicyTest` (RED lalu GREEN).
+- 365/365 hijau, Pint bersih.
+
+---
+
+## 2026-12-10 — I-27: rekening pencairan tersimpan di profil seller
+
+Keputusan user: rekening disimpan sekali, tetap bisa diedit. Migrasi `2026_12_10_130000` (3 kolom di `users`), `User::hasPayoutAccount()`, aturan `required_with` (semua atau tidak sama sekali) di `ProfileUpdateRequest`, fieldset "Rekening pencairan saldo" di form profil seller, `BalanceController@requestPayout` memakai rekening tersimpan (isian dikirim diabaikan) atau, bila belum ada, mewajibkan dan menyimpan isian pertama. Halaman saldo menampilkan ringkasan rekening + tautan ubah. Tes `SellerPayoutAccountTest` (6, RED lalu GREEN). 359/359 hijau. Migrasi sudah dijalankan di DB dev.
+
+Keputusan lain dari user (belum dikerjakan): I-36 = export **PDF saja**; I-25 = pesanan boleh dibatalkan sebelum dibayar, setelah dibayar tidak boleh; Q-02 = login hanya dengan email.
+
+---
+
+## 2026-12-10 — I-24 selesai, halaman admin jejak pembayaran, I-44 diterima
+
+- **I-24:** tabel `payment_events` (migrasi `2026_12_10_120000`), model `PaymentEvent`, `PaymentService::audit()` untuk sumber `notification`, `status_check`, `simulation`; hasil `processed`/`amount_mismatch`/`rejected_signature`/`unknown_order`; payload hanya disimpan bila tanda tangan sah; kegagalan audit tidak pernah memblokir pembayaran (savepoint + try/catch). 3 tes di `PaymentTest`.
+- **Halaman admin** `/admin/jejak-pembayaran` (menu "Jejak bayar"): read-only, filter hasil, paginasi 30. 2 tes di `AdminPaymentEventsTest`. 353/353 hijau.
+- **Insiden:** halaman galat "relation payment_events does not exist" karena migrasi masih Pending di DB `bd`; `php artisan migrate` dijalankan, tabel ada.
+- **I-44** diterima apa adanya (fallback PNG hanya untuk browser tanpa WebP).
+
+---
+
 ## 2026-12-10 — Fase 9 ditutup
 
 QA manual `phase-9-qa.md` dinyatakan berhasil oleh user; `phase/README.md` dan `phase-9-street-poster.md` ditandai ✅. Backlog tersisa di `issue.md` bersifat keputusan produk atau perbaikan opsional (I-24, I-25/26, I-27, I-36, I-44, I-48), bukan bug aktif.

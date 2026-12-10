@@ -187,6 +187,8 @@ return [
         'how_3_body' => 'Toko memproses dan mengirim pesananmu dengan nomor resi yang bisa kamu lihat di akunmu.',
         'how_4_title' => 'Terima dan konfirmasi',
         'how_4_body' => 'Setelah barang sampai, konfirmasi pesanan dan beri ulasan. Dana baru diteruskan ke toko setelah pesanan selesai.',
+        'return_title' => 'Retur dan tukar ukuran',
+        'return_body' => 'Retur hanya diterima bila barang yang datang tidak sesuai dengan katalog, misalnya model, warna, atau ukuran berbeda dari yang kamu pesan. Jika kamu salah memilih ukuran (misalnya memesan ukuran 40 dan ternyata tidak muat), pesanan tidak bisa diretur karena barangnya sudah sesuai pesanan. Cek size chart sebelum membeli, dan hubungi toko lewat WhatsApp bila barang tidak sesuai.',
         'store_title' => 'Buka toko di KLASO',
         'store_body' => 'Punya brand atau toko sneakers dan hoodie? Akun toko dibuat oleh admin setelah kami meninjau tokomu.',
         'store_point_1' => 'Tanpa biaya pasang produk: komisi hanya dipotong dari penjualan yang selesai.',

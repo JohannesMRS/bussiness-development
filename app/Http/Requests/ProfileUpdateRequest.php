@@ -45,6 +45,10 @@ class ProfileUpdateRequest extends FormRequest
             // Shipping origin: chosen from the area search, so id and label always arrive together.
             'origin_destination_id' => ['nullable', 'integer', 'min:1', 'required_with:origin_label'],
             'origin_label' => ['nullable', 'string', 'max:255', 'required_with:origin_destination_id'],
+            // Default payout account: all three together or none.
+            'payout_bank_name' => ['nullable', 'string', 'max:100', 'required_with:payout_account_name,payout_account_number'],
+            'payout_account_name' => ['nullable', 'string', 'max:150', 'required_with:payout_bank_name,payout_account_number'],
+            'payout_account_number' => ['nullable', 'string', 'regex:/^[0-9 -]{5,50}$/', 'required_with:payout_bank_name,payout_account_name'],
         ] : []);
     }
 }

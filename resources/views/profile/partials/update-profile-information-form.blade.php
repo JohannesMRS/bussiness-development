@@ -51,6 +51,25 @@
                 <textarea id="bussiness_description" name="bussiness_description" rows="4" required class="form-control">{{ old('bussiness_description', $user->bussiness_description) }}</textarea>
                 <x-input-error :messages="$errors->get('bussiness_description')" />
             </div>
+            <fieldset class="grid gap-5 sm:col-span-2 sm:grid-cols-3">
+                <legend class="mb-1 text-sm font-semibold text-foreground">Rekening pencairan saldo</legend>
+                <p class="text-xs text-muted-foreground sm:col-span-3">Dipakai otomatis saat Anda mengajukan pencairan. Isi ketiganya atau kosongkan semuanya; pengajuan lama tidak berubah.</p>
+                <div>
+                    <x-input-label for="payout_bank_name" value="Bank / e-wallet" />
+                    <x-text-input id="payout_bank_name" name="payout_bank_name" :value="old('payout_bank_name', $user->payout_bank_name)" maxlength="100" placeholder="BCA, BRI, Mandiri, DANA, ..." />
+                    <x-input-error :messages="$errors->get('payout_bank_name')" />
+                </div>
+                <div>
+                    <x-input-label for="payout_account_name" value="Nama pemilik rekening" />
+                    <x-text-input id="payout_account_name" name="payout_account_name" :value="old('payout_account_name', $user->payout_account_name)" maxlength="150" />
+                    <x-input-error :messages="$errors->get('payout_account_name')" />
+                </div>
+                <div>
+                    <x-input-label for="payout_account_number" value="Nomor rekening" />
+                    <x-text-input id="payout_account_number" name="payout_account_number" :value="old('payout_account_number', $user->payout_account_number)" maxlength="50" inputmode="numeric" />
+                    <x-input-error :messages="$errors->get('payout_account_number')" />
+                </div>
+            </fieldset>
         @endif
 
         <div class="flex flex-wrap items-center gap-4 border-t border-border pt-5 sm:col-span-2">

@@ -27,6 +27,7 @@
                     </ul>
                 </section>
             @endif
+            <p><a data-report-pdf href="{{ route('seller.report.pdf') }}" class="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Unduh laporan penjualan (PDF)</a></p>
             @include('partials.sales-daily', ['daily' => $report['daily'], 'topProducts' => $report['top_products']])
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">

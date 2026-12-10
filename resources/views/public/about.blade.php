@@ -25,6 +25,10 @@
                 </li>
             @endforeach
         </ol>
+        <div class="mt-10 max-w-3xl border-s-4 border-foreground ps-5">
+            <h3 class="font-sans text-lg font-semibold text-foreground">{{ __('public.about.return_title') }}</h3>
+            <p class="mt-2 leading-7 text-muted-foreground">{{ __('public.about.return_body') }}</p>
+        </div>
     </section>
 
     <section id="buka-toko" class="page-container scroll-mt-24 pt-20 sm:pt-28" aria-labelledby="store-title">

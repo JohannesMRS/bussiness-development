@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentEventController as AdminPaymentEventController;
 use App\Http\Controllers\Admin\PayoutController as AdminPayoutController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\SellerController;
 use App\Http\Controllers\Admin\SettingController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Seller\BalanceController;
 use App\Http\Controllers\Seller\DashboardController as SellerDashboardController;
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
+use App\Http\Controllers\Seller\ReportController as SellerReportController;
 use App\Http\Controllers\SellerDirectoryController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
@@ -88,6 +90,7 @@ require __DIR__.'/auth.php';
 
 Route::middleware(['auth', 'role:admin', SetLocale::class.':id'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/index', [AdminDashboardController::class, 'index'])->name('index');
+    Route::get('laporan.pdf', [AdminReportController::class, 'pdf'])->middleware('throttle:10,1')->name('report.pdf');
     Route::resource('product', AdminProductController::class);
     Route::post('product/{product}/approve', [AdminProductController::class, 'approve'])->name('product.approve');
     Route::post('product/{product}/reject', [AdminProductController::class, 'reject'])->name('product.reject');
@@ -122,6 +125,7 @@ Route::middleware(['auth', 'role:admin', SetLocale::class.':id'])->prefix('admin
 
 Route::middleware(['auth', 'role:seller', SetLocale::class.':id'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/index', [SellerDashboardController::class, 'index'])->name('index');
+    Route::get('laporan.pdf', [SellerReportController::class, 'pdf'])->middleware('throttle:10,1')->name('report.pdf');
     Route::resource('product', SellerProductController::class);
 
     Route::get('pesanan', [SellerOrderController::class, 'index'])->name('orders.index');

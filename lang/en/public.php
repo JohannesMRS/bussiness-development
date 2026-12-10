@@ -187,6 +187,8 @@ return [
         'how_3_body' => 'The store packs and ships your order with a tracking number you can see in your account.',
         'how_4_title' => 'Receive and confirm',
         'how_4_body' => 'Once it arrives, confirm the order and leave a review. The store is paid only after your order is complete.',
+        'return_title' => 'Returns and exchanges',
+        'return_body' => 'Returns are accepted only when the item that arrives does not match the catalogue, for example a different model, colour or size than you ordered. If you chose the wrong size (say you ordered a 40 and it does not fit), the order cannot be returned because the item matches what you ordered. Check the size chart before buying, and contact the store on WhatsApp if the item is not as described.',
         'store_title' => 'Open a store on KLASO',
         'store_body' => 'Run a sneaker or hoodie brand or store? Store accounts are created by an admin after we review your store.',
         'store_point_1' => 'No listing fee: commission is taken only from completed sales.',

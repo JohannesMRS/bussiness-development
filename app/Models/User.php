@@ -35,6 +35,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'avatar_url',
         'origin_destination_id',
         'origin_label',
+        'payout_bank_name',
+        'payout_account_name',
+        'payout_account_number',
     ];
 
     protected function casts(): array
@@ -169,5 +172,11 @@ class User extends Authenticatable implements MustVerifyEmail
         $message = sprintf('Halo, saya ingin mengetahui informasi tentang %s.', $this->bussiness_name ?? $this->name);
 
         return 'https://wa.me/'.$number.'?text='.rawurlencode($message);
+    }
+
+    /** Whether the seller has a default payout account (all three parts are always saved together). */
+    public function hasPayoutAccount(): bool
+    {
+        return $this->payout_bank_name !== null && $this->payout_account_name !== null && $this->payout_account_number !== null;
     }
 }

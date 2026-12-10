@@ -14,9 +14,18 @@
             <form method="POST" action="{{ route('seller.balance.payout') }}" class="grid gap-3 sm:grid-cols-2">
                 @csrf
                 <div><x-input-label for="amount" value="Jumlah (min. Rp {{ number_format($minimum, 0, ',', '.') }})" /><x-text-input id="amount" name="amount" type="number" min="{{ $minimum }}" max="{{ max($available, $minimum) }}" :value="old('amount', $available >= $minimum ? $available : null)" required /><x-input-error :messages="$errors->get('amount')" /></div>
-                <div><x-input-label for="bank_name" value="Bank / e-wallet" /><x-text-input id="bank_name" name="bank_name" :value="old('bank_name', $lastPayout?->bank_name)" required maxlength="100" placeholder="BCA, BRI, Mandiri, DANA, ..." /><x-input-error :messages="$errors->get('bank_name')" /></div>
-                <div><x-input-label for="account_name" value="Nama pemilik rekening" /><x-text-input id="account_name" name="account_name" :value="old('account_name', $lastPayout?->account_name)" required maxlength="150" /><x-input-error :messages="$errors->get('account_name')" /></div>
-                <div><x-input-label for="account_number" value="Nomor rekening" /><x-text-input id="account_number" name="account_number" :value="old('account_number', $lastPayout?->account_number)" required maxlength="50" inputmode="numeric" /><x-input-error :messages="$errors->get('account_number')" /></div>
+                @if (auth()->user()->hasPayoutAccount())
+                    <div class="sm:col-span-2 rounded-md border border-border bg-muted/40 p-3">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Rekening pencairan</p>
+                        <p class="mt-1 text-foreground">{{ auth()->user()->payout_bank_name }} · {{ auth()->user()->payout_account_number }} · a.n. {{ auth()->user()->payout_account_name }}</p>
+                        <a href="{{ route('profile.edit') }}" class="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Ubah rekening di profil</a>
+                    </div>
+                @else
+                <div><x-input-label for="bank_name" value="Bank / e-wallet" /><x-text-input id="bank_name" name="bank_name" :value="old('bank_name')" required maxlength="100" placeholder="BCA, BRI, Mandiri, DANA, ..." /><x-input-error :messages="$errors->get('bank_name')" /></div>
+                <div><x-input-label for="account_name" value="Nama pemilik rekening" /><x-text-input id="account_name" name="account_name" :value="old('account_name')" required maxlength="150" /><x-input-error :messages="$errors->get('account_name')" /></div>
+                <div><x-input-label for="account_number" value="Nomor rekening" /><x-text-input id="account_number" name="account_number" :value="old('account_number')" required maxlength="50" inputmode="numeric" /><x-input-error :messages="$errors->get('account_number')" /></div>
+                    <p class="sm:col-span-2 text-xs text-muted-foreground">Rekening ini disimpan sebagai rekening pencairan dan bisa diubah di profil.</p>
+                @endif
                 <div class="sm:col-span-2"><x-primary-button :disabled="$available < $minimum">Ajukan pencairan</x-primary-button></div>
             </form>
         </section>

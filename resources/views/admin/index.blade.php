@@ -20,6 +20,7 @@
                 @endforeach
             </div>
         </section>
+        <p><a data-report-pdf href="{{ route('admin.report.pdf') }}" class="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Unduh laporan penjualan (PDF)</a></p>
         @include('partials.sales-daily', ['daily' => $report['daily'], 'topProducts' => $report['top_products']])
 
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-5">
