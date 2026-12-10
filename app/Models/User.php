@@ -22,6 +22,12 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public const ROLE_CUSTOMER = 'customer';
 
+    public const SELLER_PENDING = 'pending';
+
+    public const SELLER_APPROVED = 'approved';
+
+    public const SELLER_REJECTED = 'rejected';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -46,6 +52,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'seller_reviewed_at' => 'datetime',
         ];
     }
 
@@ -75,7 +82,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return match ($this->role) {
             self::ROLE_ADMIN => 'admin.index',
-            self::ROLE_SELLER => 'seller.index',
+            self::ROLE_SELLER => $this->seller_status === self::SELLER_APPROVED ? 'seller.index' : 'seller.pending',
             default => 'home',
         };
     }
@@ -178,5 +185,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasPayoutAccount(): bool
     {
         return $this->payout_bank_name !== null && $this->payout_account_name !== null && $this->payout_account_number !== null;
+    }
+
+    /** A seller whose application an admin has approved (only these may use the seller dashboard). */
+    public function isApprovedSeller(): bool
+    {
+        return $this->role === self::ROLE_SELLER && $this->seller_status === self::SELLER_APPROVED;
     }
 }

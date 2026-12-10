@@ -5,6 +5,12 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Fase 10A: pendaftaran seller + persetujuan admin
+
+Revisi user #2 dan #4. `/register` kini punya pilihan akun "Daftar" / "Daftar sebagai seller" (`/register/seller`, akun seller hanya lewat sini; `role` yang dikirim ke `/register` diabaikan). Alur seller: daftar → verifikasi email → menunggu persetujuan admin (`/seller/menunggu`) → dashboard. `RoleMiddleware` menahan seller yang belum verifikasi atau belum disetujui. Admin menyetujui/menolak (alasan wajib) dari bagian "Menunggu persetujuan" di Manajemen seller; seller diberi tahu lewat email (`SellerApplicationDecided`). Seller buatan admin langsung `approved`; seller lama di-backfill `approved`. Kolom baru: `seller_status`, `seller_reviewed_at`, `seller_rejection_reason`. Tes `SellerOnboardingTest` (13), suite 379/379, Pint bersih, build OK. Berikutnya: Fase 10B (panel admin Filament) dan 10C (panel seller Filament).
+
+---
+
 ## 2026-12-10 — Daftar periksa rilis
 
 `docs/deploy.md` baru (env production, Midtrans/RajaOngkir, email, antrean, penjadwal, build). `.env.example`: `APP_NAME=KLASO` dan `RAJAONGKIR_BASE_URL` ditambahkan.

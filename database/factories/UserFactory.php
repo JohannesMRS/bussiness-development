@@ -47,9 +47,24 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => User::ROLE_SELLER,
+            'seller_status' => User::SELLER_APPROVED,
             'whatsapp_number' => '6281234567890',
             'bussiness_name' => fake()->company(),
             'bussiness_description' => fake()->sentence(),
+        ]);
+    }
+
+    public function pendingSeller(): static
+    {
+        return $this->state(fn (array $attributes) => ['seller_status' => User::SELLER_PENDING]);
+    }
+
+    public function rejectedSeller(string $reason = 'Data belum memenuhi syarat.'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'seller_status' => User::SELLER_REJECTED,
+            'seller_reviewed_at' => now(),
+            'seller_rejection_reason' => $reason,
         ]);
     }
 

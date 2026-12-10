@@ -16,6 +16,7 @@ Status: ⬜ belum · 🟡 berjalan · ✅ selesai
 | 7 | Redesign (arah awal, digantikan fase 9) | ✅ (cek visual user: I-38) | [phase-7-redesign.md](phase-7-redesign.md) |
 | 8 | Dashboard | ✅ | [phase-8-dashboard.md](phase-8-dashboard.md) |
 | 9 | Eksplorasi "Street Poster" | ✅ (QA manual user: berhasil 2026-12-10) | [phase-9-street-poster.md](phase-9-street-poster.md) |
+| 10 | Onboarding seller (10A ✅), panel Filament admin (10B) & seller (10C) | 10A ✅ 2026-12-10 | [phase-10-onboarding-filament.md](phase-10-onboarding-filament.md) |
 
 ## Urutan kerja saat ini: logika dulu
 Rencana rinci: [logic-plan.md](logic-plan.md). Fase 7 (redesign URBANRA) dikerjakan setelah L1–L7 selesai.

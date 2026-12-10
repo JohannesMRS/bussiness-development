@@ -42,7 +42,7 @@
                 <div data-auth-banner aria-hidden="true" class="relative -mx-4 mt-6 overflow-hidden bg-lime text-asphalt sm:-mx-10 lg:hidden">
                     <p class="font-display px-4 py-3 text-[clamp(4rem,24vw,7rem)] sm:px-10">@yield('stage_word', __('public.brand.name'))</p>
                 </div>
-                <main id="main" class="auth-form mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+                <main id="main" class="auth-form mx-auto flex w-full @yield('auth_width', 'max-w-md') flex-1 flex-col justify-center py-10">
                     {{ $slot }}
                 </main>
                 <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center gap-2 self-start text-sm text-muted-foreground hover:text-foreground">
@@ -51,7 +51,7 @@
                 </a>
             </div>
             {{-- Poster stage, desktop only and purely decorative: giant word, outline echo, Warm White block, model on an Asphalt strip. --}}
-            <aside data-auth-stage aria-hidden="true" class="relative isolate hidden overflow-hidden bg-lime text-asphalt lg:block">
+            <aside data-auth-stage aria-hidden="true" class="relative isolate hidden overflow-hidden bg-lime text-asphalt lg:sticky lg:top-0 lg:block lg:h-dvh lg:self-start">
                 <p class="font-display absolute -start-[1vw] top-8 z-0 whitespace-nowrap text-[clamp(7rem,15vw,15rem)]">@yield('stage_word', __('public.brand.name'))</p>
                 <span class="font-display text-outline absolute -end-[2vw] bottom-[22%] z-0 whitespace-nowrap text-[clamp(5rem,11vw,10rem)]">{{ __('public.brand.name') }}</span>
                 <div data-auth-block class="absolute bottom-0 start-[28%] top-[36%] z-[5] w-[36%] bg-warm-white"></div>

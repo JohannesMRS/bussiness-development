@@ -4,6 +4,8 @@
 <x-guest-layout>
     <x-auth-heading :title="__('shop.auth.register_title')" :lead="__('shop.auth.register_lead')" />
 
+    <x-account-type-switch current="buyer" />
+
     <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5">
         @csrf
         <div>

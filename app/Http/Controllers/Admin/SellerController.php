@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSellerRequest;
 use App\Http\Requests\UpdateSellerRequest;
 use App\Models\User;
+use App\Notifications\SellerApplicationDecided;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -15,9 +16,10 @@ class SellerController extends Controller
 {
     public function index(): View
     {
-        $sellers = User::sellers()->orderBy('name')->paginate(15);
+        $pending = User::sellers()->where('seller_status', User::SELLER_PENDING)->orderBy('created_at')->get();
+        $sellers = User::sellers()->where('seller_status', '!=', User::SELLER_PENDING)->orderBy('name')->paginate(15);
 
-        return view('admin.seller.index', compact('sellers'));
+        return view('admin.seller.index', compact('pending', 'sellers'));
     }
 
     public function create(): View
@@ -31,6 +33,8 @@ class SellerController extends Controller
         $seller = new User(collect($validated)->except('password')->all());
         $seller->password = $validated['password'];
         $seller->role = User::ROLE_SELLER;
+        $seller->seller_status = User::SELLER_APPROVED;
+        $seller->seller_reviewed_at = now();
         $seller->is_active = true;
         $seller->email_verified_at = now();
         $seller->save();
@@ -54,6 +58,33 @@ class SellerController extends Controller
         $seller->save();
 
         return redirect()->route('admin.seller.index')->with('success', 'Data seller berhasil diperbarui.');
+    }
+
+    public function approve(User $seller): RedirectResponse
+    {
+        $this->ensureSeller($seller);
+        $seller->forceFill([
+            'seller_status' => User::SELLER_APPROVED,
+            'seller_reviewed_at' => now(),
+            'seller_rejection_reason' => null,
+        ])->save();
+        $seller->notify(new SellerApplicationDecided(approved: true));
+
+        return back()->with('success', 'Seller disetujui. Pemberitahuan dikirim ke emailnya.');
+    }
+
+    public function reject(Request $request, User $seller): RedirectResponse
+    {
+        $this->ensureSeller($seller);
+        $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+        $seller->forceFill([
+            'seller_status' => User::SELLER_REJECTED,
+            'seller_reviewed_at' => now(),
+            'seller_rejection_reason' => $validated['reason'],
+        ])->save();
+        $seller->notify(new SellerApplicationDecided(approved: false, reason: $validated['reason']));
+
+        return back()->with('success', 'Pendaftaran seller ditolak. Alasan dikirim ke emailnya.');
     }
 
     public function toggleActive(User $seller): RedirectResponse

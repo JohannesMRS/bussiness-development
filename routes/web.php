@@ -24,6 +24,7 @@ use App\Http\Controllers\DestinationSearchController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentNotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Seller\ApplicationStatusController;
 use App\Http\Controllers\Seller\BalanceController;
 use App\Http\Controllers\Seller\DashboardController as SellerDashboardController;
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
@@ -86,6 +87,8 @@ Route::middleware(['auth', SetLocale::class.':staff'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::middleware(['auth', SetLocale::class])->get('/seller/menunggu', ApplicationStatusController::class)->name('seller.pending');
+
 require __DIR__.'/auth.php';
 
 Route::middleware(['auth', 'role:admin', SetLocale::class.':id'])->prefix('admin')->name('admin.')->group(function () {
@@ -120,6 +123,8 @@ Route::middleware(['auth', 'role:admin', SetLocale::class.':id'])->prefix('admin
     Route::put('pengaturan', [SettingController::class, 'update'])->name('settings.update');
 
     Route::patch('seller/{seller}/active', [SellerController::class, 'toggleActive'])->name('seller.active');
+    Route::patch('seller/{seller}/setujui', [SellerController::class, 'approve'])->name('seller.approve');
+    Route::patch('seller/{seller}/tolak', [SellerController::class, 'reject'])->name('seller.reject');
     Route::put('seller/{seller}/password', [SellerController::class, 'resetPassword'])->name('seller.password');
 });
 
