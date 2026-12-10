@@ -5,6 +5,12 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Daftar periksa rilis
+
+`docs/deploy.md` baru (env production, Midtrans/RajaOngkir, email, antrean, penjadwal, build). `.env.example`: `APP_NAME=KLASO` dan `RAJAONGKIR_BASE_URL` ditambahkan.
+
+---
+
 ## 2026-12-10 — Pembaruan keamanan dependensi
 
 `composer update laravel/framework nesbot/carbon "symfony/*" --with-all-dependencies`: laravel/framework 13.34.0 → 13.46.0, nesbot/carbon 3.14.1 → 3.15.2, symfony/* 8.1.x → 8.2.0 (plus guzzle, league/*, dll. sebagai turunan; `symfony/polyfill-uuid` dihapus). `composer audit`: dari 34 advisori menjadi **0**. Suite 366/366 hijau dan `npm run build` OK setelah pembaruan. Tidak ada perubahan kode aplikasi. Catatan: `pint --test` seluruh proyek masih menandai 3 berkas lama di luar pekerjaan ini (`HomeController`, `ProductController`, `Models/Voucher`); tidak disentuh.
