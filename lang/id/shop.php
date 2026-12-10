@@ -116,6 +116,11 @@ return [
         'verify_lead' => 'Kami sudah mengirim tautan verifikasi ke emailmu. Klik tautan itu sebelum checkout. Belum menerima email? Kirim ulang di bawah.',
         'verify_sent' => 'Tautan verifikasi baru sudah dikirim ke emailmu.',
         'verify_resend' => 'Kirim ulang email verifikasi',
+        'verify_sent_to' => 'Tautan verifikasi dikirim ke:',
+        'verify_not_you' => 'Bukan email kamu?',
+        'verify_new_email' => 'Email yang benar',
+        'verify_change_submit' => 'Ganti email & kirim ulang',
+        'verify_email_changed' => 'Email sudah diganti. Tautan verifikasi baru dikirim ke alamat itu.',
         'logout' => 'Keluar',
     ],
     'profile_form' => [

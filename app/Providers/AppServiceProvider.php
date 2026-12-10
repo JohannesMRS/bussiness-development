@@ -8,6 +8,8 @@ use App\Services\Shipping\FlatShippingRateProvider;
 use App\Services\Shipping\RajaOngkirShippingRateProvider;
 use App\Services\Shipping\ShippingRateProvider;
 use App\View\Composers\StorefrontComposer;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -44,5 +46,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('layouts.public', StorefrontComposer::class);
+
+        // Branded Indonesian copy instead of Laravel's generic English template (which also pulls in a remote logo).
+        VerifyEmail::toMailUsing(fn (object $notifiable, string $url): MailMessage => (new MailMessage)
+            ->subject('Verifikasi email akun '.config('app.name').' kamu')
+            ->greeting('Halo '.$notifiable->name.',')
+            ->line('Terima kasih sudah mendaftar di '.config('app.name').'. Klik tombol di bawah untuk memastikan email ini milikmu.')
+            ->action('Verifikasi email', $url)
+            ->line('Tautan ini berlaku selama '.config('auth.verification.expire', 60).' menit.')
+            ->line('Kalau kamu tidak merasa mendaftar, abaikan saja email ini.')
+            ->salutation('Salam, Tim '.config('app.name')));
     }
 }
