@@ -5,8 +5,8 @@ namespace App\Models;
 use App\Enums\PaymentStatus;
 use App\Enums\VoucherType;
 use Database\Factories\VoucherFactory;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 

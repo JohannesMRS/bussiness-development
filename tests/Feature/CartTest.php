@@ -124,4 +124,15 @@ class CartTest extends TestCase
         $this->assertDatabaseCount('carts', 0);
         $this->assertDatabaseCount('cart_items', 0);
     }
+
+    public function test_a_cart_created_for_a_user_is_visible_on_the_same_user_object(): void
+    {
+        $user = User::factory()->customer()->create();
+        $service = app(CartService::class);
+
+        $this->assertNull($service->current($user)); // loads the (empty) relation first
+        $cart = $service->currentOrCreate($user);
+
+        $this->assertTrue($service->current($user)->is($cart));
+    }
 }

@@ -43,7 +43,11 @@ class CartService
         }
 
         if ($user !== null) {
-            return $user->cart()->create();
+            $cart = $user->cart()->create();
+            // Keep the already-loaded relation in step so later current()/count() calls on this User see the new cart.
+            $user->setRelation('cart', $cart);
+
+            return $cart;
         }
 
         $token = Str::random(40);

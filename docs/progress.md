@@ -5,6 +5,18 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Pembaruan keamanan dependensi
+
+`composer update laravel/framework nesbot/carbon "symfony/*" --with-all-dependencies`: laravel/framework 13.34.0 → 13.46.0, nesbot/carbon 3.14.1 → 3.15.2, symfony/* 8.1.x → 8.2.0 (plus guzzle, league/*, dll. sebagai turunan; `symfony/polyfill-uuid` dihapus). `composer audit`: dari 34 advisori menjadi **0**. Suite 366/366 hijau dan `npm run build` OK setelah pembaruan. Tidak ada perubahan kode aplikasi. Catatan: `pint --test` seluruh proyek masih menandai 3 berkas lama di luar pekerjaan ini (`HomeController`, `ProductController`, `Models/Voucher`); tidak disentuh.
+
+---
+
+## 2026-12-10 — I-35 diperbaiki; I-38/I-43/I-49 ditutup
+
+`CartService::currentOrCreate()` memanggil `setRelation('cart', ...)` pada User; tes baru di `CartTest` (RED lalu GREEN). I-38, I-43, I-49 (cek visual) ditandai selesai karena user menyatakan QA manual berhasil. Suite hijau.
+
+---
+
 ## 2026-12-10 — Keputusan user: I-25, I-26, I-36, I-48, Q-02/03; export PDF dan kebijakan retur
 
 - **I-25/I-26/I-48/Q-02:** keputusan dicatat di `issue.md`, tanpa perubahan kode.
