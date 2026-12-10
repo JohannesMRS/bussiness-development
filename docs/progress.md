@@ -5,6 +5,18 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-10 — Admin tidak lagi membuat akun seller
+
+Seller hanya lewat "Daftar sebagai seller" (verifikasi email sendiri → ditinjau admin). Di panel admin: halaman dan tombol "Buat akun seller" dihapus (`SellerResource::canCreate()` false, `CreateSeller` dihapus, field kata sandi di form seller dihapus); admin tetap bisa menyetujui/menolak, mengubah data toko, menonaktifkan, dan reset kata sandi. Halaman Tentang kami: teks "akun toko dibuat oleh admin" diganti, tombol utama kini "Daftar sebagai seller", WhatsApp admin menjadi tautan "Ada pertanyaan? Hubungi admin". Suite 397/397, Pint bersih.
+
+---
+
+## 2026-12-10 — Verifikasi email seller: pengiriman, alamat tampil, ganti email
+
+Email verifikasi sebelumnya tidak terkirim karena `MAIL_MAILER=log` (email hanya ditulis ke `storage/logs/laravel.log`); `.env` lokal kini memakai SMTP Gmail. Halaman verifikasi menampilkan alamat tujuan dan form "Bukan email kamu?" (`PATCH verify-email/email`, `VerificationEmailController`): hanya akun belum terverifikasi, email divalidasi + unik, tautan baru langsung dikirim, throttle 6/menit. Email verifikasi diganti menjadi email KLASO berbahasa Indonesia tanpa gambar (`VerifyEmail::toMailUsing` di `AppServiceProvider`, template `resources/views/vendor/notifications|mail`). Tes baru: `VerificationEmailChangeTest` (4), `VerificationMailTest` (1). Catatan git: merge sebelumnya membawa `filament` ke `main`; kerja dilanjutkan di `main`. Suite 396/396, `npm run build` sukses.
+
+---
+
 ## 2026-12-10 — Fase 10C: panel seller Filament
 
 Dashboard seller pindah ke Filament di `/seller` dengan kulit KLASO. Resource Produk, Pesanan, Saldo & pencairan, Mutasi; widget saldo, statistik, grafik 30 hari, produk terlaris (tautan PDF), stok menipis. Seller belum verifikasi → halaman verifikasi email; belum disetujui/ditolak → `/seller/menunggu` (middleware `AuthenticateSeller`, bukan 403). Dashboard seller lama (4 controller, 2 form request, view `seller/*`, partial order-detail/product-form/product-inventory/sales-daily) dihapus. Notifikasi pesanan/pencairan dan navigasi menaut ke panel baru. Tes lama dialihkan ke Livewire Filament; `SalesChartTest` dihapus (grafik SVG lama tidak ada lagi). Suite 391/391, Pint bersih, `npm run build` sukses.

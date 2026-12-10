@@ -43,16 +43,15 @@
                         <li class="flex gap-3 leading-7 text-white/90"><x-icon name="check" class="mt-1 h-5 w-5 text-lime" />{{ __('public.about.store_point_'.$point) }}</li>
                     @endforeach
                 </ul>
-                <div class="mt-7">
+                <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <x-button :href="route('register.seller')" variant="inverse">{{ __('public.about.store_register') }}</x-button>
                     @if ($adminWhatsappUrl)
-                        <x-button :href="$adminWhatsappUrl" target="_blank" rel="noopener" variant="inverse">{{ __('public.about.contact_button') }}</x-button>
-                        @if ($isDemoContact)
-                            <p class="mt-3 text-sm text-white/80">{{ __('public.common.demo_warning') }}</p>
-                        @endif
-                    @else
-                        <p class="text-sm text-white/80">{{ __('public.about.contact_missing') }}</p>
+                        <a href="{{ $adminWhatsappUrl }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-semibold text-white underline underline-offset-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2 focus-visible:ring-offset-asphalt">{{ __('public.about.store_ask') }}</a>
                     @endif
                 </div>
+                @if ($adminWhatsappUrl && $isDemoContact)
+                    <p class="mt-3 text-sm text-white/80">{{ __('public.common.demo_warning') }}</p>
+                @endif
             </div>
         </div>
     </section>

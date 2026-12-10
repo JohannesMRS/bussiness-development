@@ -72,4 +72,12 @@ class StreetPosterPagesTest extends TestCase
         $this->assertMatchesRegularExpression('/<aside[^>]*data-auth-stage[^>]*class="[^"]*bg-lime/', $html);
         $this->assertStringContainsString('images/campaign/model-960', $html);
     }
+
+    public function test_about_page_invites_sellers_to_register_themselves(): void
+    {
+        $this->get(route('about'))->assertOk()
+            ->assertSee(route('register.seller'), false)
+            ->assertSee('Daftar sebagai seller')
+            ->assertDontSee('dibuat oleh admin');
+    }
 }

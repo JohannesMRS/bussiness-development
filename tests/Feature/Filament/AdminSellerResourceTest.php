@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Admin\Resources\Sellers\Pages\CreateSeller;
 use App\Filament\Admin\Resources\Sellers\Pages\ListSellers;
+use App\Filament\Admin\Resources\Sellers\SellerResource;
 use App\Models\User;
 use App\Notifications\SellerApplicationDecided;
 use Filament\Actions\Testing\TestAction;
@@ -73,18 +73,12 @@ class AdminSellerResourceTest extends TestCase
         $this->assertNull($seller->seller_rejection_reason);
     }
 
-    public function test_sellers_created_by_the_admin_are_approved_active_and_verified(): void
+    public function test_admin_cannot_create_seller_accounts_sellers_register_themselves(): void
     {
-        Livewire::test(CreateSeller::class)->fillForm([
-            'name' => 'Rani', 'email' => 'rani@example.test', 'password' => 'rahasia-banget-1', 'password_confirmation' => 'rahasia-banget-1',
-            'bussiness_name' => 'Rani Kicks', 'whatsapp_number' => '0812 3456 7890', 'bussiness_description' => 'Sneakers pilihan.',
-        ])->call('create')->assertHasNoFormErrors();
-
-        $seller = User::where('email', 'rani@example.test')->sole();
-        $this->assertTrue($seller->isApprovedSeller());
-        $this->assertTrue($seller->is_active && $seller->hasVerifiedEmail());
-        $this->assertSame('6281234567890', $seller->whatsapp_number);
-        $this->assertTrue(Hash::check('rahasia-banget-1', $seller->password));
+        $this->assertFalse(SellerResource::canCreate());
+        $this->assertArrayNotHasKey('create', SellerResource::getPages());
+        Livewire::test(ListSellers::class)->assertActionDoesNotExist('create')->assertDontSee('Buat akun seller');
+        $this->get('/admin/seller/create')->assertNotFound();
     }
 
     public function test_admin_resets_a_seller_password(): void

@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Resources\Sellers;
 
-use App\Filament\Admin\Resources\Sellers\Pages\CreateSeller;
 use App\Filament\Admin\Resources\Sellers\Pages\EditSeller;
 use App\Filament\Admin\Resources\Sellers\Pages\ListSellers;
 use App\Models\User;
@@ -58,18 +57,18 @@ class SellerResource extends Resource
         return 'Pendaftaran menunggu persetujuan';
     }
 
+    /** Sellers register themselves ("Daftar sebagai seller") and verify their own email; the admin only reviews them. */
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Section::make('Akun')->columns(2)->schema([
                 TextInput::make('name')->label('Nama')->required()->maxLength(255),
                 TextInput::make('email')->label('Email')->email()->required()->maxLength(255)->unique(ignoreRecord: true),
-                TextInput::make('password')->label('Kata sandi')->password()->revealable()
-                    ->required(fn (string $operation) => $operation === 'create')
-                    ->rule(Password::defaults())->confirmed()
-                    ->visibleOn('create')->dehydrated(fn (?string $state) => filled($state)),
-                TextInput::make('password_confirmation')->label('Ulangi kata sandi')->password()->revealable()
-                    ->required(fn (string $operation) => $operation === 'create')->visibleOn('create')->dehydrated(false),
             ]),
             Section::make('Toko')->columns(2)->schema([
                 TextInput::make('bussiness_name')->label('Nama toko')->required()->maxLength(255),
@@ -147,7 +146,6 @@ class SellerResource extends Resource
     {
         return [
             'index' => ListSellers::route('/'),
-            'create' => CreateSeller::route('/create'),
             'edit' => EditSeller::route('/{record}/edit'),
         ];
     }

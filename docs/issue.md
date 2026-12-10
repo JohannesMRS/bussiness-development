@@ -60,7 +60,9 @@ _(kosong. I-16 dan I-23 selesai 2026-12-10; sisa: cek visual user I-38/I-43/I-49
 - I-08 Seluruh copy bertema kampus diganti copy URBANRA (L2 sebagian, Fase 7 selesai).
 - I-33 Penjualan harian kini grafik batang SVG yang aksesibel (judul per batang, ringkasan `<desc>`, tabel di `<details>`) di dashboard seller & admin (Fase 7). Export dipindah ke I-36.
 - **I-53** Fase 10B: kulit KLASO untuk Filament (`public/css/klaso-panel.css`) perlu QA visual user di `/admin` dan `/seller` (Fase 10C) (sidebar Asphalt, item aktif Lime, mode terang/gelap, form produk, tabel). Selektor kelas `fi-*` ditulis dari dokumentasi Filament 5; bagian yang belum pas dirapikan setelah dilihat.
-- ~~**I-54**~~ ✅ Dashboard admin lama dicabut; panel Filament di `/admin`. Dashboard seller lama masih ada sampai Fase 10C selesai.
+- ~~**I-54**~~ ✅ Dashboard admin lama dicabut; panel Filament di `/admin`. Dashboard seller lama juga sudah dicabut (Fase 10C, panel di `/seller`).
+- ~~**I-55**~~ ✅ Email verifikasi tidak sampai: `.env` memakai `MAIL_MAILER=log`. Kini SMTP Gmail (lokal saja, `.env` tidak di-commit), `APP_URL=http://127.0.0.1:8000` agar tautan verifikasi memakai host sesi login.
+- **I-56** Email verifikasi masuk folder Spam penerima. Sudah dikurangi (email KLASO berbahasa Indonesia, tanpa gambar jarak jauh, `APP_NAME=KLASO`), tetapi Gmail pribadi sebagai pengirim tidak menjamin inbox. Untuk peluncuran: layanan transaksional (Resend/Brevo/Mailgun) + domain sendiri dengan SPF/DKIM.
 
 ## ❓ Menunggu keputusan user
 
