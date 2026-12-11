@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Railway (and most hosts) terminate HTTPS at a proxy: trust its X-Forwarded-* headers so URLs stay https://.
+        $middleware->trustProxies(at: '*');
+
         // Midtrans cannot send a CSRF token; the notification is verified by its signature instead.
         $middleware->validateCsrfTokens(except: ['payment/midtrans/notification']);
 

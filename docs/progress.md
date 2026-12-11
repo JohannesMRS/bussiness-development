@@ -5,6 +5,11 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-11 — Persiapan deploy Railway
+- `trustProxies(at: '*')` di `bootstrap/app.php` agar URL tetap https di belakang proxy Railway. Tes `TrustProxiesTest`. Suite hijau.
+- Panduan deploy: Postgres, variabel env, volume `/app/storage`, pre-deploy migrate, service worker & cron.
+
+
 ## 2026-12-11 — Hapus WhatsApp admin di halaman Tentang
 - Tautan "Ada pertanyaan? Hubungi admin" (wa.me) dan peringatan kontak demo dihapus; `config/bizdev.php`, `BIZDEV_ADMIN_WHATSAPP` di `.env.example`, kunci lang `store_ask`/`demo_warning` dihapus. Tes `test_about_page_has_no_admin_whatsapp_link`. Suite 427/427.
 
