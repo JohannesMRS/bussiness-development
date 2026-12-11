@@ -5,6 +5,11 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-11 — Railway live; symlink public/storage relatif
+- Deploy Railway berhasil (pre-deploy `php artisan migrate --force`, volume di `/app/storage/app`).
+- `public/storage` jadi symlink relatif `../storage/app/public` dan di-commit (dihapus dari .gitignore) agar foto upload tampil di host mana pun. Tes `PublicStorageLinkTest`.
+
+
 ## 2026-12-11 — Fix build Railway: ekstensi PHP
 - `composer.json` require `ext-gd`, `ext-intl`, `ext-zip` agar Railpack memasangnya (Filament butuh intl; gd untuk foto dummy). Suite hijau.
 
