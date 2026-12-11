@@ -5,6 +5,10 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-11 — Fix seeder: seller demo disetujui
+- `UserSeeder` menyetel `seller_status=approved` untuk seller demo (baru maupun yang sudah ada tanpa status); sebelumnya di DB baru (Railway) produk demo tersembunyi. Tes `DemoSeedVisibilityTest`. Suite hijau.
+
+
 ## 2026-12-11 — Placeholder gambar produk di public/
 - `public/images/products/placeholder.svg` (ikut git); `ProductImage::urlFor` memakai `asset()` untuk placeholder sehingga tampil walau volume upload kosong (Railway). Tes `PlaceholderImageTest`. Suite 430/430.
 

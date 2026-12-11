@@ -62,6 +62,7 @@ class UserSeeder extends Seeder
 
             if ($user->exists) {
                 $this->repairDestinations($user, $origin);
+                $this->approveDemoSeller($user);
 
                 continue;
             }
@@ -77,6 +78,12 @@ class UserSeeder extends Seeder
             $user->role = $role;
             $user->is_active = true;
             $user->email_verified_at = now();
+
+            if ($role === User::ROLE_SELLER) {
+                // Demo stores are approved from the start; without this their products stay hidden on a fresh database.
+                $user->seller_status = User::SELLER_APPROVED;
+                $user->seller_reviewed_at = now();
+            }
 
             if ($origin !== null) {
                 [$user->origin_destination_id, $user->origin_label] = $this->destination($origin);
@@ -97,6 +104,14 @@ class UserSeeder extends Seeder
                 $address->is_default = true;
                 $address->save();
             }
+        }
+    }
+
+    /** A demo store seeded before seller approval existed has no status: approve it so its products are public. */
+    private function approveDemoSeller(User $user): void
+    {
+        if ($user->role === User::ROLE_SELLER && $user->seller_status === null) {
+            $user->forceFill(['seller_status' => User::SELLER_APPROVED, 'seller_reviewed_at' => now()])->save();
         }
     }
 
