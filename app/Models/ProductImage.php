@@ -43,8 +43,11 @@ class ProductImage extends Model
      */
     public static function urlFor(?string $path): string
     {
-        $exists = $path !== null && Storage::disk('public')->exists($path);
+        if ($path !== null && $path !== self::PLACEHOLDER_PATH && Storage::disk('public')->exists($path)) {
+            return url('/storage/'.$path);
+        }
 
-        return url('/storage/'.($exists ? $path : self::PLACEHOLDER_PATH));
+        // The placeholder lives in public/ (shipped with the code), not in the upload volume.
+        return asset(self::PLACEHOLDER_PATH);
     }
 }
