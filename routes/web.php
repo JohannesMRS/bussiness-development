@@ -9,6 +9,7 @@ use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\ReviewController;
+use App\Http\Controllers\Customer\StoreApplicationController;
 use App\Http\Controllers\Customer\WishlistController;
 use App\Http\Controllers\DestinationSearchController;
 use App\Http\Controllers\LocaleController;
@@ -63,6 +64,9 @@ Route::middleware([SetLocale::class, 'auth', 'verified', 'role:customer'])->pref
     Route::get('/alamat/{address}/ubah', [AddressController::class, 'edit'])->whereNumber('address')->name('account.addresses.edit');
     Route::put('/alamat/{address}', [AddressController::class, 'update'])->whereNumber('address')->name('account.addresses.update');
     Route::delete('/alamat/{address}', [AddressController::class, 'destroy'])->whereNumber('address')->name('account.addresses.destroy');
+
+    Route::get('/toko', [StoreApplicationController::class, 'show'])->name('account.store');
+    Route::post('/toko', [StoreApplicationController::class, 'apply'])->middleware('throttle:6,1')->name('account.store.apply');
 
     Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');

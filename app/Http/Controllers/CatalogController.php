@@ -8,7 +8,6 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
-use App\Models\Voucher;
 use App\Services\Catalog\BestSellers;
 use App\View\Composers\StorefrontComposer;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,7 +47,6 @@ class CatalogController extends Controller
             'maxDiscount' => (int) floor((float) ($stats->max_discount ?? 0)),
             'productCount' => (int) $stats->products,
             'storeCount' => (int) $stats->stores,
-            'promoVoucher' => Voucher::usableNow(),
         ]);
     }
 

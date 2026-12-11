@@ -14,6 +14,11 @@ class AuthenticateSeller extends Authenticate
     {
         $user = Filament::auth()->user();
 
+        // A customer who applied for a store follows the review in "Toko saya" until the admin approves it.
+        if ($user instanceof User && $user->role === User::ROLE_CUSTOMER && $user->hasStoreApplication() && ! $user->isApprovedSeller()) {
+            throw new HttpResponseException(redirect()->route('account.store'));
+        }
+
         if ($user instanceof User && $user->role === User::ROLE_SELLER) {
             if (! $user->hasVerifiedEmail()) {
                 throw new HttpResponseException(redirect()->route('verification.notice'));

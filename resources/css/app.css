@@ -160,7 +160,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
 	[data-carousel].is-ready [data-slide] {
-		transition: transform 700ms var(--ease-out);
+		transition: transform 500ms var(--ease-out);
 	}
 }
 

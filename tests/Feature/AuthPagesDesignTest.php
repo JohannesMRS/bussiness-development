@@ -22,8 +22,8 @@ class AuthPagesDesignTest extends TestCase
         $this->assertStringContainsString('bg-lime', $stage[0]);
         $this->assertStringContainsString('aria-hidden="true"', $stage[0]);
         $this->assertMatchesRegularExpression('/font-display[^>]*>\s*'.preg_quote(__('shop.auth.stage_login'), '/').'/', $stage[0]);
-        $this->assertStringContainsString('data-auth-block', $stage[0]);
-        $this->assertStringContainsString('images/campaign/model-960', $stage[0]);
+        $this->assertStringNotContainsString('data-auth-block', $stage[0]);
+        $this->assertStringContainsString('images/campaign/model2-548.png', $stage[0]);
         $this->assertGreaterThanOrEqual(1, substr_count($stage[0], 'text-outline'));
     }
 

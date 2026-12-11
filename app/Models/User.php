@@ -97,9 +97,17 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->role === self::ROLE_CUSTOMER ? 'account.orders.index' : $this->homeRoute();
     }
 
+    /** Store owners: seller accounts, plus customers who applied to open a store (they keep shopping with the same account). */
     public function scopeSellers(Builder $query): Builder
     {
-        return $query->where('role', self::ROLE_SELLER);
+        return $query->where(fn (Builder $q) => $q->where('role', self::ROLE_SELLER)
+            ->orWhere(fn (Builder $q) => $q->where('role', self::ROLE_CUSTOMER)->whereNotNull('seller_status')));
+    }
+
+    /** Approved store owners only (whatever their account role). */
+    public function scopeApprovedSellers(Builder $query): Builder
+    {
+        return $query->sellers()->where('seller_status', self::SELLER_APPROVED);
     }
 
     public function scopeActive(Builder $query): Builder
@@ -190,9 +198,21 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /** A seller whose application an admin has approved (only these may use the seller dashboard). */
+    /** A seller account, or a customer who has applied to open a store. */
+    public function hasStoreApplication(): bool
+    {
+        return $this->role === self::ROLE_SELLER || ($this->role === self::ROLE_CUSTOMER && $this->seller_status !== null);
+    }
+
+    /** A customer may apply once, and again after a rejection. */
+    public function canApplyForStore(): bool
+    {
+        return $this->role === self::ROLE_CUSTOMER && in_array($this->seller_status, [null, self::SELLER_REJECTED], true);
+    }
+
     public function isApprovedSeller(): bool
     {
-        return $this->role === self::ROLE_SELLER && $this->seller_status === self::SELLER_APPROVED;
+        return $this->hasStoreApplication() && $this->seller_status === self::SELLER_APPROVED;
     }
 
     /** Admins open the admin panel; only verified, approved and active sellers open the seller panel. */

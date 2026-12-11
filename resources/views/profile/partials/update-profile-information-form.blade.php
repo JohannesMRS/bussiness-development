@@ -24,7 +24,7 @@
             @endif
         </div>
 
-        @if ($user->role === 'seller')
+        @if ($user->hasStoreApplication())
             <div>
                 <x-input-label for="whatsapp_number" value="Nomor WhatsApp" />
                 <x-text-input id="whatsapp_number" name="whatsapp_number" :value="old('whatsapp_number', $user->whatsapp_number)" required placeholder="08... atau 62..." />

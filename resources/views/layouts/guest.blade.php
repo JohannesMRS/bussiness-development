@@ -50,14 +50,14 @@
                     {{ __('shop.auth.back_home') }}
                 </a>
             </div>
-            {{-- Poster stage, desktop only and purely decorative: giant word, outline echo, Warm White block, model on an Asphalt strip. --}}
+            {{-- Poster stage, desktop only and purely decorative: giant word, outline echo, model on an Asphalt strip. --}}
             <aside data-auth-stage aria-hidden="true" class="relative isolate hidden overflow-hidden bg-lime text-asphalt lg:sticky lg:top-0 lg:block lg:h-dvh lg:self-start">
                 <p class="font-display absolute -start-[1vw] top-8 z-0 whitespace-nowrap text-[clamp(7rem,15vw,15rem)]">@yield('stage_word', __('public.brand.name'))</p>
                 <span class="font-display text-outline absolute -end-[2vw] bottom-[22%] z-0 whitespace-nowrap text-[clamp(5rem,11vw,10rem)]">{{ __('public.brand.name') }}</span>
-                <div data-auth-block class="absolute bottom-0 start-[28%] top-[36%] z-[5] w-[36%] bg-warm-white"></div>
-                <picture class="absolute bottom-[4.5rem] start-[20%] top-[24%] z-10 w-[52%]">
-                    <source type="image/webp" srcset="{{ asset('images/campaign/model-640.webp') }} 640w, {{ asset('images/campaign/model-960.webp') }} 960w" sizes="30vw">
-                    <img src="{{ asset('images/campaign/model-960.png') }}" alt="" width="960" height="1553" loading="lazy" decoding="async" class="h-full w-full object-contain object-bottom">
+                {{-- model2: hooded cut-out (547×805 after trim); sits right of centre so the side copy on the left stays clear. --}}
+                <picture class="absolute bottom-[4.5rem] start-[34%] top-[22%] z-10 w-[50%]">
+                    <source type="image/webp" srcset="{{ asset('images/campaign/model2-360.webp') }} 360w, {{ asset('images/campaign/model2-547.webp') }} 547w" sizes="30vw">
+                    <img src="{{ asset('images/campaign/model2-548.png') }}" alt="" width="547" height="805" loading="lazy" decoding="async" class="h-full w-full object-contain object-bottom">
                 </picture>
                 <div class="absolute bottom-24 start-10 z-20 max-w-[15rem]">
                     <p class="text-base font-bold leading-6">{{ __('shop.auth.side_title') }}</p>

@@ -50,7 +50,7 @@ class StreetPosterSectionsTest extends TestCase
         $html = $this->home();
 
         $this->assertStringContainsString('data-door-block', $html);
-        $this->assertStringContainsString('data-interlude-block', $html);
+        $this->assertStringNotContainsString('data-interlude-block', $html);
     }
 
     public function test_open_a_store_invitation_is_a_lime_block_with_an_asphalt_button(): void
@@ -77,5 +77,34 @@ class StreetPosterSectionsTest extends TestCase
         ProductVariant::factory()->for($related)->create(['stock' => 2]);
 
         $this->get(route('products.show', $product))->assertOk()->assertSee('data-section-heading', false);
+    }
+
+    public function test_interlude_is_editorial_with_an_oversized_heading(): void
+    {
+        $html = $this->home();
+        preg_match('/<section data-interlude.*?<\/section>/s', $html, $section);
+
+        $this->assertStringContainsString('data-editorial-rule', $section[0]);
+        $this->assertStringContainsString('lg:grid-cols-12', $section[0]);
+        $this->assertMatchesRegularExpression('/id="campaign-title"[^>]*class="[^"]*font-display[^"]*text-\[clamp\(/', $section[0]);
+        $this->assertStringNotContainsString('data-voucher', $section[0]);
+    }
+
+    public function test_best_sellers_lead_with_one_large_pick_and_a_ruled_ranked_list(): void
+    {
+        foreach (range(1, 4) as $n) {
+            ProductVariant::factory()->for(Product::factory()->create(['title' => "Laris $n"]))->create();
+        }
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        preg_match('/<section[^>]*data-band="asphalt".*?<\/section>/s', $html, $band);
+
+        $this->assertStringContainsString('lg:grid-cols-12', $band[0]);
+        $this->assertSame(1, preg_match_all('/data-best-lead/', $band[0]));
+        // 01 sits beside its image like 02-04, so the lead image and the list start on the same line.
+        $this->assertMatchesRegularExpression('/data-best-lead[^>]*class="[^"]*grid-cols-\[auto_1fr\]/', $band[0]);
+        $this->assertMatchesRegularExpression('/<ol[^>]*class="[^"]*self-start/', $band[0]);
+        $this->assertSame(3, preg_match_all('/<li[^>]*data-best-rank/', $band[0]));
+        $this->assertMatchesRegularExpression('/data-best-rank.*?font-display[^"]*text-\[clamp\(/s', $band[0]);
+        $this->assertStringNotContainsString('data-product-collage', $band[0]);
     }
 }

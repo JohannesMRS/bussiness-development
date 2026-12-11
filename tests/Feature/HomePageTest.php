@@ -10,6 +10,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Models\User;
 use App\Models\Voucher;
 use App\Services\Catalog\BestSellers;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -79,12 +80,26 @@ class HomePageTest extends TestCase
         $this->assertGreaterThan(strpos($html, 'data-value-strip'), strpos($html, 'data-category-doors'));
     }
 
-    public function test_interlude_uses_the_group_photo_on_the_warm_floor(): void
+    public function test_interlude_is_a_collage_of_real_product_photos_not_a_model(): void
     {
-        $this->get(route('home'))->assertOk()
-            ->assertSee('data-interlude', false)
-            ->assertSee('images/campaign/casualmodel-1200.png', false)
-            ->assertSee('alt="'.e(__('public.home.interlude_alt')).'"', false);
+        $products = Product::factory()->count(4)->create();
+        $products->each(fn ($p) => ProductVariant::factory()->for($p)->create());
+
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        preg_match('/<section data-interlude.*?<\/section>/s', $html, $section);
+
+        $this->assertSame(3, substr_count($section[0], 'data-collage-item'));
+        $linked = $products->filter(fn ($p) => str_contains($section[0], 'href="'.route('products.show', $p).'"'));
+        $this->assertCount(3, $linked);
+        $this->assertStringNotContainsString('model2', $section[0]);
+    }
+
+    public function test_interlude_collage_is_omitted_without_products(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        preg_match('/<section data-interlude.*?<\/section>/s', $html, $section);
+
+        $this->assertStringNotContainsString('data-collage', $section[0]);
     }
 
     public function test_footer_closes_with_a_decorative_wordmark(): void
@@ -92,18 +107,15 @@ class HomePageTest extends TestCase
         $this->get(route('home'))->assertOk()->assertSee('data-footer-wordmark', false);
     }
 
-    public function test_hero_headline_uses_the_real_biggest_discount_or_the_new_collection_line(): void
+    public function test_hero_copy_invites_discovery_and_never_advertises_a_discount(): void
     {
-        $this->get(route('home'))->assertOk()->assertSee(__('public.home.title_new'))->assertDontSee(__('public.home.title_sale', ['percent' => 0]));
-
         ProductVariant::factory()->for(Product::factory()->create(['price' => 300000, 'compare_at_price' => 500000]))->create();
-        ProductVariant::factory()->for(Product::factory()->create(['price' => 90000, 'compare_at_price' => 100000]))->create();
-        Product::factory()->pending()->create(['price' => 10000, 'compare_at_price' => 100000]);
 
-        // 40% is the largest discount among public products; the pending product's 90% must not be advertised.
         $this->get(route('home'))->assertOk()
-            ->assertSee(__('public.home.title_sale', ['percent' => 40]))
-            ->assertDontSee('90%');
+            ->assertSee('Temukan sneakers dan hoodie dari berbagai brand lokal yang punya karakter tersendiri.')
+            ->assertSee('Jelajahi berbagai pilihan gaya, temukan produk favoritmu, dan belanja dari banyak toko dalam satu tempat.')
+            ->assertDontSee('Diskon hingga')
+            ->assertDontSee('Bayar sekali');
     }
 
     public function test_hero_proof_line_counts_public_products_and_stores_and_hides_when_empty(): void
@@ -132,22 +144,18 @@ class HomePageTest extends TestCase
         }
     }
 
-    public function test_promo_tile_shows_an_active_voucher_or_invites_guests_to_register(): void
+    public function test_interlude_invites_guests_to_register_and_members_to_the_stores_never_a_voucher(): void
     {
-        Voucher::factory()->create(['code' => 'LEWAT', 'ends_at' => now()->subDay()]);
-        Voucher::factory()->create(['code' => 'MATI', 'is_active' => false]);
+        Voucher::factory()->create(['code' => 'HEMAT20', 'type' => VoucherType::Fixed, 'value' => 20000]);
 
         $this->get(route('home'))->assertOk()
-            ->assertDontSee('LEWAT')->assertDontSee('MATI')
+            ->assertDontSee('HEMAT20')->assertDontSee(__('public.home.voucher_title'))
             ->assertSee(__('public.home.register_title'))
             ->assertSee('href="'.route('register').'"', false);
 
-        Voucher::factory()->create(['code' => 'HEMAT20', 'type' => VoucherType::Fixed, 'value' => 20000, 'min_spend' => 150000]);
-
-        $this->get(route('home'))->assertOk()
-            ->assertSee('HEMAT20')
-            ->assertSee(__('public.home.voucher_fixed', ['amount' => 'Rp 20.000']))
-            ->assertSee(__('public.home.voucher_min_spend', ['amount' => 'Rp 150.000']));
+        $this->actingAs(User::factory()->customer()->create())->get(route('home'))->assertOk()
+            ->assertSee(__('public.home.stores_title'))
+            ->assertSee('href="'.route('sellers.index').'"', false);
     }
 
     public function test_category_entry_without_products_uses_the_placeholder(): void

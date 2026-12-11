@@ -31,9 +31,10 @@ class StreetPosterPagesTest extends TestCase
     {
         Voucher::factory()->create(['code' => 'HEMAT20']);
 
+        // The homepage no longer advertises vouchers: no announcement bar and no voucher block.
         $this->get(route('home'))->assertOk()
             ->assertDontSee('data-announcement', false)
-            ->assertSee('HEMAT20');
+            ->assertDontSee('HEMAT20');
     }
 
     public function test_checkout_drops_the_announcement_bar_and_uses_a_simple_header(): void
@@ -70,7 +71,12 @@ class StreetPosterPagesTest extends TestCase
         $html = $this->get(route('login'))->assertOk()->getContent();
 
         $this->assertMatchesRegularExpression('/<aside[^>]*data-auth-stage[^>]*class="[^"]*bg-lime/', $html);
-        $this->assertStringContainsString('images/campaign/model-960', $html);
+        foreach ([route('login'), route('register'), route('register.seller')] as $url) {
+            $page = $this->get($url)->assertOk()->getContent();
+            $this->assertStringContainsString('images/campaign/model2-547.webp', $page);
+            $this->assertStringContainsString('images/campaign/model2-548.png', $page);
+            $this->assertStringNotContainsString('images/campaign/model-960', $page);
+        }
     }
 
     public function test_about_page_invites_sellers_to_register_themselves(): void

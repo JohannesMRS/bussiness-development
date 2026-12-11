@@ -15,6 +15,10 @@ class ApplicationStatusController extends Controller
     {
         $user = $request->user();
 
+        if ($user->role === User::ROLE_CUSTOMER && $user->hasStoreApplication()) {
+            return redirect()->route('account.store');
+        }
+
         abort_unless($user->role === User::ROLE_SELLER, 403);
 
         if (! $user->hasVerifiedEmail()) {

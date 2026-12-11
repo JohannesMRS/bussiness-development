@@ -78,16 +78,19 @@ class OrderStatusService
             return true;
         }
 
-        return match ($actor->role) {
-            User::ROLE_SELLER => $order->seller_id === $actor->id
-                && (($from === OrderStatus::Paid && $to === OrderStatus::Processing)
-                    || ($from === OrderStatus::Processing && $to === OrderStatus::Shipped)),
-            User::ROLE_CUSTOMER => $order->checkout()->value('user_id') === $actor->id
-                && $from === OrderStatus::Shipped && $to === OrderStatus::Completed,
+        if ($actor->role === User::ROLE_ADMIN) {
             // Unpaid orders are cancelled through their checkout, so the admin only cancels paid ones (refund by hand).
-            User::ROLE_ADMIN => $to === OrderStatus::Cancelled && in_array($from, [OrderStatus::Paid, OrderStatus::Processing], true),
-            default => false,
-        };
+            return $to === OrderStatus::Cancelled && in_array($from, [OrderStatus::Paid, OrderStatus::Processing], true);
+        }
+
+        // A customer who also runs a store acts as the seller on their store's orders and as the buyer on their own purchases.
+        $asSeller = $actor->isApprovedSeller() && $order->seller_id === $actor->id
+            && (($from === OrderStatus::Paid && $to === OrderStatus::Processing)
+                || ($from === OrderStatus::Processing && $to === OrderStatus::Shipped));
+        $asBuyer = $actor->role === User::ROLE_CUSTOMER && $order->checkout()->value('user_id') === $actor->id
+            && $from === OrderStatus::Shipped && $to === OrderStatus::Completed;
+
+        return $asSeller || $asBuyer;
     }
 
     /**

@@ -117,6 +117,21 @@ class SellerPanelTest extends TestCase
         $this->assertSame([OrderStatus::Shipped, 'JNE123'], [$order->status, $order->tracking_number]);
     }
 
+    public function test_the_order_page_shows_the_full_shipping_address_once(): void
+    {
+        $order = $this->order($this->seller, OrderStatus::Paid);
+        $order->checkout->forceFill(['shipping_address' => [
+            'label' => 'Rumah', 'recipient_name' => 'Rina Siregar', 'phone' => '6281234567890', 'destination_id' => 1,
+            'destination_label' => 'Medan Baru, Medan, Sumatera Utara', 'street' => 'Jl. Sei Batang Hari No. 5', 'postal_code' => '20155',
+        ]])->save();
+
+        $html = Livewire::test(ViewOrder::class, ['record' => $order->code])->html();
+
+        $this->assertStringContainsString('Rina Siregar · 6281234567890', $html);
+        $this->assertStringContainsString('Jl. Sei Batang Hari No. 5, Medan Baru, Medan, Sumatera Utara 20155', $html);
+        $this->assertSame(1, substr_count($html, 'Rina Siregar'));
+    }
+
     public function test_unpaid_orders_are_not_listed(): void
     {
         $unpaid = $this->order($this->seller, OrderStatus::PendingPayment);

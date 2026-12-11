@@ -48,6 +48,11 @@ class CartController extends Controller
             return back()->withErrors(['variant_id' => 'Varian ini sedang tidak tersedia.'])->withInput();
         }
 
+        // A customer who also runs a store cannot buy from it (it would pay commission to themselves).
+        if ($request->user() !== null && $variant->product()->value('user_id') === $request->user()->id) {
+            return back()->withErrors(['variant_id' => __('shop.store_apply.own_product')])->withInput();
+        }
+
         $this->carts->add($request->user(), $variant, (int) $validated['quantity']);
 
         return back()->with('status', 'Produk ditambahkan ke keranjang.');

@@ -139,7 +139,7 @@ class Product extends Model
     {
         return $query->approved()->whereHas('seller', function (Builder $sellerQuery): void {
             $sellerQuery
-                ->where('role', User::ROLE_SELLER)
+                ->approvedSellers()
                 ->where('is_active', true);
         });
     }

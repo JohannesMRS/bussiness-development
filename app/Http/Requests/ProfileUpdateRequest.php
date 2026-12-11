@@ -21,7 +21,7 @@ class ProfileUpdateRequest extends FormRequest
 
     public function rules(): array
     {
-        $isSeller = $this->user()?->role === User::ROLE_SELLER;
+        $isSeller = (bool) $this->user()?->hasStoreApplication();
 
         return [
             'name' => ['required', 'string', 'max:255'],

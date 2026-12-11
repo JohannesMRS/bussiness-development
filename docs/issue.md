@@ -63,6 +63,7 @@ _(kosong. I-16 dan I-23 selesai 2026-12-10; sisa: cek visual user I-38/I-43/I-49
 - ~~**I-54**~~ ✅ Dashboard admin lama dicabut; panel Filament di `/admin`. Dashboard seller lama juga sudah dicabut (Fase 10C, panel di `/seller`).
 - ~~**I-55**~~ ✅ Email verifikasi tidak sampai: `.env` memakai `MAIL_MAILER=log`. Kini SMTP Gmail (lokal saja, `.env` tidak di-commit), `APP_URL=http://127.0.0.1:8000` agar tautan verifikasi memakai host sesi login.
 - **I-56** Email verifikasi masuk folder Spam penerima. Sudah dikurangi (email KLASO berbahasa Indonesia, tanpa gambar jarak jauh, `APP_NAME=KLASO`), tetapi Gmail pribadi sebagai pengirim tidak menjamin inbox. Untuk peluncuran: layanan transaksional (Resend/Brevo/Mailgun) + domain sendiri dengan SPF/DKIM.
+- **I-57** Customer pemilik toko: menonaktifkan toko lewat toggle "Aktif" di admin juga mengubah `is_active` akun, sehingga customer itu tidak bisa login sama sekali (termasuk untuk belanja). Perlu diputuskan apakah status aktif toko dipisah dari status akun.
 
 ## ❓ Menunggu keputusan user
 
@@ -71,3 +72,7 @@ _(kosong. I-16 dan I-23 selesai 2026-12-10; sisa: cek visual user I-38/I-43/I-49
 - **Q-03** ✅ Keputusan user: retur hanya bila barang tidak sesuai katalog (model/warna/ukuran berbeda dari pesanan); salah memilih ukuran bukan alasan retur. Tertulis di halaman Tentang (ID/EN). Fitur retur di sistem belum dibuat.
 - **Q-04** Nama brand dan logo marketplace.
 - ~~**Q-05**~~ ✅ Bug baseline diperbaiki di L1.
+
+
+## I-58 — Carousel hero tanpa tombol jeda (WCAG 2.2.2)
+User memutuskan menghapus tombol jeda. Mitigasi: autoplay mati untuk reduced-motion, berhenti saat fokus keyboard/hover kontrol. Status: diterima sebagai keputusan desain.

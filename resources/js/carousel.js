@@ -1,9 +1,9 @@
 /*
  * Hero carousel (docs/design-system/motion.md "Hero carousel"): slides move sideways on a timer.
- * Rules: pause button always available, pauses on hover/focus/hidden tab, no autoplay under reduced motion,
+ * Rules: no pause button (user decision 2026-12-11); pauses on control hover/focus/hidden tab, no autoplay under reduced motion,
  * off-screen slides are inert, and without this script the first slide just shows.
  */
-const INTERVAL = 6000;
+const INTERVAL = 4500;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function init(root) {
@@ -14,11 +14,9 @@ function init(root) {
 	}
 
 	const controls = root.querySelector('[data-carousel-controls]');
-	const toggle = root.querySelector('[data-carousel-toggle]');
 	const count = root.querySelector('[data-carousel-count]');
 	let index = 0;
 	let timer = null;
-	let userPaused = false;
 	let hovering = false;
 
 	slides.forEach((slide, position) => {
@@ -29,7 +27,7 @@ function init(root) {
 	root.classList.add('is-ready');
 	controls?.removeAttribute('hidden');
 
-	const shouldPlay = () => !userPaused && !hovering && !document.hidden && !reduceMotion.matches;
+	const shouldPlay = () => !hovering && !document.hidden && !reduceMotion.matches;
 
 	const place = (slide, offset) => {
 		// Jump without animating, then let the next change animate from there.
@@ -73,29 +71,12 @@ function init(root) {
 		root.setAttribute('aria-live', timer ? 'off' : 'polite');
 	};
 
-	const renderToggle = () => {
-		if (!toggle) {
-			return;
-		}
-
-		toggle.hidden = reduceMotion.matches;
-		toggle.setAttribute('aria-pressed', String(userPaused));
-		toggle.setAttribute('aria-label', userPaused ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
-		toggle.querySelector('[data-icon-pause]')?.classList.toggle('hidden', userPaused);
-		toggle.querySelector('[data-icon-play]')?.classList.toggle('hidden', !userPaused);
-	};
-
 	root.querySelector('[data-carousel-prev]')?.addEventListener('click', () => {
 		go(index - 1, -1);
 		sync();
 	});
 	root.querySelector('[data-carousel-next]')?.addEventListener('click', () => {
 		go(index + 1, 1);
-		sync();
-	});
-	toggle?.addEventListener('click', () => {
-		userPaused = !userPaused;
-		renderToggle();
 		sync();
 	});
 
@@ -119,12 +100,8 @@ function init(root) {
 		}
 	});
 	document.addEventListener('visibilitychange', sync);
-	reduceMotion.addEventListener('change', () => {
-		renderToggle();
-		sync();
-	});
+	reduceMotion.addEventListener('change', sync);
 
-	renderToggle();
 	sync();
 }
 

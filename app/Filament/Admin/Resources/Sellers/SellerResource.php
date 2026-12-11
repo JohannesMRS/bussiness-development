@@ -42,7 +42,7 @@ class SellerResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('role', User::ROLE_SELLER);
+        return parent::getEloquentQuery()->sellers();
     }
 
     public static function getNavigationBadge(): ?string

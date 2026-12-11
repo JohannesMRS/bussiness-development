@@ -50,9 +50,10 @@ class OrderDetail
                 TextEntry::make('seller_net')->label('Pendapatan seller')->weight('bold')->formatStateUsing(fn ($state) => Rupiah::format($state)),
             ]),
             Section::make('Alamat kirim')->schema([
-                TextEntry::make('checkout.shipping_address')->hiddenLabel()
-                    ->formatStateUsing(function ($state): string {
-                        $a = is_array($state) ? $state : [];
+                // The address is an array: build one string from the record, or Filament formats each array value as a separate line.
+                TextEntry::make('shipping_address_text')->hiddenLabel()
+                    ->state(function (Order $record): string {
+                        $a = $record->checkout?->shipping_address ?? [];
 
                         return ($a['recipient_name'] ?? '').' · '.($a['phone'] ?? '')."\n".($a['street'] ?? '').', '.($a['destination_label'] ?? '').' '.($a['postal_code'] ?? '');
                     })->extraAttributes(['style' => 'white-space:pre-line']),

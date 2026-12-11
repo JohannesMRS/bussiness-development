@@ -5,6 +5,51 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-11 — Hero beranda: copy baru, model2, tanpa tombol jeda
+- Teks diskon/"Bayar sekali" diganti `public.home.intro` + `lead` baru (id/en).
+- Carousel: tambah slide model2 (3 slide), tombol jeda dihapus atas keputusan user, interval 6000→4500 ms, transisi 700→500 ms. Tetap berhenti saat tombol prev/next disorot/difokus, tab tersembunyi, dan tanpa autoplay saat reduced-motion.
+- Suite 414/414, Pint, build OK.
+
+
+## 2026-12-11 — Hapus blok latar di panggung auth & kolase
+- Blok Warm White di belakang model (login/daftar) dan blok Lime di belakang kolase "Daftar gratis" dihapus. Tes diperbarui; suite hijau.
+
+
+## 2026-12-11 — Interlude beranda: kolase foto produk (opsi B)
+- Foto model2 di blok "Daftar gratis / Kenali toko" diganti kolase 3 foto produk terbaru (miring, bergaris Asphalt, di atas blok Lime), tiap foto bertautan ke produknya; kolase tidak tampil bila katalog kosong.
+- Tes: `test_interlude_is_a_collage_of_real_product_photos_not_a_model`, `test_interlude_collage_is_omitted_without_products`. Suite 413/413, Pint, build OK.
+
+
+## 2026-12-11 — Blok "Daftar gratis" memakai model2
+
+Foto interlude di beranda diganti dari trio (`casualmodel`) ke `model2` (potret, 547×805): wadah `aspect-[547/805]`, 4 kolom di kanan, blok Lime mulai di bawah bahu. Alt baru `public.home.invite_alt` (ID/EN); foto trio tetap dipakai di carousel hero dengan alt lamanya. Suite 412/412.
+
+---
+
+## 2026-12-11 — Beranda: promosi voucher dicabut, "Paling dicari" diratakan
+
+Atas permintaan user (belum ada diskon yang ditawarkan): blok interlude tidak lagi menampilkan voucher; isinya ajakan daftar (tamu) atau ajakan melihat toko (sudah login), tetap bergaya editorial (judul display raksasa). `promoVoucher` dihapus dari `CatalogController`; fitur voucher di checkout tidak berubah. Paling dicari: angka 01 kini di samping gambar seperti 02–04 sehingga gambar No. 1 dan daftar kanan mulai sejajar; thumbnail daftar diperbesar (7–8,5rem), judul dan harga lebih besar. Suite 412/412.
+
+---
+
+## 2026-12-11 — Beranda (voucher & Paling dicari) editorial brutalism; model2 di halaman auth
+
+Interlude voucher: garis hitam 6px, grid 12 kolom asimetris, nilai diskon raksasa (`data-voucher-offer`), kode voucher sebagai sorotan Lime (bukan kotak bergaris), foto trio digeser ke kanan-bawah di atas blok Lime. Paling dicari (pita Asphalt tetap): produk No. 1 besar di kiri dengan angka 01 raksasa, No. 2–4 sebagai daftar bergaris dengan angka besar + thumbnail di kanan (menggantikan kolase kartu). Halaman masuk/daftar/daftar seller memakai `model2.png` (dipotong `media:campaign --trim`: `model2-360.webp`, `model2-547.webp`, `model2-548.png`), digeser ke kanan agar teks samping tidak tertutup. Sumber model2 hanya 736×947 px, jadi di layar lebar gambar sedikit diperbesar. Tes baru 2 + 1 diperbarui. Suite 412/412.
+
+---
+
+## 2026-12-11 — Customer bisa membuka toko (opsi A: satu akun belanja + berjualan)
+
+Keputusan user: No Resi tetap manual (resi resmi berasal dari kurir); customer boleh menjadi seller dengan akun yang sama. Peran akun tetap `customer`; toko ditandai `seller_status`. Tab baru "Toko saya" (`/akun/toko`, butuh email terverifikasi; email yang sudah terverifikasi tidak diminta ulang): form toko → menunggu persetujuan → ditolak (alasan + ajukan ulang) / disetujui (tautan panel seller). `User::hasStoreApplication()`, `canApplyForStore()`, `isApprovedSeller()` tanpa syarat role seller, scope `sellers()` (termasuk customer pemilik toko) dan `approvedSellers()`. Produk publik kini mensyaratkan toko disetujui + aktif. Daftar Seller admin memuat pengajuan customer. Panel seller: customer belum disetujui → `/akun/toko`. `OrderStatusService`: aturan seller dan pembeli dievaluasi bersamaan untuk akun ganda. Pemilik toko tidak bisa membeli produk tokonya sendiri. Menu akun di header: "Panel seller" untuk customer yang tokonya disetujui. Tes baru `CustomerBecomesSellerTest` (8). Suite 410/410.
+
+---
+
+## 2026-12-11 — Alamat kirim kosong di detail pesanan (panel seller & admin)
+
+`OrderDetail` memformat `checkout.shipping_address` (array) dengan `formatStateUsing`; Filament menjalankannya per nilai array sehingga muncul tujuh baris " · " / ", " kosong. Kini satu `TextEntry` dengan `state()` yang membangun string dari record. Tes baru `test_the_order_page_shows_the_full_shipping_address_once`.
+
+---
+
 ## 2026-12-10 — Tentang kami: editorial brutalism
 
 Atas permintaan user, tiga bagian di bawah hero dirombak: garis hitam 6px sebagai pemisah section, grid 12 kolom asimetris (judul raksasa di kiri, langkah offset di kanan; judul retur di kanan, daftar di kiri), angka langkah 01–04 berukuran display tanpa kartu, retur sebagai dua kolom dipisah garis vertikal hitam, tips retur sebagai kalimat besar dengan sorotan Lime, blok "Buka toko" menjadi pita Lime selebar layar dengan judul raksasa dan isi di sisi kanan bawah. Tes baru `test_about_sections_use_editorial_brutalist_layout_without_cards`. Suite 401/401.

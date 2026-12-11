@@ -51,7 +51,7 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        abort_if($user->role === User::ROLE_SELLER, 403, 'Penghapusan akun seller harus dilakukan oleh admin.');
+        abort_if($user->hasStoreApplication(), 403, 'Penghapusan akun seller harus dilakukan oleh admin.');
 
         Auth::logout();
 

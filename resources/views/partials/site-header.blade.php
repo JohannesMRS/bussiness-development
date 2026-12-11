@@ -57,6 +57,9 @@
                         <p class="truncate px-4 py-2 text-xs text-muted-foreground">{{ $user->name }}</p>
                         <a role="menuitem" href="{{ route($user->accountRoute()) }}" class="flex min-h-11 items-center px-4 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent">{{ __('public.nav.account') }}</a>
                         <a role="menuitem" href="{{ route('profile.edit') }}" class="flex min-h-11 items-center px-4 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent">{{ __('shop.account.profile') }}</a>
+                        @if ($user->role === \App\Models\User::ROLE_CUSTOMER && $user->isApprovedSeller())
+                            <a role="menuitem" href="{{ route('filament.seller.pages.dashboard') }}" class="flex min-h-11 items-center px-4 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent">{{ __('public.nav.seller_panel') }}</a>
+                        @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" role="menuitem" class="flex min-h-11 w-full items-center px-4 text-start text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:bg-destructive/10">{{ __('public.nav.logout') }}</button>
@@ -112,6 +115,9 @@
                     <x-responsive-nav-link :href="route($user->accountRoute())">{{ __('public.nav.account') }}</x-responsive-nav-link>
                     @if ($user->role === \App\Models\User::ROLE_CUSTOMER)
                         <x-responsive-nav-link :href="route('account.wishlist.index')">{{ __('public.nav.wishlist') }}</x-responsive-nav-link>
+                    @endif
+                    @if ($user->role === \App\Models\User::ROLE_CUSTOMER && $user->isApprovedSeller())
+                        <x-responsive-nav-link :href="route('filament.seller.pages.dashboard')">{{ __('public.nav.seller_panel') }}</x-responsive-nav-link>
                     @endif
                 @else
                     <x-responsive-nav-link :href="route('login')">{{ __('public.nav.login') }}</x-responsive-nav-link>

@@ -22,13 +22,14 @@ class HeroCarouselTest extends TestCase
         return $hero[0];
     }
 
-    public function test_hero_has_a_labelled_carousel_with_a_model_slide_and_a_group_slide(): void
+    public function test_hero_has_a_labelled_carousel_with_three_model_slides(): void
     {
         $hero = $this->hero();
 
         $this->assertMatchesRegularExpression('/<div[^>]*data-carousel[^>]*aria-roledescription="carousel"[^>]*aria-label="'.preg_quote(__('public.home.carousel_label'), '/').'"/', $hero);
-        $this->assertSame(2, substr_count($hero, 'data-slide'));
-        $this->assertSame(2, substr_count($hero, 'aria-roledescription="slide"'));
+        $this->assertSame(3, substr_count($hero, 'data-slide'));
+        $this->assertSame(3, substr_count($hero, 'aria-roledescription="slide"'));
+        $this->assertStringContainsString('images/campaign/model2-548.png', $hero);
         $this->assertStringContainsString('images/campaign/model-960.png', $hero);
         $this->assertStringContainsString('images/campaign/casualmodel-1200.png', $hero);
         $this->assertStringContainsString('alt="'.e(__('public.home.hero_alt')).'"', $hero);
@@ -52,12 +53,12 @@ class HeroCarouselTest extends TestCase
         $this->assertNotEmpty($controls);
         $this->assertStringContainsString(' hidden', $controls[0]);
 
-        foreach (['carousel_prev', 'carousel_next', 'carousel_pause'] as $key) {
+        foreach (['carousel_prev', 'carousel_next'] as $key) {
             $this->assertStringContainsString('aria-label="'.__('public.home.'.$key).'"', $controls[0]);
         }
 
-        $this->assertStringContainsString('data-carousel-toggle', $controls[0]);
-        $this->assertStringContainsString('aria-pressed="false"', $controls[0]);
+        // No pause button: the slides keep rotating on their own (user decision 2026-12-11).
+        $this->assertStringNotContainsString('data-carousel-toggle', $controls[0]);
     }
 
     public function test_without_scripts_only_the_first_slide_shows(): void
@@ -80,6 +81,12 @@ class HeroCarouselTest extends TestCase
         $this->assertStringContainsString('visibilitychange', $js);
         $this->assertStringContainsString('inert', $js);
         $this->assertStringContainsString('aria-live', $js);
+    }
+
+    public function test_rotation_is_quicker(): void
+    {
+        $this->assertStringContainsString('const INTERVAL = 4500;', File::get(resource_path('js/carousel.js')));
+        $this->assertMatchesRegularExpression('/transition: transform 500ms/', File::get(resource_path('css/app.css')));
     }
 
     public function test_hovering_the_picture_does_not_freeze_autoplay_but_the_controls_do(): void
