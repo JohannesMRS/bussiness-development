@@ -255,23 +255,4 @@ class Product extends Model
     {
         return Attribute::get(fn (): string => ProductImage::urlFor($this->images->first()?->path));
     }
-
-    /** Link WhatsApp untuk bertanya ke seller (bukan untuk memesan). */
-    public function getWhatsappUrlAttribute(): ?string
-    {
-        $seller = $this->seller;
-        $number = User::normalizeWhatsappNumber($seller?->whatsapp_number);
-
-        if ($seller === null || $number === null || $number === '') {
-            return null;
-        }
-
-        $text = sprintf(
-            'Halo %s, saya ingin bertanya tentang produk %s.',
-            $seller->bussiness_name ?? $seller->name,
-            $this->title
-        );
-
-        return 'https://wa.me/'.$number.'?text='.rawurlencode($text);
-    }
 }

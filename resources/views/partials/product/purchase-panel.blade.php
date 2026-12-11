@@ -171,10 +171,8 @@
             <h2 id="store-heading" class="font-sans text-base font-semibold text-foreground">{{ $storeName }}</h2>
             <div class="mt-1 flex flex-wrap gap-x-4">
                 <a href="{{ route('sellers.show', $product->seller->id) }}" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline">{{ __('public.product.view_profile') }} <x-icon name="arrow-right" class="h-4 w-4" /></a>
-                @if ($product->whatsapp_url)
-                    <a href="{{ $product->whatsapp_url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline-offset-4 hover:underline" aria-label="{{ __('public.product.order_for', ['name' => $product->title]) }}">{{ __('public.product.order_whatsapp') }}</a>
-                @endif
             </div>
+            @include('partials.chat-button', ['seller' => $product->seller, 'product' => $product, 'class' => 'mt-3'])
         </div>
     </section>
 </div>

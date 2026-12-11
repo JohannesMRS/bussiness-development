@@ -42,7 +42,9 @@ trait ConfiguresKlasoPanel
             ])
             ->maxContentWidth('full')
             ->sidebarCollapsibleOnDesktop()
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link rel="stylesheet" href="'.e(asset('css/klaso-panel.css')).'?v='.filemtime(public_path('css/klaso-panel.css')).'">'));
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString(collect(['klaso-panel', 'klaso-chat'])
+                ->map(fn (string $file) => '<link rel="stylesheet" href="'.e(asset("css/{$file}.css")).'?v='.filemtime(public_path("css/{$file}.css")).'">')
+                ->implode('')));
     }
 
     /** @return list<class-string> */

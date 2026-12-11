@@ -178,20 +178,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasMany(Product::class);
     }
 
-    public function getWhatsappUrlAttribute(): ?string
+    /** Whether the seller has a default payout account (all three parts are always saved together). */
+    /** Chat messages sent to this user (as customer or store) that they have not read yet. */
+    public function unreadChatCount(): int
     {
-        $number = self::normalizeWhatsappNumber($this->whatsapp_number);
-
-        if ($number === null || $number === '') {
-            return null;
-        }
-
-        $message = sprintf('Halo, saya ingin mengetahui informasi tentang %s.', $this->bussiness_name ?? $this->name);
-
-        return 'https://wa.me/'.$number.'?text='.rawurlencode($message);
+        return Conversation::unreadMessagesQuery($this)->count();
     }
 
-    /** Whether the seller has a default payout account (all three parts are always saved together). */
     public function hasPayoutAccount(): bool
     {
         return $this->payout_bank_name !== null && $this->payout_account_name !== null && $this->payout_account_number !== null;

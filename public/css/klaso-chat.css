@@ -1,0 +1,44 @@
+/*
+ * KLASO chat thread (resources/views/livewire/chat-thread.blade.php).
+ * Plain CSS because the same thread renders on the storefront (Tailwind) and in the Filament seller panel (no storefront Tailwind).
+ * Street Poster: Asphalt rules, my bubbles Asphalt with Warm White text, theirs on a muted surface; Lime only on Asphalt.
+ */
+.klaso-chat { --c-ink: #0f1110; --c-paper: #f4f2ec; --c-muted: #e4e1d7; --c-sub: #5f645f; --c-lime: #c8f03c; --c-err: #b42318;
+	display: flex; flex-direction: column; min-height: 28rem; border: 2px solid var(--c-ink); background: var(--c-paper); color: var(--c-ink); font-family: Manrope, ui-sans-serif, system-ui, sans-serif; }
+.dark .klaso-chat { --c-ink: #f4f2ec; --c-paper: #0f1110; --c-muted: #2b2f2c; --c-sub: #a9afa9; --c-err: #ff8a80; }
+.klaso-chat__log { flex: 1; display: flex; flex-direction: column; gap: .75rem; max-height: 60vh; overflow-y: auto; margin: 0; padding: 1rem; list-style: none; }
+.klaso-chat__item { max-width: 80%; align-self: flex-start; }
+.klaso-chat__item--mine { align-self: flex-end; text-align: end; }
+.klaso-chat__bubble { margin: 0; padding: .5rem 1rem; font-size: .875rem; line-height: 1.5rem; white-space: pre-line; overflow-wrap: anywhere; text-align: start; background: var(--c-muted); color: var(--c-ink); }
+.klaso-chat__item--mine .klaso-chat__bubble { background: #0f1110; color: #f4f2ec; }
+.dark .klaso-chat__item--mine .klaso-chat__bubble { background: var(--c-lime); color: #0f1110; }
+.klaso-chat__time { display: block; margin-top: .25rem; font-size: .75rem; color: var(--c-sub); }
+.klaso-chat__empty { margin: auto; max-width: 20rem; text-align: center; font-size: .875rem; color: var(--c-sub); }
+.klaso-chat__form { border-top: 2px solid var(--c-ink); padding: .75rem; }
+.klaso-chat__row { display: flex; align-items: flex-end; gap: .5rem; }
+.klaso-chat__input { flex: 1; min-height: 2.75rem; resize: none; border: 2px solid var(--c-ink); border-radius: .25rem; background: transparent; color: inherit; padding: .5rem .75rem; font: inherit; font-size: 1rem; }
+.klaso-chat__input:focus-visible, .klaso-chat__send:focus-visible { outline: 2px solid #2f5bff; outline-offset: 2px; }
+.klaso-chat__send { min-height: 2.75rem; padding: 0 1.25rem; border: 0; border-radius: .25rem; background: #0f1110; color: var(--c-lime); font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer; }
+.dark .klaso-chat__send { outline: 2px solid var(--c-ink); }
+.klaso-chat__send:disabled { opacity: .5; cursor: progress; }
+.klaso-chat__error { margin: .5rem 0 0; font-size: .875rem; color: var(--c-err); }
+.klaso-chat__hint { margin: .25rem 0 0; font-size: .75rem; color: var(--c-sub); }
+.klaso-chat .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: no-preference) { .klaso-chat__log { scroll-behavior: smooth; } }
+
+/* Seller panel inbox (resources/views/filament/seller/pages/messages.blade.php). */
+.klaso-inbox { display: grid; gap: 1.5rem; }
+@media (min-width: 1024px) { .klaso-inbox { grid-template-columns: 20rem 1fr; align-items: start; } }
+.klaso-inbox__list { display: flex; flex-direction: column; border-top: 2px solid currentColor; }
+.klaso-inbox__item { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; padding: .875rem .75rem; border-bottom: 2px solid currentColor; color: inherit; text-decoration: none; min-height: 2.75rem; }
+.klaso-inbox__item:hover { background: rgba(127, 127, 127, .12); }
+.klaso-inbox__item:focus-visible { outline: 2px solid #2f5bff; outline-offset: -2px; }
+.klaso-inbox__item.is-active { background: #0f1110; color: #f4f2ec; }
+.klaso-inbox__name { font-weight: 700; overflow-wrap: anywhere; }
+.klaso-inbox__badge { align-self: start; background: #0f1110; color: #c8f03c; padding: 0 .5rem; font-size: .75rem; font-weight: 700; line-height: 1.25rem; }
+.klaso-inbox__item.is-active .klaso-inbox__badge { background: #c8f03c; color: #0f1110; }
+.klaso-inbox__last { grid-column: 1 / -1; font-size: .875rem; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.klaso-inbox__head { margin-bottom: .75rem; }
+.klaso-inbox__head h2 { font-size: 1.25rem; font-weight: 800; }
+.klaso-inbox__head p { font-size: .875rem; opacity: .75; }
+.klaso-inbox__empty { padding: 1rem 0; font-size: .875rem; opacity: .75; }

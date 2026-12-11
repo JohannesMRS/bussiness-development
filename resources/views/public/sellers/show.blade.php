@@ -19,9 +19,7 @@
                     <p class="mt-3 max-w-2xl leading-7 text-muted-foreground">{{ $seller->bussiness_description }}</p>
                 @endif
             </div>
-            @if ($seller->whatsapp_url)
-                <x-button :href="$seller->whatsapp_url" target="_blank" rel="noopener" variant="outline" class="shrink-0">{{ __('public.seller.contact') }}</x-button>
-            @endif
+            @include('partials.chat-button', ['seller' => $seller, 'class' => 'shrink-0'])
         </div>
     </section>
 

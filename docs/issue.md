@@ -76,3 +76,7 @@ _(kosong. I-16 dan I-23 selesai 2026-12-10; sisa: cek visual user I-38/I-43/I-49
 
 ## I-58 — Carousel hero tanpa tombol jeda (WCAG 2.2.2)
 User memutuskan menghapus tombol jeda. Mitigasi: autoplay mati untuk reduced-motion, berhenti saat fokus keyboard/hover kontrol. Status: diterima sebagai keputusan desain.
+
+
+## I-59 — Email notifikasi chat memakai antrean
+`NewChatMessage` implements ShouldQueue; `QUEUE_CONNECTION` bukan sync, jadi `php artisan queue:work` harus berjalan agar email terkirim. Pesan di web tetap tampil tanpa worker.

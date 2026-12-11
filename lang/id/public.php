@@ -36,7 +36,6 @@ return [
         'no_results_body' => 'Coba ubah kata kunci atau filter untuk menemukan produk lainnya.',
         'empty_products_title' => 'Produk segera hadir',
         'empty_products_body' => 'Belum ada produk yang memenuhi pilihan ini. Silakan kunjungi lagi nanti.',
-        'demo_warning' => 'Data kontak dan rekening ini hanya contoh. Jangan mengirim pesan atau transfer ke data demo.',
     ],
     'home' => [
         'title' => 'Tampil Beda Di Setiap Langkah',
@@ -122,8 +121,6 @@ return [
     'product' => [
         'seller' => 'Toko',
         'sold_by' => 'Dijual oleh',
-        'order_whatsapp' => 'Tanya seller via WhatsApp',
-        'order_for' => 'Tanya seller tentang :name via WhatsApp',
         'description' => 'Tentang produk',
         'view_profile' => 'Lihat profil toko',
         'related' => 'Kamu mungkin juga suka',
@@ -168,7 +165,6 @@ return [
         'products_count' => '{1} :count produk|[2,*] :count produk',
         'business' => 'Profil usaha',
         'products_heading' => 'Produk dari usaha ini',
-        'contact' => 'Hubungi penjual via WhatsApp',
         'empty_title' => 'Penjual belum tersedia',
         'empty_body' => 'Belum ada penjual dengan produk yang disetujui.',
     ],
@@ -199,7 +195,6 @@ return [
         'store_title' => 'Buka toko di KLASO',
         'store_body' => 'Punya brand atau toko sneakers dan hoodie? Daftarkan tokomu sendiri, verifikasi email, lalu admin meninjau sebelum tokomu aktif.',
         'store_register' => 'Daftar sebagai seller',
-        'store_ask' => 'Ada pertanyaan? Hubungi admin',
         'store_point_1' => 'Tanpa biaya pasang produk: komisi hanya dipotong dari penjualan yang selesai.',
         'store_point_2' => 'Pembayaran, ongkir, dan voucher diurus platform.',
         'store_point_3' => 'Saldo penjualan bisa dicairkan ke rekeningmu.',

@@ -47,6 +47,14 @@
 
             @if ($user?->role === \App\Models\User::ROLE_CUSTOMER)
                 <x-button size="icon" variant="ghost" :href="route('account.wishlist.index')" class="hidden sm:inline-flex" aria-label="{{ __('public.nav.wishlist') }}"><x-icon name="heart" /></x-button>
+                @php($chatUnread = $user->hasVerifiedEmail() ? $user->unreadChatCount() : 0)
+                <x-button size="icon" variant="ghost" :href="route('account.messages.index')" class="relative hidden sm:inline-flex"
+                    aria-label="{{ __('shop.chat.title') }}{{ $chatUnread ? ', '.trans_choice('shop.chat.unread_label', $chatUnread, ['count' => $chatUnread]) : '' }}">
+                    <x-icon name="message" />
+                    @if ($chatUnread)
+                        <span data-chat-unread aria-hidden="true" class="absolute -end-0.5 -top-0.5 min-w-5 bg-lime px-1 text-center text-[0.6875rem] font-bold leading-5 tabular-nums text-asphalt">{{ $chatUnread > 9 ? '9+' : $chatUnread }}</span>
+                    @endif
+                </x-button>
             @endif
 
             @if ($user)
@@ -115,6 +123,7 @@
                     <x-responsive-nav-link :href="route($user->accountRoute())">{{ __('public.nav.account') }}</x-responsive-nav-link>
                     @if ($user->role === \App\Models\User::ROLE_CUSTOMER)
                         <x-responsive-nav-link :href="route('account.wishlist.index')">{{ __('public.nav.wishlist') }}</x-responsive-nav-link>
+                        <x-responsive-nav-link :href="route('account.messages.index')">{{ __('shop.chat.title') }}</x-responsive-nav-link>
                     @endif
                     @if ($user->role === \App\Models\User::ROLE_CUSTOMER && $user->isApprovedSeller())
                         <x-responsive-nav-link :href="route('filament.seller.pages.dashboard')">{{ __('public.nav.seller_panel') }}</x-responsive-nav-link>

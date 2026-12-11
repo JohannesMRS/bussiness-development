@@ -36,7 +36,6 @@ return [
         'no_results_body' => 'Try changing your search term or filters to find more products.',
         'empty_products_title' => 'Products coming soon',
         'empty_products_body' => 'There are no products matching this selection yet. Please check back later.',
-        'demo_warning' => 'These contact and bank details are examples only. Do not message or transfer money to demo data.',
     ],
     'home' => [
         'title' => 'Stand Out at Every Step',
@@ -122,8 +121,6 @@ return [
     'product' => [
         'seller' => 'Store',
         'sold_by' => 'Sold by',
-        'order_whatsapp' => 'Ask the seller on WhatsApp',
-        'order_for' => 'Ask the seller about :name on WhatsApp',
         'description' => 'About this product',
         'view_profile' => 'View store profile',
         'related' => 'You may also like',
@@ -168,7 +165,6 @@ return [
         'products_count' => '{1} :count product|[2,*] :count products',
         'business' => 'Business profile',
         'products_heading' => 'Products from this business',
-        'contact' => 'Contact seller on WhatsApp',
         'empty_title' => 'No sellers available yet',
         'empty_body' => 'There are no sellers with approved products yet.',
     ],
@@ -199,7 +195,6 @@ return [
         'store_title' => 'Open a store on KLASO',
         'store_body' => 'Run a sneaker or hoodie brand or store? Register your store yourself, verify your email, and an admin reviews it before it goes live.',
         'store_register' => 'Register as a seller',
-        'store_ask' => 'Questions? Contact the admin',
         'store_point_1' => 'No listing fee: commission is taken only from completed sales.',
         'store_point_2' => 'Payment, shipping and vouchers are handled by the platform.',
         'store_point_3' => 'Withdraw your sales balance to your bank account.',

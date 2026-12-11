@@ -87,13 +87,7 @@
                     </ul>
                     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                         <x-button :href="route('register.seller')" variant="stage" size="lg">{{ __('public.about.store_register') }}</x-button>
-                        @if ($adminWhatsappUrl)
-                            <a href="{{ $adminWhatsappUrl }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-semibold text-asphalt underline underline-offset-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-asphalt focus-visible:ring-offset-2 focus-visible:ring-offset-lime">{{ __('public.about.store_ask') }}</a>
-                        @endif
                     </div>
-                    @if ($adminWhatsappUrl && $isDemoContact)
-                        <p class="mt-3 text-sm">{{ __('public.common.demo_warning') }}</p>
-                    @endif
                 </div>
             </div>
         </div>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Customer\AddressController;
+use App\Http\Controllers\Customer\ChatController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\ReviewController;
@@ -64,6 +65,10 @@ Route::middleware([SetLocale::class, 'auth', 'verified', 'role:customer'])->pref
     Route::get('/alamat/{address}/ubah', [AddressController::class, 'edit'])->whereNumber('address')->name('account.addresses.edit');
     Route::put('/alamat/{address}', [AddressController::class, 'update'])->whereNumber('address')->name('account.addresses.update');
     Route::delete('/alamat/{address}', [AddressController::class, 'destroy'])->whereNumber('address')->name('account.addresses.destroy');
+
+    Route::get('/pesan', [ChatController::class, 'index'])->name('account.messages.index');
+    Route::get('/pesan/{conversation}', [ChatController::class, 'show'])->whereNumber('conversation')->name('account.messages.show');
+    Route::post('/pesan/mulai/{seller}', [ChatController::class, 'start'])->whereNumber('seller')->middleware('throttle:20,1')->name('chat.start');
 
     Route::get('/toko', [StoreApplicationController::class, 'show'])->name('account.store');
     Route::post('/toko', [StoreApplicationController::class, 'apply'])->middleware('throttle:6,1')->name('account.store.apply');

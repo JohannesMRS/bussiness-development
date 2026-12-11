@@ -48,8 +48,8 @@ class StreetPosterQaTest extends TestCase
     public function test_lime_is_never_used_for_text_or_lines(): void
     {
         $pattern = '/\b(text|border|ring|stroke|fill|decoration|divide|outline)-(lime|accent)\b(?!-foreground)/';
-        // Each of these puts Lime text only on an Asphalt block: stage button, About store box, the hero carousel counter chip.
-        $allowedOnDark = ['components/button.blade.php', 'public/about.blade.php', 'public/home.blade.php'];
+        // Each of these puts Lime text only on an Asphalt block: stage button, About store box, the hero carousel counter chip, the chat unread chip.
+        $allowedOnDark = ['components/button.blade.php', 'public/about.blade.php', 'public/home.blade.php', 'customer/messages/index.blade.php'];
         $hits = [];
 
         foreach (File::allFiles(resource_path('views')) as $file) {

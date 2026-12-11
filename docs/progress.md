@@ -5,6 +5,19 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-11 — Hapus WhatsApp admin di halaman Tentang
+- Tautan "Ada pertanyaan? Hubungi admin" (wa.me) dan peringatan kontak demo dihapus; `config/bizdev.php`, `BIZDEV_ADMIN_WHATSAPP` di `.env.example`, kunci lang `store_ask`/`demo_warning` dihapus. Tes `test_about_page_has_no_admin_whatsapp_link`. Suite 427/427.
+
+
+## 2026-12-11 — Chat customer ↔ seller (menggantikan WhatsApp)
+- Tabel `conversations` (1 per customer+toko, `customer_read_at`/`seller_read_at`, `product_id` opsional) dan `messages`; model `Conversation`, `Message`, factory.
+- Livewire `ChatThread` (polling 4 dtk, maks 2000 karakter, 30 pesan/menit, tandai dibaca), dipakai di `/akun/pesan/{id}` dan halaman Filament seller `Messages` (`/seller/messages?c=id`, badge belum dibaca, polling daftar 10 dtk). Gaya di `public/css/klaso-chat.css` (dimuat storefront & panel).
+- Tombol "Chat penjual" (POST `chat.start`) di halaman produk dan profil toko; tab "Pesan" di akun; ikon pesan + jumlah belum dibaca di header.
+- Email `NewChatMessage` sekali per rangkaian pesan belum dibaca (antrean: butuh `queue:work`).
+- WhatsApp penjual dihapus total dari storefront (accessor `whatsapp_url` dihapus; nomor tetap disimpan untuk kontak admin). Kontak admin di halaman Tentang tidak diubah.
+- Hanya customer & seller yang bisa membaca; admin tidak. Tes: `ChatTest` (12). Suite 426/426, Pint, build OK; migrasi dijalankan di DB dev.
+
+
 ## 2026-12-11 — Hero beranda: copy baru, model2, tanpa tombol jeda
 - Teks diskon/"Bayar sekali" diganti `public.home.intro` + `lead` baru (id/en).
 - Carousel: tambah slide model2 (3 slide), tombol jeda dihapus atas keputusan user, interval 6000→4500 ms, transisi 700→500 ms. Tetap berhenti saat tombol prev/next disorot/difokus, tab tersembunyi, dan tanpa autoplay saat reduced-motion.

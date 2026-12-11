@@ -3,6 +3,7 @@
 @php
     $tabs = [
         ['route' => 'account.orders.index', 'match' => 'account.orders.*', 'label' => __('shop.account.orders')],
+        ['route' => 'account.messages.index', 'match' => 'account.messages.*', 'label' => __('shop.chat.title')],
         ['route' => 'account.addresses.index', 'match' => 'account.addresses.*', 'label' => __('shop.account.addresses')],
         ['route' => 'account.wishlist.index', 'match' => 'account.wishlist.*', 'label' => __('shop.account.wishlist')],
         ['route' => 'account.store', 'match' => 'account.store*', 'label' => __('shop.account.store')],
