@@ -5,6 +5,10 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-11 — Fix build Railway: ekstensi PHP
+- `composer.json` require `ext-gd`, `ext-intl`, `ext-zip` agar Railpack memasangnya (Filament butuh intl; gd untuk foto dummy). Suite hijau.
+
+
 ## 2026-12-11 — Fix build Railway: PHP ^8.4
 - `composer.json` php `^8.3` → `^8.4` (18 paket di lock butuh PHP ≥ 8.4.1; Railway memilih 8.3 sehingga `composer install` gagal). Lock hash diperbarui. Suite 428/428.
 
