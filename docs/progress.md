@@ -5,6 +5,10 @@ Entri terbaru ada di paling atas. Status per fase lihat [phase/README.md](phase/
 
 ---
 
+## 2026-12-13 — README KLASO
+- README bawaan Laravel diganti panduan proyek: fitur per peran, teknologi, setup lokal, akun demo, variabel env, tes, deploy Railway (service, variabel, volume, data demo, Midtrans) dan tabel masalah yang pernah muncul.
+
+
 ## 2026-12-11 — Fix seeder: seller demo disetujui
 - `UserSeeder` menyetel `seller_status=approved` untuk seller demo (baru maupun yang sudah ada tanpa status); sebelumnya di DB baru (Railway) produk demo tersembunyi. Tes `DemoSeedVisibilityTest`. Suite hijau.
 
