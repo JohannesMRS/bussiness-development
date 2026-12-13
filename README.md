@@ -76,16 +76,6 @@ php artisan queue:work     # mengirim email (verifikasi, pesanan, chat)
 php artisan schedule:work  # membatalkan pesanan tak dibayar, menyelesaikan pesanan otomatis
 ```
 
-### Akun demo
-
-Semua akun demo memakai password **`password`**. Ganti password admin sebelum situs dipakai orang lain.
-
-| Peran | Email |
-|---|---|
-| Admin | `admin@bizdev.test` |
-| Customer | `customer@bizdev.test` |
-| Seller | `northlane@seller.test`, `kaliber@seller.test`, `senja@seller.test`, `rupa@seller.test`, `monokrom@seller.test`, `arah@seller.test` |
-
 ## Variabel environment
 
 Selain variabel standar Laravel (`APP_*`, `DB_*`), isi bagian berikut di `.env`:
